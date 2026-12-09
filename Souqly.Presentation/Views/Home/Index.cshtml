@@ -1,8 +1,143 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Home";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@* ===== HERO ===== *@
+<section class="relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28">
+<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14 relative z-10">
+<div class="relative w-full">
+<div class="relative z-20 pointer-events-none select-none">
+<h1 class="font-editorial font-normal tracking-[-0.02em] text-[3.8rem] sm:text-[6.8rem] md:text-[8.8rem] lg:text-[10.8rem] leading-[0.94] text-[#66160a] dark:text-[#F5EDE6]">Craftiness</h1>
 </div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start -mt-3 sm:-mt-8 md:-mt-14 relative z-10">
+<div class="md:col-span-4 pt-6 sm:pt-12 md:pt-16 space-y-5">
+<p class="font-editorial text-2xl sm:text-3xl lg:text-4xl font-medium text-[var(--accent-terracotta)]">Is Happiness</p>
+<p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">Discover small-batch ceramics, hand-loomed cottons, and hammered brass crafted by independent Egyptian studios.</p>
+<div class="flex flex-wrap items-center gap-3 pt-1">
+<a asp-controller="Shop" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-2.5 text-xs sm:text-sm">
+<svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+<span class="relative z-10">Shop Now</span>
+</a>
+<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="px-5 py-2.5 rounded-full border border-[var(--border-sand)] bg-[var(--bg-surface)]/80 hover:bg-[var(--bg-sand)] text-xs font-bold">Open a Studio →</a>
+</div>
+</div>
+<div class="md:col-span-3 flex flex-col items-start space-y-4">
+<div style="--rot: 0deg;" class="animate-float-1 w-52 h-68 sm:w-56 sm:h-76 arch-pill overflow-hidden shadow-lg bg-[var(--bg-sand)] border-2 border-[var(--bg-surface)]">
+<img src="https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=700&q=85" alt="Craft" class="w-full h-full object-cover" />
+</div>
+<p class="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[260px]">Every piece is inspected at our central hub before nationwide delivery.</p>
+</div>
+<div class="md:col-span-5 flex justify-center md:justify-end md:-mt-8">
+<div style="--rot: 0deg;" class="animate-float-2 w-72 h-84 sm:w-80 sm:h-[430px] lg:w-[400px] lg:h-[500px] arch-pill overflow-hidden shadow-xl bg-[var(--bg-sand)] border-2 border-[var(--bg-surface)]">
+<img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=850&q=85" alt="Ceramicist" class="w-full h-full object-cover" />
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+@* ===== FEATURED PRODUCTS ===== *@
+<section class="py-14 w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+<div>
+<h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold">Featured Products</h2>
+<p class="text-sm text-[var(--text-secondary)] mt-2">Curated daily treasures from independent Egyptian studios</p>
+</div>
+<a asp-controller="Shop" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">View all →</a>
+</div>
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        @foreach (dynamic item in list)
+        {
+            @await Html.PartialAsync("_ProductCard", (object)item)
+        }
+    </div>
+}
+</section>
+
+@* Limited editions: pass a separate ViewData["Limited"] from controller when ready *@
+
+@* Featured stores: use Workshops list from controller or link only *@
+<section class="py-14 sm:py-20 bg-[var(--bg-sand)]/55 border-y border-[var(--border-sand)]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 text-center space-y-4">
+<h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold">Featured Stores</h2>
+<p class="text-sm text-[var(--text-secondary)]">Meet the workshops keeping Egyptian craft traditions alive</p>
+<a asp-controller="Workshops" asp-action="Index" class="inline-block px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">View all workshops →</a>
+</div>
+</section>
+
+@* ===== OUR STORY ===== *@
+
+<section class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-6 flex justify-center">
+<div class="relative w-full max-w-md">
+<div class="aspect-[4/5] arch-editorial overflow-hidden border-4 border-[var(--bg-surface)] shadow-xl">
+<img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?auto=format&fit=crop&w=900&q=80" alt="Artisan hands shaping pottery" class="w-full h-full object-cover" />
+</div>
+<div class="hidden sm:block absolute -bottom-6 -right-6 w-40 h-48 arch-pill overflow-hidden border-4 border-[var(--bg-main)] shadow-lg">
+<img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80" alt="Handcrafted brass" class="w-full h-full object-cover" />
+</div>
+</div>
+</div>
+<div class="lg:col-span-6 space-y-5">
+<span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">Our Story</span>
+<h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight">Crafted Slowly, Shared Warmly</h2>
+<p class="text-base text-[var(--text-secondary)] leading-relaxed">Souqly was born from a simple belief: behind every object in our homes should be a human story, a regional tradition, and fair dignity for the maker.</p>
+<p class="text-base text-[var(--text-secondary)] leading-relaxed">From wheel-thrown pottery in Fayoum to hand-loomed cotton in Akhmim and hammered brass in Old Cairo, every order is gathered at our central hub for quality inspection and shipped across all Egyptian governorates.</p>
+<div class="pt-3 flex flex-wrap items-center gap-4">
+<a asp-controller="Workshops" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-7 py-3 text-sm">
+<svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+<span class="relative z-10">Meet Our Artisans</span>
+</a>
+<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">Join as a maker →</a>
+</div>
+</div>
+</div>
+</section>
+
+@* ===== HOW IT WORKS ===== *@
+<section class="bg-[var(--bg-sand)] py-16 sm:py-20 border-y border-[var(--border-sand)]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+<div class="text-center mb-12"><h2 class="font-editorial text-3xl sm:text-4xl font-semibold">How It Works</h2></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
+<div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">1</div>
+<h3 class="font-editorial text-2xl font-semibold mb-2">Browse & discover</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">Explore authentic pieces filtered by craft, city, or independent studio.</p>
+</div>
+<div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
+<div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">2</div>
+<h3 class="font-editorial text-2xl font-semibold mb-2">Central hub quality check</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">All orders gather at our central hub for craft inspection before dispatch.</p>
+</div>
+<div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
+<div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">3</div>
+<h3 class="font-editorial text-2xl font-semibold mb-2">Delivered across Egypt</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">We ship directly from our central hub to every governorate.</p>
+</div>
+</div>
+</div>
+</section>
+
+@* ===== FOR EGYPTIAN MAKERS CTA ===== *@
+<section class="relative py-20 sm:py-24 overflow-hidden">
+<img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80" alt="Studio" class="absolute inset-0 w-full h-full object-cover" />
+<div class="absolute inset-0 bg-[#2D1E1A]/75"></div>
+<div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-[#FFFDFA] space-y-5">
+<span class="inline-block px-4 py-1 rounded-full bg-[#EAD2CA]/25 border border-[#EAD2CA]/40 text-[#EAD2CA] text-xs font-medium tracking-wider uppercase">For Egyptian Makers & Studios</span>
+<h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">Turn your craft into a business</h2>
+<p class="text-sm sm:text-base text-[#E7DCD0] max-w-xl mx-auto">Open your digital storefront in minutes with your shop photo, assistive AI listing tools, central hub quality checks, and nationwide delivery.</p>
+<div class="pt-2">
+<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="inline-flex items-center px-8 py-3.5 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-lg">Start Selling →</a>
+</div>
+</div>
+</section>

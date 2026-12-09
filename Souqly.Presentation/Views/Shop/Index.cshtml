@@ -1,0 +1,44 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Shop";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+}
+<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+<div class="text-center max-w-2xl mx-auto">
+<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Explore Handcrafted Goods</h1>
+<p class="text-sm text-[var(--text-secondary)] mt-2.5">Filter approved small-batch creations.</p>
+</div>
+<div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+<input type="text" name="q" value="@(Context.Request.Query["q"])" placeholder="Search..." class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>All Cities</option><option>Cairo</option><option>Fayoum</option></select>
+<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>All Types</option><option>ReadyMade</option><option>MadeToOrder</option></select>
+<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>Featured</option><option>Top Rated</option><option>Price ↑</option></select>
+</div>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No pieces yet", Message = "Products will appear here when the catalog has approved items.", CtaText = "Home", CtaUrl = Url.Action("Index", "Home") })
+}
+else
+{
+    <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
+        <span>Showing <strong class="text-[var(--text-primary)]">@list.Count()</strong> pieces</span>
+        <a asp-area="Customer" asp-controller="Ai" asp-action="Index" class="text-[var(--accent-terracotta)] font-bold hover:underline">✦ Ask Souqly AI →</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        @foreach (dynamic item in list)
+        {
+            @await Html.PartialAsync("_ProductCard", (object)item)
+        }
+    </div>
+    <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Shop pagination">
+        <a asp-controller="Shop" asp-action="Index" asp-route-page="1" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">← Previous</a>
+        <a asp-controller="Shop" asp-action="Index" asp-route-page="1" class="min-w-[36px] h-9 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">1</a>
+        <a asp-controller="Shop" asp-action="Index" asp-route-page="2" class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">2</a>
+        <a asp-controller="Shop" asp-action="Index" asp-route-page="2" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next →</a>
+    </nav>
+}
+</section>

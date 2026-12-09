@@ -1,0 +1,39 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "My Catalog";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+}
+<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+<div>
+<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
+<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">My Catalog</h1>
+</div>
+<a asp-area="Seller" asp-controller="Products" asp-action="Create" class="px-5 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">+ New Product</a>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No products yet", Message = "Create your first listing to start selling.", CtaText = "+ New Product", CtaUrl = Url.Action("Create", "Products", new { area = "Seller" }) })
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    @foreach (dynamic p in list)
+    {
+        var title = (string)(p.TitleEn ?? p.Title ?? "Product");
+        var price = p.Price ?? 0;
+        var img = (string)(p.Image ?? "");
+        <div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2 text-xs">
+            @if (!string.IsNullOrEmpty(img))
+            {
+                <img src="@img" alt="" class="w-full h-40 object-cover rounded-2xl" />
+            }
+            <strong class="text-sm">@title</strong>
+            <span class="text-[var(--accent-terracotta)] font-bold block">@price EGP</span>
+        </div>
+    }
+    </div>
+}
+</section>

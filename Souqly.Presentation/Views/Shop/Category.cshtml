@@ -1,0 +1,27 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Categories";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+    var catName = ViewData["CategoryName"] as string ?? "Ceramics & Pottery";
+}
+<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+<div class="rounded-[32px] bg-[var(--bg-rose)] p-8 sm:p-12">
+<span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">Heritage Craft Collection</span>
+<h1 class="font-editorial text-4xl sm:text-6xl font-semibold mt-2">@catName</h1>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No products in this category", Message = "Artisans have not listed pieces here yet.", CtaText = "Browse All", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        @foreach (dynamic item in list)
+        {
+            @await Html.PartialAsync("_ProductCard", (object)item)
+        }
+    </div>
+}
+</section>

@@ -1,0 +1,49 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Custom Requests";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+}
+<section class="py-10 max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Custom requests</h1>
+        <p class="text-xs text-[var(--text-secondary)] mt-1">Respond within 48 hours with a quote (price + prep days) or a decline reason.</p>
+    </div>
+
+    @if (!list.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new {
+            Title = "No custom requests",
+            Message = "When a customer asks for made-to-order work, it appears here only for your studio."
+        })
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (dynamic r in list)
+            {
+                var id = (string)(r.Id?.ToString() ?? "");
+                var status = (string)(r.Status ?? "Submitted");
+                var summary = (string)(r.Description ?? r.Summary ?? "");
+                var customer = (string)(r.CustomerName ?? "");
+                <a asp-area="Seller" asp-controller="Customs" asp-action="Details" asp-route-id="@id"
+                   class="block p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:shadow-md transition-shadow text-xs">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <div>
+                            <strong class="text-sm font-editorial text-lg">@id</strong>
+                            @if (!string.IsNullOrEmpty(customer))
+                            {
+                                <span class="block text-[11px] text-[var(--text-muted)]">@customer</span>
+                            }
+                        </div>
+                        @await Html.PartialAsync("_StatusBadge", status)
+                    </div>
+                    @if (!string.IsNullOrEmpty(summary))
+                    {
+                        <p class="text-[var(--text-secondary)] line-clamp-2">@summary</p>
+                    }
+                </a>
+            }
+        </div>
+    }
+</section>

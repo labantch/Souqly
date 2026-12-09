@@ -1,0 +1,16 @@
+@model dynamic
+@{
+    var title = Model?.Title as string ?? "Nothing here yet";
+    var message = Model?.Message as string ?? "Try adjusting your filters or come back later.";
+    var ctaText = Model?.CtaText as string;
+    var ctaUrl = Model?.CtaUrl as string;
+}
+<div class="p-12 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center space-y-4">
+    <div class="w-16 h-16 mx-auto rounded-full bg-[var(--bg-sand)] flex items-center justify-center text-2xl opacity-60">◇</div>
+    <h2 class="font-editorial text-3xl font-semibold">@title</h2>
+    <p class="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">@message</p>
+    @if (!string.IsNullOrEmpty(ctaText) && !string.IsNullOrEmpty(ctaUrl))
+    {
+        <a href="@ctaUrl" class="inline-block px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2">@ctaText</a>
+    }
+</div>

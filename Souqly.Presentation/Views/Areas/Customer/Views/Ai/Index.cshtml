@@ -1,0 +1,15 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Souqly AI";
+}
+<section class="py-10 max-w-3xl mx-auto px-4 space-y-4">
+<h1 class="font-editorial text-3xl font-semibold">Souqly AI Assistant</h1>
+<div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] min-h-[200px] text-xs space-y-3">
+<p class="text-[var(--text-muted)]">Ask about crafts, budgets, or governorate delivery. Answers will appear here from the AI service.</p>
+</div>
+<form asp-area="Customer" asp-controller="Ai" asp-action="Ask" method="post" class="flex gap-2">
+@Html.AntiForgeryToken()
+<input name="q" class="flex-1 px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] text-xs" placeholder="Ask Souqly AI..." />
+<button type="submit" class="px-5 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">Send</button>
+</form>
+</section>

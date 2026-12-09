@@ -1,0 +1,34 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "My Orders";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+}
+<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Customer</span>
+<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">My Orders</h1>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No orders yet", Message = "When you place an order it will appear here.", CtaText = "Start Shopping", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+    <div class="space-y-3">
+    @foreach (dynamic o in list)
+    {
+        var id = (string)(o.Id ?? "ORD-0000");
+        var date = (string)(o.Date ?? "");
+        var status = (string)(o.Status ?? "Open");
+        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@id" class="block w-full p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-left hover:shadow-md transition-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div><strong class="text-sm">@id</strong><span class="text-[11px] text-[var(--text-muted)] block">@date</span></div>
+                @await Html.PartialAsync("_StatusBadge", status)
+            </div>
+        </a>
+    }
+    </div>
+}
+</section>

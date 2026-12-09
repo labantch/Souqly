@@ -1,0 +1,52 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Storefront";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+    var storeName = ViewData["StoreName"] as string ?? "Workshop";
+    var storeBio = ViewData["StoreBio"] as string ?? "";
+    var storeCity = ViewData["StoreCity"] as string ?? "";
+    var storeImg = ViewData["StoreImage"] as string ?? "";
+}
+<section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+<div class="rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/80 via-[var(--bg-sand)]/70 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+@if (!string.IsNullOrEmpty(storeImg))
+{
+<div class="lg:col-span-3 flex justify-center">
+<div class="w-40 h-52 arch-pill overflow-hidden border-4 border-[var(--bg-surface)] shadow-xl bg-[var(--bg-sand)]">
+<img src="@storeImg" alt="@storeName" class="w-full h-full object-cover" />
+</div>
+</div>
+}
+<div class="lg:col-span-6 space-y-2.5">
+<span class="px-3 py-0.5 rounded-full bg-[#66160a] text-white text-[10px] font-bold uppercase tracking-widest">Verified Workshop</span>
+<h1 class="font-editorial text-3xl sm:text-5xl font-semibold">@storeName</h1>
+@if (!string.IsNullOrEmpty(storeBio)) { <p class="text-sm text-[var(--text-secondary)] max-w-xl">@storeBio</p> }
+@if (!string.IsNullOrEmpty(storeCity)) { <p class="text-xs text-[var(--text-muted)]">📍 @storeCity</p> }
+</div>
+</div>
+
+
+<div class="flex flex-wrap gap-3">
+    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
+       asp-route-storeId="@(ViewBag.StoreId ?? "")"
+       class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
+        Request a custom item
+    </a>
+    <a asp-controller="Shop" asp-action="Index" class="px-5 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Browse shop</a>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No pieces listed yet", Message = "This workshop has not published products.", CtaText = "Browse Other Studios", CtaUrl = Url.Action("Index", "Workshops") })
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        @foreach (dynamic item in list)
+        {
+            @await Html.PartialAsync("_ProductCard", (object)item)
+        }
+    </div>
+}
+</section>

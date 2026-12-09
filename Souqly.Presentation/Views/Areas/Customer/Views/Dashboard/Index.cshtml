@@ -1,0 +1,30 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Customer Dashboard";
+    var orders = Model?.RecentOrders as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Customer</span>
+<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Dashboard</h1>
+</div>
+<div class="space-y-3">
+<h2 class="font-editorial text-2xl font-semibold">Recent Orders</h2>
+@if (!orders.Any())
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No recent orders", Message = "Your orders will show up here.", CtaText = "Shop", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+    foreach (dynamic o in orders)
+    {
+        var id = (string)(o.Id ?? "");
+        var status = (string)(o.Status ?? "");
+        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@id" class="block w-full p-3 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] flex items-center justify-between text-left hover:bg-[var(--bg-rose)]/40 text-xs">
+            <strong>@id</strong>
+            @await Html.PartialAsync("_StatusBadge", status)
+        </a>
+    }
+}
+</div>
+</section>

@@ -1,0 +1,41 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Basket";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+}
+<section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Your Basket</h1>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "Your basket is empty", Message = "Browse crafts and add pieces you love.", CtaText = "Browse Crafts", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-3">
+            @foreach (dynamic item in list)
+            {
+                var title = (string)(item.TitleEn ?? item.Title ?? "Item");
+                var price = item.Price ?? 0;
+                var img = (string)(item.Image ?? "");
+                <div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex gap-4 items-center text-xs">
+                    @if (!string.IsNullOrEmpty(img))
+                    {
+                        <img src="@img" alt="" class="w-20 h-24 arch-pill object-cover border-2 border-[var(--bg-sand)]" />
+                    }
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-editorial text-xl font-semibold truncate">@title</h3>
+                        <span class="text-sm font-bold text-[var(--accent-terracotta)]">@price EGP</span>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2 text-xs">
+            <h3 class="font-editorial text-2xl font-semibold mb-2">Order Summary</h3>
+            <a asp-controller="Checkout" asp-action="Index" class="block w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2 text-center">Proceed to Checkout</a>
+        </div>
+    </div>
+}
+</section>

@@ -1,0 +1,75 @@
+@model dynamic
+@{
+    ViewData["Title"] = (string)(Model?.TitleEn ?? Model?.Title ?? "Product");
+    var id = (string)(Model?.Id?.ToString() ?? "");
+    var title = (string)(Model?.TitleEn ?? Model?.Title ?? "Product");
+    var store = (string)(Model?.StoreName ?? "");
+    var storeId = (string)(Model?.StoreId?.ToString() ?? "");
+    var gov = (string)(Model?.Gov ?? "");
+    var price = Model?.Price ?? 0;
+    var img = (string)(Model?.Image ?? Model?.Gallery0 ?? "");
+    var desc = (string)(Model?.Description ?? Model?.Desc ?? "");
+    var acceptsCustom = Model?.AcceptsCustomRequests == true
+        || string.Equals((string)(Model?.AcceptsCustomRequests?.ToString() ?? ""), "true", StringComparison.OrdinalIgnoreCase);
+}
+<section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
+@if (Model == null)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "Product not found", Message = "This piece is unavailable or was removed.", CtaText = "Back to Shop", CtaUrl = Url.Action("Index", "Shop") })
+}
+else
+{
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+    <div class="rounded-[32px] overflow-hidden bg-[var(--bg-sand)] aspect-[4/5]">
+        @if (!string.IsNullOrEmpty(img))
+        {
+            <img src="@img" alt="@title" class="w-full h-full object-cover" />
+        }
+    </div>
+    <div class="space-y-4">
+        <nav class="text-xs text-[var(--text-muted)]">
+            <a asp-controller="Shop" asp-action="Index" class="hover:underline">Shop</a>
+            <span> / </span>
+            <span class="text-[var(--text-primary)] font-semibold">@title</span>
+        </nav>
+        @if (!string.IsNullOrEmpty(store))
+        {
+            <p class="text-xs text-[var(--text-secondary)]">
+                @if (!string.IsNullOrEmpty(storeId))
+                {
+                    <a asp-controller="Storefront" asp-action="Index" asp-route-id="@storeId" class="hover:underline font-semibold">@store</a>
+                }
+                else { <span>@store</span> }
+                @if (!string.IsNullOrEmpty(gov)) { <span>· 📍 @gov</span> }
+            </p>
+        }
+        <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">@title</h1>
+        <span class="font-editorial text-3xl font-bold text-[var(--accent-terracotta)]">@price EGP</span>
+        @if (!string.IsNullOrEmpty(desc))
+        {
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@desc</p>
+        }
+        <div class="flex flex-wrap gap-3 pt-2">
+            <form asp-controller="Cart" asp-action="Add" method="post" class="inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@id" />
+                <button type="submit" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3 text-sm">
+                    <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+                    <span class="relative z-10">Add to Basket · @price EGP</span>
+                </button>
+            </form>
+            @* SRS 3.14: products with accepts_custom_requests show Request custom version *@
+            @if (acceptsCustom || ViewBag.AcceptsCustomRequests == true)
+            {
+                @* Controller can set ViewBag.AcceptsCustomRequests = false to hide; default show entry for design *@
+                <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
+                   asp-route-storeId="@storeId" asp-route-productId="@id"
+                   class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)] inline-flex items-center">
+                    Request custom version
+                </a>
+            }
+        </div>
+    </div>
+</div>
+}
+</section>

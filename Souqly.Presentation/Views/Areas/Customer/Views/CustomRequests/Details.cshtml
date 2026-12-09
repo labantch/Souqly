@@ -1,0 +1,118 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Custom Request";
+    var id = (string)(Model?.Id?.ToString() ?? "");
+    var status = (string)(Model?.Status ?? "");
+    var store = (string)(Model?.StoreName ?? Model?.SellerName ?? "");
+    var desc = (string)(Model?.Description ?? "");
+    var qty = Model?.Quantity ?? 1;
+    var wanted = (string)(Model?.WantedByDate?.ToString() ?? "");
+    var productTitle = (string)(Model?.ProductTitle ?? "");
+    var quotePrice = Model?.QuotePrice;
+    var prepDays = Model?.PrepDays;
+    var declineReason = (string)(Model?.DeclineReason ?? "");
+    var isQuoted = string.Equals(status, "Quoted", StringComparison.OrdinalIgnoreCase);
+    var isSubmitted = string.Equals(status, "Submitted", StringComparison.OrdinalIgnoreCase);
+}
+<section class="py-10 max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
+    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← All requests</a>
+
+    @if (Model == null)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = "Request not found", Message = "This custom request is missing or you do not have access.", CtaText = "My requests", CtaUrl = Url.Action("Index", "CustomRequests", new { area = "Customer" }) })
+    }
+    else
+    {
+        <div class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-5 text-xs">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Custom request</span>
+                    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">@id</h1>
+                    @if (!string.IsNullOrEmpty(store))
+                    {
+                        <p class="text-[var(--text-secondary)] mt-1">To · <strong>@store</strong></p>
+                    }
+                </div>
+                @await Html.PartialAsync("_StatusBadge", status)
+            </div>
+
+            @* Status strip *@
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-bold uppercase tracking-wide">
+                @{
+                    var steps = new[] { "Submitted", "Quoted", "Accepted", "Converted to Order" };
+                    var hit = false;
+                    var terminal = new[] { "Declined", "Expired", "Withdrawn" }.Any(t => t.Equals(status, StringComparison.OrdinalIgnoreCase));
+                }
+                @foreach (var step in steps)
+                {
+                    var active = step.Equals(status, StringComparison.OrdinalIgnoreCase);
+                    if (active) { hit = true; }
+                    var done = !terminal && (active || (!hit && !active && Array.IndexOf(steps, step) < Array.IndexOf(steps, status)));
+                    <div class="p-2.5 rounded-xl text-center border @(active ? "bg-[#EAD2CA]/70 border-[#66160a] text-[#66160a]" : done ? "bg-[#E3E8DA]/50 border-transparent" : "bg-[var(--bg-main)] border-[var(--border-sand)] opacity-60")">
+                        @step
+                    </div>
+                }
+            </div>
+            @if (terminal)
+            {
+                <p class="text-[11px] text-[var(--text-muted)]">Closed as <strong>@status</strong>@(string.IsNullOrEmpty(declineReason) ? "" : $": {declineReason}")</p>
+            }
+
+            <div class="space-y-3 pt-2 border-t border-[var(--border-sand)]">
+                @if (!string.IsNullOrEmpty(productTitle))
+                {
+                    <p><span class="text-[var(--text-muted)]">Based on</span> · <strong>@productTitle</strong></p>
+                }
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Description</span>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">@desc</p>
+                </div>
+                <div class="flex flex-wrap gap-4">
+                    <span>Qty · <strong>@qty</strong></span>
+                    @if (!string.IsNullOrEmpty(wanted))
+                    {
+                        <span>Wanted by · <strong>@wanted</strong></span>
+                    }
+                </div>
+            </div>
+
+            @if (isQuoted && quotePrice != null)
+            {
+                <div class="p-5 rounded-3xl bg-[var(--bg-rose)]/40 border border-[var(--border-sand)] space-y-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]">Seller quote</span>
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <p class="font-editorial text-3xl font-semibold text-[var(--accent-terracotta)]">@quotePrice EGP</p>
+                            @if (prepDays != null)
+                            {
+                                <p class="text-[11px] text-[var(--text-secondary)]">Preparation · @prepDays days</p>
+                            }
+                            <p class="text-[10px] text-[var(--text-muted)] mt-1">You have 48 hours to accept. Payment will be full online.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <form asp-area="Customer" asp-controller="CustomRequests" asp-action="AcceptQuote" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@id" />
+                            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">Accept quote → Checkout</button>
+                        </form>
+                        <form asp-area="Customer" asp-controller="CustomRequests" asp-action="Withdraw" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@id" />
+                            <button type="submit" class="px-5 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Withdraw</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (isSubmitted)
+            {
+                <form asp-area="Customer" asp-controller="CustomRequests" asp-action="Withdraw" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@id" />
+                    <button type="submit" class="px-5 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Withdraw request</button>
+                </form>
+            }
+        </div>
+    }
+</section>

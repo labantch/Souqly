@@ -1,0 +1,25 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Seller Order";
+    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? Model?.OrderId ?? "");
+    var status = (string)(Model?.Status ?? "");
+    var summary = (string)(Model?.ItemsSummary ?? Model?.Items ?? Model?.Title ?? "");
+}
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6">
+@if (Model == null)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "Seller Order not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = "/" })
+}
+else
+{
+    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Seller Order @id</h1>
+    @if (!string.IsNullOrEmpty(status))
+    {
+        @await Html.PartialAsync("_StatusBadge", status)
+    }
+    @if (!string.IsNullOrEmpty(summary))
+    {
+        <p class="text-sm text-[var(--text-secondary)]">@summary</p>
+    }
+}
+</section>

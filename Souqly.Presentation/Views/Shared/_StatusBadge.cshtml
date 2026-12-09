@@ -1,0 +1,21 @@
+@model string
+@{
+    var raw = Model ?? "";
+    var s = raw.ToLowerInvariant();
+    // green: success / done
+    var cls = "bg-[var(--bg-sand)] text-[var(--text-primary)]";
+    if (s.Contains("delivered") || s.Contains("completed") || s.Contains("approved") || s.Contains("passed")
+        || s.Contains("ready") || s.Contains("settled") || s.Contains("available") || s.Contains("accepted")
+        || s.Contains("converted"))
+        cls = "bg-[#E3E8DA] text-[#4F5C45]";
+    // red/rose: negative
+    else if (s.Contains("cancel") || s.Contains("fail") || s.Contains("reject") || s.Contains("disput")
+        || s.Contains("declined") || s.Contains("expired") || s.Contains("withdrawn"))
+        cls = "bg-[#66160a] text-[#FFFDFA]";
+    // warm: in progress
+    else if (s.Contains("pending") || s.Contains("processing") || s.Contains("hub") || s.Contains("transit")
+        || s.Contains("shipped") || s.Contains("quoted") || s.Contains("expected") || s.Contains("received")
+        || s.Contains("assigned") || s.Contains("submitted") || s.Contains("open"))
+        cls = "bg-[var(--bg-rose)] text-[var(--text-primary)]";
+}
+<span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wide @cls">@raw</span>

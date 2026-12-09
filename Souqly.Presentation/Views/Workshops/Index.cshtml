@@ -1,0 +1,66 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Workshops";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+    var hasItems = list.Any();
+    var page = 1;
+    var totalPages = 1;
+    if (ViewData["Page"] != null) int.TryParse(ViewData["Page"]?.ToString(), out page);
+    if (ViewData["TotalPages"] != null) int.TryParse(ViewData["TotalPages"]?.ToString(), out totalPages);
+    if (page < 1) page = 1;
+}
+<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+<div class="text-center max-w-2xl mx-auto space-y-2">
+<span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">Egyptian Workshops</span>
+<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">All Studios & Makers</h1>
+<p class="text-sm text-[var(--text-secondary)]">Browse every verified workshop on Souqly.</p>
+</div>
+
+@if (!hasItems)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No workshops yet", Message = "Studios will appear here once approved.", CtaText = "Start Selling", CtaUrl = Url.Action("Apply", "Onboarding", new { area = "Seller" }) })
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @foreach (dynamic store in list)
+    {
+        var id = (string)(store.Id ?? "");
+        var name = (string)(store.Name ?? "Studio");
+        var cat = (string)(store.Cat ?? store.Category ?? "");
+        var city = (string)(store.City ?? "");
+        var rating = (string)(store.Rating?.ToString() ?? "");
+        var bio = (string)(store.Bio ?? "");
+        var img = (string)(store.Img ?? store.Image ?? "");
+        <a asp-controller="Storefront" asp-action="Index" asp-route-id="@id" class="group rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 text-center shadow-sm hover:shadow-lg transition-all flex flex-col items-center">
+            @if (!string.IsNullOrEmpty(img))
+            {
+                <div class="w-36 h-48 arch-pill overflow-hidden border-4 border-[var(--bg-sand)] mb-5 shadow-md">
+                    <img src="@img" alt="@name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(cat)) { <span class="px-3.5 py-1 rounded-full bg-[var(--bg-rose)] text-xs font-semibold mb-2">@cat</span> }
+            <h3 class="font-editorial text-2xl font-semibold group-hover:text-[var(--accent-terracotta)] mb-2">@name</h3>
+            @if (!string.IsNullOrEmpty(bio)) { <p class="text-xs text-[var(--text-secondary)] leading-relaxed mb-5 line-clamp-3">@bio</p> }
+            <div class="mt-auto pt-3 border-t border-[var(--border-sand)] w-full flex items-center justify-between text-xs">
+                <span class="text-[var(--text-muted)]">📍 @city</span>
+                @if (!string.IsNullOrEmpty(rating)) { <span class="text-[#C99A2E] font-bold">★ @rating</span> }
+            </div>
+        </a>
+    }
+    </div>
+
+    @if (totalPages > 1)
+    {
+    <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Workshops pagination">
+        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page > 1 ? page - 1 : 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">← Previous</a>
+        @for (var i = 1; i <= totalPages; i++)
+        {
+            <a asp-controller="Workshops" asp-action="Index" asp-route-page="@i"
+               class="min-w-[36px] h-9 px-3 rounded-full font-bold flex items-center justify-center @(i == page ? "bg-[#66160a] text-white" : "border border-[var(--border-sand)] hover:bg-[var(--bg-sand)]")">@i</a>
+        }
+        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page < totalPages ? page + 1 : totalPages)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next →</a>
+    </nav>
+    }
+}
+</section>

@@ -1,0 +1,19 @@
+@model dynamic
+@{ ViewData["Title"] = "Request Cancellation"; }
+<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Customer</span>
+<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Request Cancellation</h1>
+</div>
+
+<a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back</a>
+<div class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs max-w-2xl">
+<form asp-area="Customer" asp-controller="Orders" asp-action="Cancel" method="post">
+@Html.AntiForgeryToken()
+<textarea name="reason" rows="3" placeholder="Reason for cancellation..." class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
+<p class="text-[var(--text-muted)]">Cancellations before seller acceptance = 100% refund.</p>
+<button type="submit" class="w-full py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">Submit Request</button>
+</form>
+</div>
+
+</section>

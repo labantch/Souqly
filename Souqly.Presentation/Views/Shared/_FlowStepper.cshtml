@@ -1,0 +1,28 @@
+@model string
+@{
+    var area = (Model ?? "").ToLowerInvariant();
+}
+@if (!string.IsNullOrEmpty(area) && area != "guest")
+{
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-1.5 text-[11px] flex items-center gap-1 overflow-x-auto">
+@if (area == "customer")
+{
+    <a asp-controller="Shop" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">1. Browse</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-controller="Cart" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">2. Basket</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-controller="Checkout" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">3. Checkout</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">4. Orders</a>
+}
+else if (area == "seller")
+{
+    <a asp-area="Seller" asp-controller="Dashboard" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">1. Overview</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">2. Catalog</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">3. Orders</a>
+}
+else if (area == "hub")
+{
+    <a asp-area="Hub" asp-controller="Inbox" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">1. Expected</a><span class="text-[var(--text-muted)]/50">·</span>
+    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">2. Receive</span><span class="text-[var(--text-muted)]/50">·</span>
+    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">3. QC</span>
+}
+</div>
+}

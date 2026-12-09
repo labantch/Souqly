@@ -1,50 +1,51 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var isAr = culture == "ar";
+    var isDark = Context.Request.Cookies["souqly-theme"] == "dark";
+}
+<!DOCTYPE html>
+<html lang="@(isAr ? "ar" : "en")" dir="@(isAr ? "rtl" : "ltr")" class="scroll-smooth @(isDark ? "dark" : "")">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Souqly.Presentation</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Souqly.Presentation.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] — Souqly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {
+                fontFamily: {
+                    serif: ['"Cormorant Garamond"','"Playfair Display"','"Amiri"','Georgia','serif'],
+                    sans: ['"IBM Plex Sans"','"IBM Plex Sans Arabic"','system-ui','sans-serif'],
+                },
+                colors: {
+                    alabaster:'#F8F4EE', ivory:'#FFFDFA', espresso:'#3A2A25', clay:'#67554D',
+                    warmgrey:'#7A6A61', sand:'#E7DCD0', warmsand:'#EFE6DA', terracotta:'#66160a',
+                    dustyrose:'#EAD2CA', brushpink:'#E4B3A8', brushpinkHover:'#D99C8E',
+                    sage:'#E3E8DA', sagedark:'#4F5C45', antiquegold:'#C99A2E', footerdark:'#43302B',
+                }
+            }}
+        };
+    </script>
+    <link rel="stylesheet" href="~/css/souqly.css" />
+    @RenderSection("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Souqly.Presentation</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Souqly.Presentation - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<body class="antialiased selection:bg-[var(--bg-rose)] selection:text-[var(--text-primary)]">
+<svg class="hidden" aria-hidden="true"><defs>
+<symbol id="icon-brush-pill" viewBox="0 0 240 68" preserveAspectRatio="none">
+<path d="M18,14 C55,6 185,5 224,13 C237,16 240,34 233,49 C226,62 184,64 120,63 C58,62 15,64 8,49 C2,36 5,17 18,14 Z" />
+<path d="M12,24 C65,17 192,16 230,25 C235,34 232,45 222,52 C175,58 55,58 14,51 C6,44 7,30 12,24 Z" opacity="0.65" />
+</symbol></defs></svg>
+<partial name="_Header" />
+<main class="min-h-[75vh] pb-24 transition-all duration-200">@RenderBody()</main>
+<partial name="_Footer" />
+<partial name="_Toast" />
+<partial name="_MiniCart" />
+<script src="~/js/theme.js"></script>
+<script src="~/js/header.js"></script>
+@RenderSection("Scripts", required: false)
 </body>
 </html>

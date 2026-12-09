@@ -1,0 +1,83 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Create Product";
+    // When you wire a real ProductViewModel, switch to @model ProductViewModel
+    // and replace name="..." with asp-for="TitleEn" etc.
+}
+<section class="py-10 max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
+<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">New Product</h1>
+<p class="text-xs text-[var(--text-secondary)] mt-1">Fields match catalog entities (Product, ProductImage, Category).</p>
+</div>
+
+<a asp-area="Seller" asp-controller="Products" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to catalog</a>
+
+<form asp-area="Seller" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data"
+      class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
+    @Html.AntiForgeryToken()
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="block font-bold mb-1" for="TitleEn">Title (EN)</label>
+            <input id="TitleEn" name="TitleEn" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        </div>
+        <div>
+            <label class="block font-bold mb-1" for="TitleAr">Title (AR)</label>
+            <input id="TitleAr" name="TitleAr" dir="rtl" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        </div>
+    </div>
+
+    <div>
+        <label class="block font-bold mb-1" for="Description">Description</label>
+        <textarea id="Description" name="Description" rows="4" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+            <label class="block font-bold mb-1" for="Price">Price (EGP)</label>
+            <input id="Price" name="Price" type="number" step="0.01" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        </div>
+        <div>
+            <label class="block font-bold mb-1" for="Stock">Stock</label>
+            <input id="Stock" name="Stock" type="number" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        </div>
+        <div>
+            <label class="block font-bold mb-1" for="PrepDays">Prep days</label>
+            <input id="PrepDays" name="PrepDays" type="number" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="block font-bold mb-1" for="CategoryId">Category</label>
+            <select id="CategoryId" name="CategoryId" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <option value="">Select category…</option>
+                @* Controller should pass ViewBag.Categories as IEnumerable of { Id, NameEn } *@
+                @if (ViewBag.Categories is IEnumerable<dynamic> cats)
+                {
+                    foreach (dynamic c in cats)
+                    {
+                        <option value="@c.Id">@(c.NameEn ?? c.Name)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div>
+            <label class="block font-bold mb-1" for="Fulfillment">Fulfillment</label>
+            <select id="Fulfillment" name="Fulfillment" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <option value="ReadyMade">ReadyMade</option>
+                <option value="MadeToOrder">MadeToOrder</option>
+            </select>
+        </div>
+    </div>
+
+    <div>
+        <label class="block font-bold mb-1" for="Images">Product images</label>
+        <input id="Images" name="Images" type="file" accept="image/*" multiple class="w-full text-xs" />
+        <p class="text-[10px] text-[var(--text-muted)] mt-1">Saved as ProductImage rows (Path, SortOrder) per ERD.</p>
+    </div>
+
+    <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold">Submit for approval</button>
+</form>
+</section>

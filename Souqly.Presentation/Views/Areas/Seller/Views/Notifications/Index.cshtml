@@ -1,0 +1,24 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Seller Notifications";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+}
+<section class="py-10 max-w-3xl mx-auto px-4 space-y-4">
+<h1 class="font-editorial text-3xl font-semibold">Notifications</h1>
+@if (!list.Any())
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "No notifications", Message = "You are all caught up." })
+}
+else
+{
+    foreach (dynamic n in list)
+    {
+        var text = (string)(n.Text ?? n.Message ?? "");
+        var time = (string)(n.Time ?? "");
+        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs">
+            <p>@text</p>
+            <span class="text-[10px] text-[var(--text-muted)]">@time</span>
+        </div>
+    }
+}
+</section>

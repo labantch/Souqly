@@ -1,0 +1,76 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Custom Request";
+    // Optional context from product page or storefront
+    var storeId = ViewBag.StoreId as string ?? (string)(Model?.StoreId ?? "");
+    var storeName = ViewBag.StoreName as string ?? (string)(Model?.StoreName ?? "");
+    var productId = ViewBag.ProductId as string ?? (string)(Model?.ProductId ?? "");
+    var productTitle = ViewBag.ProductTitle as string ?? (string)(Model?.ProductTitle ?? "");
+}
+<section class="py-10 max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Customer</span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Request a custom item</h1>
+        <p class="text-xs text-[var(--text-secondary)] mt-2 max-w-lg">
+            Describe what you need. The seller has <strong>48 hours</strong> to send a quote (price + preparation days) or decline.
+            If you accept the quote, payment is <strong>full online</strong> — COD is not available for custom work.
+        </p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(storeName) || !string.IsNullOrEmpty(productTitle))
+    {
+        <div class="p-4 rounded-2xl bg-[var(--bg-sand)]/60 border border-[var(--border-sand)] text-xs space-y-1">
+            @if (!string.IsNullOrEmpty(storeName))
+            {
+                <p><span class="text-[var(--text-muted)]">Seller</span> · <strong>@storeName</strong></p>
+            }
+            @if (!string.IsNullOrEmpty(productTitle))
+            {
+                <p><span class="text-[var(--text-muted)]">Based on product</span> · <strong>@productTitle</strong></p>
+            }
+        </div>
+    }
+
+    <form asp-area="Customer" asp-controller="CustomRequests" asp-action="Create" method="post" enctype="multipart/form-data"
+          class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-5 text-xs shadow-sm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="StoreId" value="@storeId" />
+        <input type="hidden" name="ProductId" value="@productId" />
+
+        <div>
+            <label class="block font-bold mb-1.5" for="Description">What should the seller make? <span class="text-[var(--accent-terracotta)]">*</span></label>
+            <textarea id="Description" name="Description" rows="5" required maxlength="2000"
+                      placeholder="Materials, size, style, colours, inscription, reference to a listed piece…"
+                      class="w-full px-4 py-3 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a] min-h-[120px]"></textarea>
+            <p class="text-[10px] text-[var(--text-muted)] mt-1">This text is sent only to this seller.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold mb-1.5" for="Quantity">Quantity <span class="text-[var(--accent-terracotta)]">*</span></label>
+                <input id="Quantity" name="Quantity" type="number" min="1" max="99" value="1" required
+                       class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+            </div>
+            <div>
+                <label class="block font-bold mb-1.5" for="WantedByDate">Wanted by <span class="text-[var(--text-muted)] font-normal">(optional)</span></label>
+                <input id="WantedByDate" name="WantedByDate" type="date"
+                       class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+            </div>
+        </div>
+
+        <div>
+            <label class="block font-bold mb-1.5" for="ReferenceImages">Reference images <span class="text-[var(--text-muted)] font-normal">(up to 3)</span></label>
+            <input id="ReferenceImages" name="ReferenceImages" type="file" accept="image/*" multiple
+                   class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[var(--bg-sand)] file:font-bold file:text-[var(--text-primary)]" />
+            <p class="text-[10px] text-[var(--text-muted)] mt-1">Same size limits as product images. Optional but helps the seller quote accurately.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="px-7 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f] transition-colors">
+                Submit request
+            </button>
+            <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Index"
+               class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Cancel</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,20 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Details";
+    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? "");
+}
+<section class="py-10 max-w-xl mx-auto px-4">
+@if (Model == null)
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "Not found", Message = "Open this screen from a list item." })
+}
+else
+{
+    <form method="post" class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
+        @Html.AntiForgeryToken()
+        <h1 class="font-editorial text-3xl font-semibold">@id</h1>
+        <input type="hidden" name="id" value="@id" />
+        <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold">Confirm</button>
+    </form>
+}
+</section>

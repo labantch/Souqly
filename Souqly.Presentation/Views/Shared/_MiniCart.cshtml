@@ -1,0 +1,22 @@
+<div id="mini-cart-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-[#231815]/50 backdrop-blur-sm" onclick="closeMiniCart()"></div>
+  <div class="absolute top-0 right-0 rtl:right-auto rtl:left-0 h-full w-full max-w-md bg-[var(--bg-surface)] border-l rtl:border-l-0 rtl:border-r border-[var(--border-sand)] shadow-2xl flex flex-col">
+    <div class="px-5 py-4 border-b border-[var(--border-sand)] flex items-center justify-between gap-3">
+      <div>
+        <h2 class="font-editorial text-2xl font-semibold">Your Basket</h2>
+        <p class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">Quick preview</p>
+      </div>
+      <button type="button" onclick="closeMiniCart()" class="p-2 rounded-full hover:bg-[var(--bg-sand)] text-sm font-bold" aria-label="Close">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+      <div class="text-center py-12 space-y-3">
+        <p class="font-editorial text-xl">Basket is empty</p>
+        <p class="text-[var(--text-muted)]">Add a piece from the shop to see it here.</p>
+        <a asp-controller="Shop" asp-action="Index" onclick="closeMiniCart()" class="inline-block px-5 py-2 rounded-full bg-[#66160a] text-white font-bold">Browse Crafts</a>
+      </div>
+    </div>
+    <div class="p-5 border-t border-[var(--border-sand)] space-y-2 text-xs">
+      <a asp-controller="Cart" asp-action="Index" onclick="closeMiniCart()" class="block w-full py-3 rounded-full bg-[#66160a] text-white font-bold text-center hover:bg-[#821e0f]">View Full Basket</a>
+    </div>
+  </div>
+</div>

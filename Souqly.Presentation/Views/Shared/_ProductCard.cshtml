@@ -1,0 +1,45 @@
+@model dynamic
+@{
+    if (Model == null) { return; }
+    string id = (string)(Model.Id ?? "");
+    string title = (string)(Model.TitleEn ?? Model.Title ?? "Product");
+    string store = (string)(Model.StoreName ?? "");
+    int price = 0;
+    try { price = Convert.ToInt32(Model.Price ?? 0); } catch { }
+    string img = (string)(Model.Image ?? "");
+    string gov = (string)(Model.Gov ?? "");
+    int prep = 3;
+    try { prep = Convert.ToInt32(Model.PrepDays ?? 3); } catch { }
+}
+<article class="product-card w-full h-full rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+<div class="relative h-52 bg-[var(--bg-sand)] overflow-hidden shrink-0">
+<a asp-controller="Product" asp-action="Details" asp-route-id="@id">
+@if (!string.IsNullOrEmpty(img))
+{
+    <img src="@img" alt="@title" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+}
+</a>
+@if (!string.IsNullOrEmpty(gov))
+{
+    <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#FFFDFA]/90 text-[#3A2A25] text-[10px] font-semibold">@gov</span>
+}
+<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-[#2B1D19]/75 text-[#FFFDFA] text-[10px]">@prep d prep</span>
+</div>
+<div class="p-4 flex-1 flex flex-col justify-between gap-3">
+<div class="space-y-1">
+@if (!string.IsNullOrEmpty(store))
+{
+    <div class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">@store</div>
+}
+<a asp-controller="Product" asp-action="Details" asp-route-id="@id" class="font-editorial text-lg font-semibold leading-snug hover:text-[var(--accent-terracotta)] line-clamp-1">@title</a>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-[var(--border-sand)]/70">
+<span class="text-xs font-bold text-[var(--accent-terracotta)]">@price EGP</span>
+<form asp-controller="Cart" asp-action="Add" method="post" class="inline">
+@Html.AntiForgeryToken()
+<input type="hidden" name="productId" value="@id" />
+<button type="submit" class="px-4 py-1.5 rounded-full bg-[#66160a] text-white text-[11px] font-bold">+ Add</button>
+</form>
+</div>
+</div>
+</article>

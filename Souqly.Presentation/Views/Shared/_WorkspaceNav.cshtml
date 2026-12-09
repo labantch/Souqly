@@ -1,0 +1,40 @@
+@model string
+@{
+    var area = (Model ?? "").ToLowerInvariant();
+}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-2 flex flex-wrap gap-2 text-xs">
+@if (area == "customer")
+{
+    <a asp-area="Customer" asp-controller="Dashboard" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Overview</a>
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Orders</a>
+    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Custom</a>
+    <a asp-area="Customer" asp-controller="Ai" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">AI Helper</a>
+    <a asp-area="Customer" asp-controller="Profile" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Profile</a>
+}
+else if (area == "seller")
+{
+    <a asp-area="Seller" asp-controller="Dashboard" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Overview</a>
+    <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Catalog</a>
+    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Orders</a>
+    <a asp-area="Seller" asp-controller="Customs" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Custom</a>
+    <a asp-area="Seller" asp-controller="Earnings" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Earnings</a>
+}
+else if (area == "hub")
+{
+    <a asp-area="Hub" asp-controller="Home" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Overview</a>
+    <a asp-area="Hub" asp-controller="Inbox" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Expected</a>
+    <a asp-area="Hub" asp-controller="Returns" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Returns</a>
+}
+else if (area == "delivery")
+{
+    <a asp-area="Delivery" asp-controller="Shipments" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Runs</a>
+    <a asp-area="Delivery" asp-controller="Profile" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Profile</a>
+}
+else if (area == "admin")
+{
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Center</a>
+    <a asp-area="Admin" asp-controller="Sellers" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Sellers</a>
+    <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Products</a>
+    <a asp-area="Admin" asp-controller="Exceptions" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">Exceptions</a>
+}
+</div>

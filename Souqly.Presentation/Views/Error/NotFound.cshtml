@@ -1,0 +1,10 @@
+@model dynamic
+@{ ViewData["Title"] = "404"; }
+<section class="py-24 max-w-md mx-auto px-4 text-center space-y-4">
+<h1 class="font-editorial text-5xl sm:text-7xl font-semibold">404 — Page not found</h1>
+<p class="text-sm text-[var(--text-secondary)]">The page you are looking for does not exist or has moved.</p>
+<div class="flex justify-center gap-2 pt-2">
+<a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">Back Home</a>
+<a asp-controller="Shop" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">Browse</a>
+</div>
+</section>

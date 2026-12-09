@@ -1,0 +1,25 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Assign Couriers";
+    var list = Model ?? Enumerable.Empty<dynamic>();
+}
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
+<h1 class="font-editorial text-3xl font-semibold">Assign Couriers</h1>
+@if (!list.Any())
+{
+    @await Html.PartialAsync("_EmptyState", new { Title = "Nothing here yet", Message = "Data will appear when available." })
+}
+else
+{
+    foreach (dynamic row in list)
+    {
+        var label = (string)(row.Title ?? row.Name ?? row.Id ?? row.SoId ?? row.ShpId ?? "");
+        var sub = (string)(row.Subtitle ?? row.StoreName ?? row.Area ?? "");
+        var status = (string)(row.Status ?? "");
+        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex justify-between items-center gap-3">
+            <div><strong>@label</strong>@if (!string.IsNullOrEmpty(sub)) { <span class="block text-[10px] text-[var(--text-muted)]">@sub</span> }</div>
+            @if (!string.IsNullOrEmpty(status)) { @await Html.PartialAsync("_StatusBadge", status) }
+        </div>
+    }
+}
+</section>

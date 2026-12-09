@@ -1,0 +1,95 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Respond to Custom Request";
+    var id = (string)(Model?.Id?.ToString() ?? "");
+    var status = (string)(Model?.Status ?? "");
+    var desc = (string)(Model?.Description ?? "");
+    var qty = Model?.Quantity ?? 1;
+    var wanted = (string)(Model?.WantedByDate?.ToString() ?? "");
+    var productTitle = (string)(Model?.ProductTitle ?? "");
+    var customer = (string)(Model?.CustomerName ?? "");
+    var canRespond = string.Equals(status, "Submitted", StringComparison.OrdinalIgnoreCase);
+}
+<section class="py-10 max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
+    <a asp-area="Seller" asp-controller="Customs" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← All custom requests</a>
+
+    @if (Model == null)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = "Request not found", Message = "This request may have expired or belongs to another studio." })
+    }
+    else
+    {
+        <div class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-5 text-xs">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h1 class="font-editorial text-3xl font-semibold">@id</h1>
+                    @if (!string.IsNullOrEmpty(customer))
+                    {
+                        <p class="text-[var(--text-secondary)] mt-1">From · <strong>@customer</strong></p>
+                    }
+                </div>
+                @await Html.PartialAsync("_StatusBadge", status)
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--border-sand)] pt-4">
+                @if (!string.IsNullOrEmpty(productTitle))
+                {
+                    <p><span class="text-[var(--text-muted)]">Product base</span> · <strong>@productTitle</strong></p>
+                }
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Customer brief</span>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">@desc</p>
+                </div>
+                <div class="flex flex-wrap gap-4">
+                    <span>Qty · <strong>@qty</strong></span>
+                    @if (!string.IsNullOrEmpty(wanted))
+                    {
+                        <span>Wanted by · <strong>@wanted</strong></span>
+                    }
+                </div>
+            </div>
+
+            @if (canRespond)
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <form asp-area="Seller" asp-controller="Customs" asp-action="Quote" method="post"
+                          class="p-5 rounded-3xl bg-[var(--bg-main)] border border-[var(--border-sand)] space-y-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@id" />
+                        <h2 class="font-editorial text-xl font-semibold">Send quote</h2>
+                        <p class="text-[10px] text-[var(--text-muted)]">Customer then has 48 hours to accept. Payment will be full online.</p>
+                        <div>
+                            <label class="block font-bold mb-1" for="QuotePrice">Price (EGP)</label>
+                            <input id="QuotePrice" name="QuotePrice" type="number" min="1" step="0.01" required
+                                   class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)]" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1" for="PrepDays">Prep days</label>
+                            <input id="PrepDays" name="PrepDays" type="number" min="1" max="90" required
+                                   class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)]" />
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-full bg-[#66160a] text-white font-bold">Send quote</button>
+                    </form>
+
+                    <form asp-area="Seller" asp-controller="Customs" asp-action="Decline" method="post"
+                          class="p-5 rounded-3xl bg-[var(--bg-main)] border border-[var(--border-sand)] space-y-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@id" />
+                        <h2 class="font-editorial text-xl font-semibold">Decline</h2>
+                        <div>
+                            <label class="block font-bold mb-1" for="Reason">Reason</label>
+                            <textarea id="Reason" name="Reason" rows="3" required maxlength="500"
+                                      class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"
+                                      placeholder="Capacity, materials, timeline…"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-full border border-[#66160a] text-[#66160a] dark:text-[#E4B3A8] font-bold">Decline request</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <p class="text-[11px] text-[var(--text-muted)] pt-2">This request is <strong>@status</strong> — no further seller action on this screen.</p>
+            }
+        </div>
+    }
+</section>

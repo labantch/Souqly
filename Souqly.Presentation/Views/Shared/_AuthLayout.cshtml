@@ -1,0 +1,32 @@
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var isAr = culture == "ar";
+    var isDark = Context.Request.Cookies["souqly-theme"] == "dark";
+}
+<!DOCTYPE html>
+<html lang="@(isAr ? "ar" : "en")" dir="@(isAr ? "rtl" : "ltr")" class="scroll-smooth @(isDark ? "dark" : "")">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Souqly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {
+            fontFamily: { serif: ['"Cormorant Garamond"','"Playfair Display"','"Amiri"','Georgia','serif'], sans: ['"IBM Plex Sans"','"IBM Plex Sans Arabic"','system-ui','sans-serif'] }
+        }}};
+    </script>
+    <link rel="stylesheet" href="~/css/souqly.css" />
+</head>
+<body class="antialiased selection:bg-[var(--bg-rose)] selection:text-[var(--text-primary)] min-h-screen flex items-center justify-center p-4">
+<svg class="hidden" aria-hidden="true"><defs>
+<symbol id="icon-brush-pill" viewBox="0 0 240 68" preserveAspectRatio="none">
+<path d="M18,14 C55,6 185,5 224,13 C237,16 240,34 233,49 C226,62 184,64 120,63 C58,62 15,64 8,49 C2,36 5,17 18,14 Z" />
+<path d="M12,24 C65,17 192,16 230,25 C235,34 232,45 222,52 C175,58 55,58 14,51 C6,44 7,30 12,24 Z" opacity="0.65" />
+</symbol></defs></svg>
+@RenderBody()
+<script src="~/js/theme.js"></script>
+</body>
+</html>
