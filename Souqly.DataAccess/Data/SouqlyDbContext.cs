@@ -6,6 +6,7 @@ using Souqly.DataAccess.Entities.CustomRequests;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Entities.Orders;
 
+
 namespace Souqly.DataAccess.Data;
 
 public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>

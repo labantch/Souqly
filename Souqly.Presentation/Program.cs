@@ -1,15 +1,19 @@
 using Microsoft.EntityFrameworkCore;
+using Souqly.Business.Interfaces.Repositories;
 using Souqly.DataAccess.Data;
+using Souqly.DataAccess.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddDbContext<SouqlyDbContext>(options => options
                 .UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")
                     )
                 );
+builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 
 var app = builder.Build();
 
