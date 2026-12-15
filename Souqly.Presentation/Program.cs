@@ -2,25 +2,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Services;
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
-using Souqly.Business.Interfaces.Services;
-using Souqly.Business.Services;
 using Souqly.DataAccess.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Existing presentation setup
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<SouqlyDbContext>(options => options
-    .UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+builder.Services.AddDbContext<SouqlyDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-    .UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<ICatalogDiscoveryRepository, CatalogDiscoveryRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
@@ -59,15 +54,11 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
-app.UseAuthentication();
 app.UseMiddleware<HubScopeMiddleware>();
 app.UseAuthorization();
 
 // Keep the existing static-asset mapping and add the Areas route for Admin/Hub.
 app.MapStaticAssets();
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
@@ -78,5 +69,4 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-app.Run();
 app.Run();
