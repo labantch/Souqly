@@ -1,35 +1,49 @@
-@model IEnumerable<dynamic>
-@{
-    ViewData["Title"] = "Expected Inbound";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-    var hasItems = list.Any();
-}
+@model IReadOnlyList<Souqly.Business.DTOs.Hubs.HubReceiptDto>
+@{ ViewData["Title"] = "Hub Inbox"; }
 <section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Hub Operations</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Expected Inbound</h1>
-</div>
-
-@if (!hasItems)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "No packages expected", Message = "Inbound seller hand-ins will appear here.", CtaText = "Hub Home", CtaUrl = Url.Action("Index", "Home", new { area = "Hub" }) })
-}
-else
-{
-    <div class="space-y-2 max-w-4xl">
-    @foreach (dynamic hp in list)
+    <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6">
+        <span class="text-xs uppercase tracking-widest text-[var(--accent-terracotta)]">Hub Staff Workspace</span>
+        <h1 class="font-editorial text-3xl font-semibold mt-2">Expected Inbound & Hub Orders</h1>
+        <p class="text-sm text-[var(--text-secondary)] mt-2">Only orders assigned to your hub are shown. Prices and payment details are not available in this workspace.</p>
+    </div>
+    @if (Model.Count == 0)
     {
-        var soId = (string)(hp.SoId ?? hp.Id ?? "");
-        var seller = (string)(hp.Seller ?? "");
-        var status = (string)(hp.Status ?? "Expected");
-        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex items-center justify-between text-xs">
-            <div><strong>@soId</strong><span class="block text-[10px] text-[var(--text-muted)]">@seller</span></div>
-            <div class="flex items-center gap-2">
-                @await Html.PartialAsync("_StatusBadge", status)
-                <a asp-area="Hub" asp-controller="Receive" asp-action="Details" asp-route-id="@soId" class="px-3 py-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold">Open</a>
-            </div>
+        <div class="p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-sm">No inbound orders are currently assigned to your hub.</div>
+    }
+    else
+    {
+        <div class="space-y-3">
+        @foreach (var order in Model)
+        {
+            <article class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <strong class="text-base">@order.OrderReference</strong>
+                    <p class="text-sm text-[var(--text-secondary)]">@order.SellerName · Order #@order.SellerOrderId</p>
+                    <p class="text-xs text-[var(--text-muted)] mt-1">Status: @order.ReceiptStatus</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @if (order.ReceiptStatus == Souqly.Domain.Enums.HubReceiptStatus.Expected)
+                    {
+                        <a asp-controller="Hub" asp-action="ReceivePage" asp-route-sellerOrderId="@order.SellerOrderId" class="px-4 py-2 rounded-full bg-[#66160a] text-white text-xs font-bold">Receive</a>
+                    }
+                    else if (order.ReceiptStatus == Souqly.Domain.Enums.HubReceiptStatus.Received)
+                    {
+                        <a asp-controller="Hub" asp-action="QualityCheckPage" asp-route-sellerOrderId="@order.SellerOrderId" class="px-4 py-2 rounded-full bg-[#66160a] text-white text-xs font-bold">Quality Check</a>
+                    }
+                    else if (order.ReceiptStatus == Souqly.Domain.Enums.HubReceiptStatus.CheckPassed)
+                    {
+                        <a asp-controller="Hub" asp-action="PackPage" asp-route-sellerOrderId="@order.SellerOrderId" class="px-4 py-2 rounded-full bg-[#66160a] text-white text-xs font-bold">Pack Order</a>
+                    }
+                    else if (order.ReceiptStatus == Souqly.Domain.Enums.HubReceiptStatus.ReadyForDispatch)
+                    {
+                        <form asp-controller="Hub" asp-action="Dispatch" asp-route-sellerOrderId="@order.SellerOrderId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="px-4 py-2 rounded-full bg-[#66160a] text-white text-xs font-bold" type="submit">Mark Dispatched</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
         </div>
     }
-    </div>
-}
 </section>

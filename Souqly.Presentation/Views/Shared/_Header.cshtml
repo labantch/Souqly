@@ -2,9 +2,9 @@
     var isAuth = User.Identity?.IsAuthenticated == true;
     var isCustomer = User.IsInRole("Customer");
     var isSeller = User.IsInRole("Seller");
-    var isHub = User.IsInRole("Hub");
-    var isDelivery = User.IsInRole("Delivery");
-    var isAdmin = User.IsInRole("Admin");
+    var isHub = User.IsInRole("HubStaff");
+    var isDelivery = User.IsInRole("DeliveryProvider") || User.IsInRole("Delivery");
+    var isAdmin = User.IsInRole("Admin") || User.IsInRole("Administrator");
 }
 <header class="sticky top-0 z-40 border-b border-[var(--border-sand)] bg-[var(--bg-main)]/95 backdrop-blur-md">
 <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex items-center justify-between gap-2 sm:gap-4">
@@ -20,6 +20,14 @@
 <a asp-controller="Shop" asp-action="Category" class="hover:text-[var(--accent-terracotta)]">Categories</a>
 <a asp-controller="Workshops" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">Workshops</a>
 <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:text-[var(--accent-terracotta)]">Start Selling</a>
+@if (isHub) { <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">Hub Inbox</a> }
+@if (isAdmin)
+{
+    <a href="/admin/hubs" class="hover:text-[var(--accent-terracotta)]">Hubs</a>
+    <a href="/admin/hubs/exceptions" class="hover:text-[var(--accent-terracotta)]">Hub Exceptions</a>
+    <a href="/admin/platform/settings" class="hover:text-[var(--accent-terracotta)]">System Settings</a>
+    <a href="/admin/platform/audit-logs" class="hover:text-[var(--accent-terracotta)]">Audit Log</a>
+}
 </nav>
 <div class="flex items-center gap-1 sm:gap-2">
 <a asp-controller="Shop" asp-action="Index" title="Search" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--bg-sand)]">
@@ -30,11 +38,12 @@
 <div class="relative">
 <button type="button" data-notif-toggle onclick="toggleNotifDropdown()" title="Notifications" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#66160a] dark:bg-[#E4B3A8]"></span>
+<span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold flex items-center justify-center"></span>
 </button>
-<div id="notif-dropdown" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-72 sm:w-80 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-2xl p-4 z-50 text-xs space-y-2">
+<div id="notif-dropdown" data-notif-endpoint="/notifications" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-72 sm:w-80 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-2xl p-4 z-50 text-xs space-y-2">
 <div class="flex items-center justify-between pb-2 border-b border-[var(--border-sand)]"><strong class="font-editorial text-lg">Notifications</strong></div>
-<div class="p-3 text-center text-[var(--text-muted)]">No new notifications</div>
+<div class="hidden">@Html.AntiForgeryToken()</div>
+<div id="notif-items" class="max-h-80 overflow-y-auto space-y-2"><div class="p-3 text-center text-[var(--text-muted)]">Loading notifications…</div></div>
 </div>
 </div>
 }
@@ -43,7 +52,7 @@
     string profileHref = "/Account/Login";
     if (isCustomer) { profileHref = "/Customer/Profile"; }
     else if (isSeller) { profileHref = "/Seller/Storefront/Edit"; }
-    else if (isHub) { profileHref = "/Hub/Profile"; }
+    else if (isHub) { profileHref = "/hub/inbox"; }
     else if (isDelivery) { profileHref = "/Delivery/Profile"; }
     else if (isAdmin) { profileHref = "/Admin/Profile"; }
     <a href="@profileHref" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full hover:bg-[var(--bg-sand)]">

@@ -1,20 +1,26 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
+using Souqly.Business.Interfaces.Services;
 using Souqly.DataAccess.Data;
+using Souqly.DataAccess.Entities.Identity;
+using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
 using Souqly.Business.Interfaces.Services;
 using Souqly.Business.Services;
+using Souqly.DataAccess.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Existing presentation setup
 builder.Services.AddControllersWithViews();
-
 builder.Services.AddDbContext<SouqlyDbContext>(options => options
     .UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
 
+    .UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<ICatalogDiscoveryRepository, CatalogDiscoveryRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
@@ -22,6 +28,23 @@ builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+
+// Identity is supported by the existing SouqlyDbContext inheritance.
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<SouqlyDbContext>()
+    .AddDefaultTokenProviders();
+
+// Member 5: Hubs + Platform services
+builder.Services.AddScoped<HubScope>();
+builder.Services.AddScoped<IHubWorkflowService, HubWorkflowService>();
+builder.Services.AddScoped<IHubConfigurationService, HubConfigurationService>();
+builder.Services.AddScoped<IHubAdminService, HubAdminService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddHostedService<HubReplacementExpiryWorker>();
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -32,13 +55,19 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseAuthentication();
+app.UseMiddleware<HubScopeMiddleware>();
 app.UseAuthorization();
 
+// Keep the existing static-asset mapping and add the Areas route for Admin/Hub.
 app.MapStaticAssets();
-
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
@@ -49,4 +78,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.Run();
 app.Run();

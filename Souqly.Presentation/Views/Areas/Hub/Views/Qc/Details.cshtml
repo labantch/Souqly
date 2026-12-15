@@ -1,20 +1,15 @@
-@model dynamic
-@{
-    ViewData["Title"] = "Details";
-    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? "");
-}
-<section class="py-10 max-w-xl mx-auto px-4">
-@if (Model == null)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Not found", Message = "Open this screen from a list item." })
-}
-else
-{
-    <form method="post" class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
-        @Html.AntiForgeryToken()
-        <h1 class="font-editorial text-3xl font-semibold">@id</h1>
-        <input type="hidden" name="id" value="@id" />
-        <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold">Confirm</button>
-    </form>
-}
+@model Souqly.Business.DTOs.Hubs.HubReceiptDto
+@{ ViewData["Title"] = "Quality Check"; }
+<section class="py-10 max-w-2xl mx-auto px-4">
+    <div class="p-6 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
+        <h1 class="font-editorial text-3xl font-semibold">Quality Check · @Model.OrderReference</h1>
+        <p class="text-sm text-[var(--text-secondary)]">Seller: @Model.SellerName · Order #@Model.SellerOrderId</p>
+        <form asp-controller="Hub" asp-action="QualityCheck" asp-route-sellerOrderId="@Model.SellerOrderId" method="post" enctype="multipart/form-data" class="space-y-4 text-sm">
+            @Html.AntiForgeryToken()
+            <label class="block">Inspection result<select name="Passed" class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3"><option value="true">Passed</option><option value="false">Failed</option></select></label>
+            <label class="block">Inspection notes / failure reason<textarea name="Notes" maxlength="500" class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3" required></textarea></label>
+            <label class="block">Inspection photos (JPG, PNG or WebP, max 5 MB each)<input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3" /></label>
+            <button class="w-full rounded-full bg-[#66160a] text-white py-3 font-bold" type="submit">Save Quality Check</button>
+        </form>
+    </div>
 </section>

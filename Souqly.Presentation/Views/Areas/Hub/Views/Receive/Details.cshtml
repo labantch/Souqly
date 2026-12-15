@@ -1,25 +1,17 @@
-@model dynamic
-@{
-    ViewData["Title"] = "Hub Package";
-    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? Model?.OrderId ?? "");
-    var status = (string)(Model?.Status ?? "");
-    var summary = (string)(Model?.ItemsSummary ?? Model?.Items ?? Model?.Title ?? "");
-}
-<section class="py-10 max-w-4xl mx-auto px-4 space-y-6">
-@if (Model == null)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Hub Package not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = "/" })
-}
-else
-{
-    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Hub Package @id</h1>
-    @if (!string.IsNullOrEmpty(status))
-    {
-        @await Html.PartialAsync("_StatusBadge", status)
-    }
-    @if (!string.IsNullOrEmpty(summary))
-    {
-        <p class="text-sm text-[var(--text-secondary)]">@summary</p>
-    }
-}
+@model Souqly.Business.DTOs.Hubs.HubReceiptDto
+@{ ViewData["Title"] = "Receive Order"; }
+<section class="py-10 max-w-2xl mx-auto px-4">
+    <div class="p-6 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
+        <h1 class="font-editorial text-3xl font-semibold">Receive @Model.OrderReference</h1>
+        <p class="text-sm text-[var(--text-secondary)]">Seller: @Model.SellerName · Order #@Model.SellerOrderId</p>
+        <form asp-controller="Hub" asp-action="Receive" method="post" enctype="multipart/form-data" class="space-y-4 text-sm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="SellerOrderId" value="@Model.SellerOrderId" />
+            <label class="block">Received item count<input name="ReceivedItemCount" type="number" min="0" required class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3" /></label>
+            <label class="flex items-center gap-2"><input name="OuterPackageIntact" type="checkbox" value="true" /> Outer package is intact</label>
+            <label class="block">Receiving notes<textarea name="Notes" maxlength="500" class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3"></textarea></label>
+            <label class="block">Inspection photos (JPG, PNG or WebP, max 5 MB each)<input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] p-3" /></label>
+            <button class="w-full rounded-full bg-[#66160a] text-white py-3 font-bold" type="submit">Confirm Receipt</button>
+        </form>
+    </div>
 </section>

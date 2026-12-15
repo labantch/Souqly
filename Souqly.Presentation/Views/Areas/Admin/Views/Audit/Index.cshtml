@@ -1,25 +1,13 @@
-@model IEnumerable<dynamic>
-@{
-    ViewData["Title"] = "Audit Log";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-}
-<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
-<h1 class="font-editorial text-3xl font-semibold">Audit Log</h1>
-@if (!list.Any())
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Nothing here yet", Message = "Data will appear when available." })
-}
-else
-{
-    foreach (dynamic row in list)
+@model IReadOnlyList<Souqly.Business.DTOs.Platform.AuditLogDto>
+@{ ViewData["Title"] = "Audit Log"; }
+<section class="py-10 max-w-6xl mx-auto px-4 space-y-5">
+    <h1 class="font-editorial text-3xl font-semibold">Audit Log</h1>
+    @if (Model.Count == 0) { <div class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)]">No audit events have been recorded yet.</div> }
+    else
     {
-        var label = (string)(row.Title ?? row.Name ?? row.Id ?? row.SoId ?? row.ShpId ?? "");
-        var sub = (string)(row.Subtitle ?? row.StoreName ?? row.Area ?? "");
-        var status = (string)(row.Status ?? "");
-        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex justify-between items-center gap-3">
-            <div><strong>@label</strong>@if (!string.IsNullOrEmpty(sub)) { <span class="block text-[10px] text-[var(--text-muted)]">@sub</span> }</div>
-            @if (!string.IsNullOrEmpty(status)) { @await Html.PartialAsync("_StatusBadge", status) }
-        </div>
+        <div class="overflow-x-auto rounded-2xl border border-[var(--border-sand)]"><table class="w-full text-xs text-left"><thead><tr class="bg-[var(--bg-surface)]"><th class="p-3">Time (UTC)</th><th class="p-3">Actor</th><th class="p-3">Action</th><th class="p-3">Entity</th><th class="p-3">Details</th></tr></thead><tbody>
+        @foreach (var item in Model)
+        { <tr class="border-t border-[var(--border-sand)]"><td class="p-3">@item.At.ToString("u")</td><td class="p-3">@item.ActorUserId</td><td class="p-3">@item.Action</td><td class="p-3">@item.EntityName #@item.EntityId</td><td class="p-3">@item.Details</td></tr> }
+        </tbody></table></div>
     }
-}
 </section>

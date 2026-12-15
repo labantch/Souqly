@@ -3,4 +3,5 @@
   <Project Path="Souqly.DataAccess/Souqly.DataAccess.csproj" />
   <Project Path="Souqly.Domain/Souqly.Domain.csproj" Id="914924ef-d496-4a0c-9aeb-5ab07635fcaf" />
   <Project Path="Souqly.Presentation/Souqly.Presentation.csproj" />
+  <Project Path="Souqly.Tests/Souqly.Tests.csproj" />
 </Solution>

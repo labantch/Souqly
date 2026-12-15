@@ -2,38 +2,59 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Souqly.DataAccess.Entities.Identity;
+using Souqly.DataAccess.Hubs;
 using Souqly.Domain.Entities.Catalog;
 using Souqly.Domain.Entities.CustomRequests;
-using Souqly.Domain.Entities.Identity;
+using Souqly.Domain.Entities.Hubs;
 using Souqly.Domain.Entities.Orders;
-
+using Souqly.Domain.Entities.Platform;
 
 namespace Souqly.DataAccess.Data;
 
 public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
-    public DbSet<ParentOrder> ParentOrders { get; set; }
-    public DbSet<SellerOrder> SellerOrders { get; set; }
-    public DbSet<OrderItem> OrderItems { get; set; }
-    public DbSet<CustomRequest> CustomRequests { get; set; }
-    public DbSet<Product> Products { get; set; }
-    public DbSet<CartItem> CartItems { get; set; }
+    private readonly HubScope _hubScope;
 
-    public DbSet<Category> Categories { get; set; }
-    public DbSet<ProductAttribute> ProductAttributes { get; set; }
-    public DbSet<ProductImage> ProductImages { get; set; }
-    public DbSet<Review> Reviews { get; set; }
-    public DbSet<ReviewImage> ReviewImages { get; set; }
-    public DbSet<Storefront> Storefronts { get; set; }
+    public SouqlyDbContext(DbContextOptions<SouqlyDbContext> options, HubScope hubScope) : base(options) => _hubScope = hubScope;
 
-    public SouqlyDbContext(DbContextOptions<SouqlyDbContext> options): base(options)
-    {
-        
-    }
+    public DbSet<ParentOrder> ParentOrders => Set<ParentOrder>();
+    public DbSet<SellerOrder> SellerOrders => Set<SellerOrder>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ProductAttribute> ProductAttributes => Set<ProductAttribute>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<ReviewImage> ReviewImages => Set<ReviewImage>();
+    public DbSet<Storefront> Storefronts => Set<Storefront>();
+    public DbSet<Governorate> Governorates => Set<Governorate>();
+    public DbSet<Hub> Hubs => Set<Hub>();
+    public DbSet<HubStaff> HubStaff => Set<HubStaff>();
+    public DbSet<HubTransit> HubTransits => Set<HubTransit>();
+    public DbSet<HubReceipt> HubReceipts => Set<HubReceipt>();
+    public DbSet<HubReceiptPhoto> HubReceiptPhotos => Set<HubReceiptPhoto>();
+    public DbSet<HubReceiptStatusHistory> HubReceiptStatusHistories => Set<HubReceiptStatusHistory>();
+    public DbSet<HubHoliday> HubHolidays => Set<HubHoliday>();
+    public DbSet<HubGovernorateAssignment> HubGovernorateAssignments => Set<HubGovernorateAssignment>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<AIUsage> AIUsages => Set<AIUsage>();
+    public DbSet<HubExceptionRefundRequest> HubExceptionRefundRequests => Set<HubExceptionRefundRequest>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(SouqlyDbContext).Assembly);
+
+        // Row-level isolation. Hub services also project to DTOs that contain no financial fields.
+        builder.Entity<SellerOrder>().HasQueryFilter(order =>
+            !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
+            (_hubScope.HubId.HasValue && order.HubId == _hubScope.HubId.Value));
+        builder.Entity<HubReceipt>().HasQueryFilter(receipt =>
+            !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
+            (_hubScope.HubId.HasValue && receipt.HubId == _hubScope.HubId.Value));
     }
 }
