@@ -1,44 +1,170 @@
-@model IEnumerable<dynamic>
+@model Souqly.Business.DTOs.Catalog.PagedResultDto<Souqly.Business.DTOs.Catalog.ProductCardDto>
+
 @{
     ViewData["Title"] = "Shop";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-    var hasItems = list.Any();
+    var categories = ViewBag.Categories as IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
+                     ?? Enumerable.Empty<Souqly.Business.DTOs.Categories.CategoryDto>();
+    var filter = ViewBag.Filter as Souqly.Business.DTOs.Catalog.ProductFilterDto
+                 ?? new Souqly.Business.DTOs.Catalog.ProductFilterDto();
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var items = Model?.Items ?? new List<Souqly.Business.DTOs.Catalog.ProductCardDto>();
+    var hasItems = items.Any();
+    var currentPage = Model?.Page > 0 ? Model.Page : 1;
+    var totalPages = Model?.TotalPages > 0 ? Model.TotalPages : 1;
+    var totalCount = Model?.TotalCount ?? items.Count;
 }
-<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-<div class="text-center max-w-2xl mx-auto">
-<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Explore Handcrafted Goods</h1>
-<p class="text-sm text-[var(--text-secondary)] mt-2.5">Filter approved small-batch creations.</p>
-</div>
-<div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-4">
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-<input type="text" name="q" value="@(Context.Request.Query["q"])" placeholder="Search..." class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
-<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>All Cities</option><option>Cairo</option><option>Fayoum</option></select>
-<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>All Types</option><option>ReadyMade</option><option>MadeToOrder</option></select>
-<select class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>Featured</option><option>Top Rated</option><option>Price ↑</option></select>
-</div>
-</div>
 
-@if (!hasItems)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "No pieces yet", Message = "Products will appear here when the catalog has approved items.", CtaText = "Home", CtaUrl = Url.Action("Index", "Home") })
-}
-else
-{
-    <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
-        <span>Showing <strong class="text-[var(--text-primary)]">@list.Count()</strong> pieces</span>
-        <a asp-area="Customer" asp-controller="Ai" asp-action="Index" class="text-[var(--accent-terracotta)] font-bold hover:underline">✦ Ask Souqly AI →</a>
+<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+    <div class="text-center max-w-2xl mx-auto">
+        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Explore Handcrafted Goods</h1>
+        <p class="text-sm text-[var(--text-secondary)] mt-2.5">Filter approved small-batch creations.</p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-        @foreach (dynamic item in list)
+
+    <form asp-controller="Catalog" asp-action="Index" method="get"
+          class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <input type="text" name="Keyword" value="@filter.Keyword" placeholder="Search..."
+                   class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+
+            <select name="CategoryId" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <option value="">All Categories</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Id" selected="@(filter.CategoryId == cat.Id)">
+                        @(isArabic ? (cat.NameAr ?? cat.NameEn) : (cat.NameEn ?? cat.NameAr))
+                    </option>
+                }
+            </select>
+
+            <select name="FulfillmentType" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <option value="">All Types</option>
+                <option value="ReadyMade" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.ReadyMade)">ReadyMade</option>
+                <option value="MadeToOrder" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.MadeToOrder)">MadeToOrder</option>
+            </select>
+
+            <select name="SortBy" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <option value="newest" selected="@(string.IsNullOrEmpty(filter.SortBy) || filter.SortBy == "newest")">Featured</option>
+                <option value="rating" selected="@(filter.SortBy == "rating")">Top Rated</option>
+                <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price ↑</option>
+                <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price ↓</option>
+            </select>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs items-center">
+            <input type="number" step="0.01" name="MinPrice" value="@filter.MinPrice" placeholder="Min Price (EGP)"
+                   class="px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+
+            <input type="number" step="0.01" name="MaxPrice" value="@filter.MaxPrice" placeholder="Max Price (EGP)"
+                   class="px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+
+            <div class="col-span-2 flex justify-end gap-2">
+                <a asp-controller="Catalog" asp-action="Index"
+                   class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
+                    Reset
+                </a>
+                <button type="submit"
+                        class="px-6 py-2 rounded-full bg-[#66160a] text-white font-bold hover:opacity-95">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+    </form>
+
+    @if (!hasItems)
+    {
+        @await Html.PartialAsync("_EmptyState", new
         {
-            @await Html.PartialAsync("_ProductCard", (object)item)
+            Title = "No pieces yet",
+            Message = "Products will appear here when the catalog has approved items.",
+            CtaText = "Home",
+            CtaUrl = Url.Action("Index", "Home")
+        })
+    }
+    else
+    {
+        <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
+            <span>Showing <strong class="text-[var(--text-primary)]">@items.Count</strong> of <strong class="text-[var(--text-primary)]">@totalCount</strong> pieces</span>
+            <a asp-area="Customer" asp-controller="Ai" asp-action="Index" class="text-[var(--accent-terracotta)] font-bold hover:underline">✦ Ask Souqly AI →</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            @foreach (var item in items)
+            {
+                var cardModel = new
+                {
+                    Id = item.Id,
+                    Title = (isArabic ? item.NameAr : item.NameEn) ?? item.NameEn ?? item.NameAr ?? $"Product #{item.Id}",
+                    StoreName = (isArabic ? item.StorefrontNameAr : item.StorefrontNameEn) ?? item.StorefrontNameEn ?? item.StorefrontNameAr ?? "",
+                    StoreId = item.StorefrontId,
+                    Price = item.Price,
+                    Image = item.MainImagePath ?? "/images/placeholder.png",
+                    Rating = item.AverageRating,
+                    ReviewsCount = item.ReviewsCount,
+                    Url = Url.Action("ProductDetails", "Catalog", new { id = item.Id })
+                };
+
+                @await Html.PartialAsync("_ProductCard", cardModel)
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Shop pagination">
+                @if (currentPage > 1)
+                {
+                    <a asp-controller="Catalog"
+                       asp-action="Index"
+                       asp-route-Keyword="@filter.Keyword"
+                       asp-route-CategoryId="@filter.CategoryId"
+                       asp-route-FulfillmentType="@filter.FulfillmentType"
+                       asp-route-MinPrice="@filter.MinPrice"
+                       asp-route-MaxPrice="@filter.MaxPrice"
+                       asp-route-SortBy="@filter.SortBy"
+                       asp-route-Page="@(currentPage - 1)"
+                       class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
+                        ← Previous
+                    </a>
+                }
+
+                @for (var p = 1; p <= totalPages; p++)
+                {
+                    if (p == currentPage)
+                    {
+                        <span class="min-w-[36px] h-9 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@p</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-route-Keyword="@filter.Keyword"
+                           asp-route-CategoryId="@filter.CategoryId"
+                           asp-route-FulfillmentType="@filter.FulfillmentType"
+                           asp-route-MinPrice="@filter.MinPrice"
+                           asp-route-MaxPrice="@filter.MaxPrice"
+                           asp-route-SortBy="@filter.SortBy"
+                           asp-route-Page="@p"
+                           class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">
+                            @p
+                        </a>
+                    }
+                }
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-controller="Catalog"
+                       asp-action="Index"
+                       asp-route-Keyword="@filter.Keyword"
+                       asp-route-CategoryId="@filter.CategoryId"
+                       asp-route-FulfillmentType="@filter.FulfillmentType"
+                       asp-route-MinPrice="@filter.MinPrice"
+                       asp-route-MaxPrice="@filter.MaxPrice"
+                       asp-route-SortBy="@filter.SortBy"
+                       asp-route-Page="@(currentPage + 1)"
+                       class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
+                        Next →
+                    </a>
+                }
+            </nav>
         }
-    </div>
-    <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Shop pagination">
-        <a asp-controller="Shop" asp-action="Index" asp-route-page="1" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">← Previous</a>
-        <a asp-controller="Shop" asp-action="Index" asp-route-page="1" class="min-w-[36px] h-9 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">1</a>
-        <a asp-controller="Shop" asp-action="Index" asp-route-page="2" class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">2</a>
-        <a asp-controller="Shop" asp-action="Index" asp-route-page="2" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next →</a>
-    </nav>
-}
+    }
 </section>

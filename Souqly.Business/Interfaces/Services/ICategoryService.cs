@@ -13,5 +13,5 @@ public interface ICategoryService
 
     Task UpdateAsync(UpdateCategoryDto dto);
 
-    Task DeleteAsync(int id);
+    Task DeactivateAsync(int id);
 }

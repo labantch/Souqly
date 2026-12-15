@@ -16,4 +16,5 @@ public class CreateCategoryDto
     public string? ImagePath { get; set; }
 
     public int SortOrder { get; set; }
+    public bool IsActive { get; set; }
 }

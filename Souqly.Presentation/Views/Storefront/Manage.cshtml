@@ -1,0 +1,87 @@
+﻿@model Souqly.Business.DTOs.Storefronts.UpdateStorefrontDto
+
+@{
+    ViewData["Title"] = "Manage Storefront";
+    var status = ViewBag.StorefrontStatus as string ?? "Pending";
+}
+
+<section class="py-10 max-w-3xl mx-auto px-4 space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="font-editorial text-3xl font-semibold">Manage Storefront</h1>
+            <p class="text-xs text-[var(--text-muted)]">Update your shop details, logo, banner, and custom request settings.</p>
+        </div>
+        @await Html.PartialAsync("_StatusBadge", status)
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <form asp-controller="Storefront" asp-action="Manage" method="post" enctype="multipart/form-data"
+          class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
+
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="NameEn" class="block text-xs font-semibold mb-1">Storefront Name (English)</label>
+                <input asp-for="NameEn" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+            </div>
+
+            <div>
+                <label asp-for="NameAr" class="block text-xs font-semibold mb-1">Storefront Name (Arabic)</label>
+                <input asp-for="NameAr" dir="rtl" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="DescriptionEn" class="block text-xs font-semibold mb-1">Description (English)</label>
+                <textarea asp-for="DescriptionEn" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+            </div>
+
+            <div>
+                <label asp-for="DescriptionAr" class="block text-xs font-semibold mb-1">Description (Arabic)</label>
+                <textarea asp-for="DescriptionAr" dir="rtl" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="LogoFile" class="block text-xs font-semibold mb-1">Logo (JPG, PNG, WebP - Max 5MB)</label>
+                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                {
+                    <img src="@Model.LogoPath" alt="Logo" class="h-16 w-16 object-cover rounded-xl mb-2 border border-[var(--border-sand)]" />
+                }
+                <input asp-for="LogoFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
+            </div>
+
+            <div>
+                <label asp-for="BannerFile" class="block text-xs font-semibold mb-1">Banner (JPG, PNG, WebP - Max 5MB)</label>
+                @if (!string.IsNullOrEmpty(Model.BannerPath))
+                {
+                    <img src="@Model.BannerPath" alt="Banner" class="h-16 w-full object-cover rounded-xl mb-2 border border-[var(--border-sand)]" />
+                }
+                <input asp-for="BannerFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+            <input asp-for="AcceptsCustomRequests" type="checkbox" id="acceptsCustom" />
+            <label for="acceptsCustom" class="text-xs font-semibold">Accept Custom Requests from Customers</label>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white text-xs font-semibold">
+                Save Changes
+            </button>
+        </div>
+    </form>
+</section>

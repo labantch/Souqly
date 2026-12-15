@@ -1,0 +1,63 @@
+﻿@model Souqly.Business.DTOs.Categories.UpdateCategoryDto
+
+@{
+    ViewData["Title"] = "Edit Category";
+    var parents = (List<Souqly.Business.DTOs.Categories.CategoryDto>)ViewBag.Parents;
+}
+
+<section class="py-10 max-w-2xl mx-auto px-4 space-y-4">
+    <h1 class="font-editorial text-3xl font-semibold">Edit Category</h1>
+
+    <form asp-action="Edit" method="post"
+          class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
+
+        <div>
+            <label asp-for="NameEn" class="block text-xs font-semibold mb-1">Name (English)</label>
+            <input asp-for="NameEn" class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+            <span asp-validation-for="NameEn" class="text-red-600 text-xs"></span>
+        </div>
+
+        <div>
+            <label asp-for="NameAr" class="block text-xs font-semibold mb-1">Name (Arabic)</label>
+            <input asp-for="NameAr" dir="rtl" class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+            <span asp-validation-for="NameAr" class="text-red-600 text-xs"></span>
+        </div>
+
+        <div>
+            <label asp-for="ParentId" class="block text-xs font-semibold mb-1">Parent Category (optional)</label>
+            <select asp-for="ParentId" class="w-full p-2 rounded-xl border border-[var(--border-sand)]">
+                <option value="">— None (top-level) —</option>
+                @foreach (var p in parents)
+                {
+                    <option value="@p.Id">@p.NameEn</option>
+                }
+            </select>
+        </div>
+
+        <div>
+            <label asp-for="ImagePath" class="block text-xs font-semibold mb-1">Image Path</label>
+            <input asp-for="ImagePath" class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+        </div>
+
+        <div>
+            <label asp-for="SortOrder" class="block text-xs font-semibold mb-1">Sort Order</label>
+            <input asp-for="SortOrder" type="number" class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input asp-for="IsActive" type="checkbox" />
+            <label asp-for="IsActive" class="text-xs font-semibold">Active</label>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold">Save</button>
+            <a asp-action="Index" class="px-4 py-2 text-xs underline">Cancel</a>
+        </div>
+    </form>
+</section>

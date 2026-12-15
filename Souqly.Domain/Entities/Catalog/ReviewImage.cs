@@ -1,18 +1,13 @@
 
-namespace Souqly.Domain.Entities.Catalog
+namespace Souqly.Domain.Entities.Catalog;
+
+public class ReviewImage
 {
-    public class ReviewImage
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
+    public int ReviewId { get; set; }
+    public string Path { get; set; } = string.Empty;
+    public int SortOrder { get; set; }
+    public DateTime CreatedAt { get; set; }
 
-        public int ReviewId { get; set; }
-
-        public string Path { get; set; } = string.Empty;
-
-        public int SortOrder { get; set; }
-
-        public DateTime CreatedAt { get; set; }
-
-        public Review Review { get; set; } = null!;
-    }
+    public Review Review { get; set; } = null!;
 }

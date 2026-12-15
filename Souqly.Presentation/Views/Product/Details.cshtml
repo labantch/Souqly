@@ -1,75 +1,160 @@
-@model dynamic
+@model Souqly.Business.DTOs.Catalog.PublicProductDetailsDto
+
 @{
-    ViewData["Title"] = (string)(Model?.TitleEn ?? Model?.Title ?? "Product");
-    var id = (string)(Model?.Id?.ToString() ?? "");
-    var title = (string)(Model?.TitleEn ?? Model?.Title ?? "Product");
-    var store = (string)(Model?.StoreName ?? "");
-    var storeId = (string)(Model?.StoreId?.ToString() ?? "");
-    var gov = (string)(Model?.Gov ?? "");
-    var price = Model?.Price ?? 0;
-    var img = (string)(Model?.Image ?? Model?.Gallery0 ?? "");
-    var desc = (string)(Model?.Description ?? Model?.Desc ?? "");
-    var acceptsCustom = Model?.AcceptsCustomRequests == true
-        || string.Equals((string)(Model?.AcceptsCustomRequests?.ToString() ?? ""), "true", StringComparison.OrdinalIgnoreCase);
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = (isArabic ? Model?.NameAr : Model?.NameEn) ?? Model?.NameEn ?? Model?.NameAr ?? "Product";
+    var desc = (isArabic ? Model?.DescriptionAr : Model?.DescriptionEn) ?? Model?.DescriptionEn ?? Model?.DescriptionAr ?? "";
+    var storeName = (isArabic ? Model?.StorefrontNameAr : Model?.StorefrontNameEn) ?? Model?.StorefrontNameEn ?? Model?.StorefrontNameAr ?? "";
+    var img = Model?.ImagePaths?.FirstOrDefault() ?? "";
+    var acceptsCustom = Model?.AcceptsCustomRequests == true && Model?.StorefrontAcceptsCustomRequests == true;
+    var reviews = ViewBag.Reviews as IEnumerable<Souqly.Business.DTOs.Reviews.ReviewDto>
+                  ?? Enumerable.Empty<Souqly.Business.DTOs.Reviews.ReviewDto>();
+
+    ViewData["Title"] = title;
 }
-<section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
+
+<section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
 @if (Model == null)
 {
-    @await Html.PartialAsync("_EmptyState", new { Title = "Product not found", Message = "This piece is unavailable or was removed.", CtaText = "Back to Shop", CtaUrl = Url.Action("Index", "Shop") })
+    @await Html.PartialAsync("_EmptyState", new
+    {
+        Title = "Product not found",
+        Message = "This piece is unavailable or was removed.",
+        CtaText = "Back to Shop",
+        CtaUrl = Url.Action("Index", "Catalog")
+    })
 }
 else
 {
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-    <div class="rounded-[32px] overflow-hidden bg-[var(--bg-sand)] aspect-[4/5]">
-        @if (!string.IsNullOrEmpty(img))
-        {
-            <img src="@img" alt="@title" class="w-full h-full object-cover" />
-        }
-    </div>
-    <div class="space-y-4">
-        <nav class="text-xs text-[var(--text-muted)]">
-            <a asp-controller="Shop" asp-action="Index" class="hover:underline">Shop</a>
-            <span> / </span>
-            <span class="text-[var(--text-primary)] font-semibold">@title</span>
-        </nav>
-        @if (!string.IsNullOrEmpty(store))
-        {
-            <p class="text-xs text-[var(--text-secondary)]">
-                @if (!string.IsNullOrEmpty(storeId))
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <div class="space-y-3">
+            <div class="rounded-[32px] overflow-hidden bg-[var(--bg-sand)] aspect-[4/5]">
+                @if (!string.IsNullOrEmpty(img))
                 {
-                    <a asp-controller="Storefront" asp-action="Index" asp-route-id="@storeId" class="hover:underline font-semibold">@store</a>
+                    <img id="mainProductImage" src="@img" alt="@title" class="w-full h-full object-cover" />
                 }
-                else { <span>@store</span> }
-                @if (!string.IsNullOrEmpty(gov)) { <span>· 📍 @gov</span> }
-            </p>
-        }
-        <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">@title</h1>
-        <span class="font-editorial text-3xl font-bold text-[var(--accent-terracotta)]">@price EGP</span>
-        @if (!string.IsNullOrEmpty(desc))
-        {
-            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@desc</p>
-        }
-        <div class="flex flex-wrap gap-3 pt-2">
-            <form asp-controller="Cart" asp-action="Add" method="post" class="inline">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="productId" value="@id" />
-                <button type="submit" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3 text-sm">
-                    <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
-                    <span class="relative z-10">Add to Basket · @price EGP</span>
-                </button>
-            </form>
-            @* SRS 3.14: products with accepts_custom_requests show Request custom version *@
-            @if (acceptsCustom || ViewBag.AcceptsCustomRequests == true)
+            </div>
+
+            @if (Model.ImagePaths is { Count: > 1 })
             {
-                @* Controller can set ViewBag.AcceptsCustomRequests = false to hide; default show entry for design *@
-                <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
-                   asp-route-storeId="@storeId" asp-route-productId="@id"
-                   class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)] inline-flex items-center">
-                    Request custom version
-                </a>
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    @foreach (var thumb in Model.ImagePaths)
+                    {
+                        <img src="@thumb" alt="@title"
+                             onclick="document.getElementById('mainProductImage').src = this.src;"
+                             class="w-16 h-16 rounded-2xl object-cover cursor-pointer border border-[var(--border-sand)]" />
+                    }
+                </div>
             }
         </div>
+
+        <div class="space-y-4">
+            <nav class="text-xs text-[var(--text-muted)]">
+                <a asp-controller="Catalog" asp-action="Index" class="hover:underline">Shop</a>
+                <span> / </span>
+                <span class="text-[var(--text-primary)] font-semibold">@title</span>
+            </nav>
+
+            @if (!string.IsNullOrEmpty(storeName))
+            {
+                <p class="text-xs text-[var(--text-secondary)]">
+                    <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.StorefrontId" class="hover:underline font-semibold">
+                        @storeName
+                    </a>
+                    @if (Model.ReviewsCount > 0)
+                    {
+                        <span> · ★ @Model.AverageRating.ToString("0.0") (@Model.ReviewsCount)</span>
+                    }
+                </p>
+            }
+
+            <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">@title</h1>
+            <span class="font-editorial text-3xl font-bold text-[var(--accent-terracotta)]">@Model.Price.ToString("0.00") EGP</span>
+
+            <div class="flex flex-wrap gap-3 text-xs text-[var(--text-secondary)] pt-1">
+                <span class="px-3 py-1 rounded-full bg-[var(--bg-sand)]">
+                    @Model.FulfillmentType · Prep: @Model.PrepDays @(Model.PrepDays == 1 ? "day" : "days")
+                </span>
+                <span class="px-3 py-1 rounded-full bg-[var(--bg-sand)]">
+                    @(Model.Stock > 0 ? $"In Stock ({Model.Stock})" : "Out of Stock")
+                </span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(desc))
+            {
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@desc</p>
+            }
+
+            @if (Model.Attributes is { Count: > 0 })
+            {
+                <div class="pt-2 space-y-1 text-xs">
+                    @foreach (var attr in Model.Attributes)
+                    {
+                        <div class="flex gap-2">
+                            <span class="font-semibold">@attr.Name:</span>
+                            <span class="text-[var(--text-secondary)]">@attr.Value</span>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="flex flex-wrap gap-3 pt-3">
+                <form asp-controller="Cart" asp-action="Add" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button type="submit" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3 text-sm"
+                            @(Model.Stock <= 0 ? "disabled" : "")>
+                        <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+                        <span class="relative z-10">Add to Basket · @Model.Price.ToString("0.00") EGP</span>
+                    </button>
+                </form>
+
+                @if (acceptsCustom)
+                {
+                    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
+                       asp-route-storeId="@Model.StorefrontId" asp-route-productId="@Model.Id"
+                       class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)] inline-flex items-center">
+                        Request custom version
+                    </a>
+                }
+            </div>
+        </div>
     </div>
-</div>
+
+    <div class="pt-8 border-t border-[var(--border-sand)] space-y-4">
+        <h2 class="font-editorial text-2xl font-semibold">Reviews (@Model.ReviewsCount)</h2>
+
+        @if (!reviews.Any())
+        {
+            <p class="text-xs text-[var(--text-muted)]">No reviews yet for this product.</p>
+        }
+        else
+        {
+            <div class="space-y-3">
+                @foreach (var rev in reviews)
+                {
+                    <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold">★ @rev.Rating / 5</span>
+                            <span class="text-[var(--text-muted)]">@rev.CreatedAt.ToString("yyyy-MM-dd")</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(rev.Comment))
+                        {
+                            <p class="text-[var(--text-secondary)]">@rev.Comment</p>
+                        }
+                        @if (rev.ImagePaths is { Count: > 0 })
+                        {
+                            <div class="flex gap-2 pt-1">
+                                @foreach (var rImg in rev.ImagePaths)
+                                {
+                                    <img src="@rImg" alt="Review photo" class="w-14 h-14 rounded-xl object-cover border border-[var(--border-sand)]" />
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
 }
 </section>

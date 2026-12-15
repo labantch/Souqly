@@ -1,0 +1,67 @@
+﻿@model IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
+
+    <div class="flex justify-between items-center">
+        <h1 class="font-editorial text-3xl font-semibold">Categories</h1>
+
+        <a asp-action="Create"
+           class="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold">
+            + Add Category
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new
+        {
+            Title = "No categories yet",
+            Message = "Add your first category to get started."
+        })
+    }
+    else
+    {
+        foreach (var c in Model)
+        {
+            <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex justify-between items-center gap-3">
+
+                <div>
+                    <strong>@c.NameEn</strong>
+                    <span class="block text-[10px] text-[var(--text-muted)]">@c.NameAr</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+
+                    @await Html.PartialAsync("_StatusBadge", c.IsActive ? "Active" : "Inactive")
+
+                    <a asp-action="Edit"
+                       asp-route-id="@c.Id"
+                       class="underline">
+                        Edit
+                    </a>
+
+                    @if (c.IsActive)
+                    {
+                        <form asp-action="Deactivate"
+                              asp-route-id="@c.Id"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to deactivate this category?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="text-red-600 underline">
+                                Deactivate
+                            </button>
+                        </form>
+                    }
+
+                </div>
+            </div>
+        }
+    }
+
+</section>
