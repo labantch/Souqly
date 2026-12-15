@@ -1,9 +1,9 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Souqly.DataAccess.Entities.Catalog;
+using Souqly.Domain.Entities.Catalog;
 
-namespace Souqly.DataAccess.Configurations.Catalog
+namespace Souqly.Domain.Configurations.Catalog
 {
     public class ReviewConfiguration : IEntityTypeConfiguration<Review>
     {

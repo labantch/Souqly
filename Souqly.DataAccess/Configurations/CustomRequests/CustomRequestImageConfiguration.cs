@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Souqly.DataAccess.Entities.CustomRequests;
+using Souqly.Domain.Entities.CustomRequests;
 
-namespace Souqly.DataAccess.Configurations.CustomRequests
+namespace Souqly.Domain.Configurations.CustomRequests
 {
     internal class CustomRequestImageConfiguration : IEntityTypeConfiguration<CustomRequestImage>
     {

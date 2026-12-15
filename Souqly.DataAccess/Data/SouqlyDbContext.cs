@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Souqly.DataAccess.Entities.Catalog;
-using Souqly.DataAccess.Entities.CustomRequests;
 using Souqly.DataAccess.Entities.Identity;
-using Souqly.DataAccess.Entities.Orders;
+using Souqly.Domain.Entities.Catalog;
+using Souqly.Domain.Entities.CustomRequests;
+using Souqly.Domain.Entities.Identity;
+using Souqly.Domain.Entities.Orders;
 
 
 namespace Souqly.DataAccess.Data;
@@ -18,6 +19,13 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Product> Products { get; set; }
     public DbSet<CartItem> CartItems { get; set; }
 
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<ProductAttribute> ProductAttributes { get; set; }
+    public DbSet<ProductImage> ProductImages { get; set; }
+    public DbSet<Review> Reviews { get; set; }
+    public DbSet<ReviewImage> ReviewImages { get; set; }
+    public DbSet<Storefront> Storefronts { get; set; }
+
     public SouqlyDbContext(DbContextOptions<SouqlyDbContext> options): base(options)
     {
         
@@ -25,6 +33,7 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(SouqlyDbContext).Assembly);
     }
 }

@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\Services\" />
+    <ProjectReference Include="..\Souqly.Domain\Souqly.Domain.csproj" />
   </ItemGroup>
 
 </Project>

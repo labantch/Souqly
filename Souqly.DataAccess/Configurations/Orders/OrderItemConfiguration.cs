@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Souqly.DataAccess.Entities.Orders;
+using Souqly.Domain.Entities.Orders;
 
 
-namespace Souqly.DataAccess.Configurations.Orders
+namespace Souqly.Domain.Configurations.Orders
 {
     internal class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
     {
