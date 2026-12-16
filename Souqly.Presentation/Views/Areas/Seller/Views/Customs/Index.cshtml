@@ -1,7 +1,7 @@
-@model IEnumerable<dynamic>
+@model IEnumerable<Souqly.Presentation.ViewModels.CustomRequests.CustomRequestDetailViewModel>
 @{
     ViewData["Title"] = "Custom Requests";
-    var list = Model ?? Enumerable.Empty<dynamic>();
+    var list = Model ?? Enumerable.Empty<Souqly.Presentation.ViewModels.CustomRequests.CustomRequestDetailViewModel>();
 }
 <section class="py-10 max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
     <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
@@ -20,28 +20,18 @@
     else
     {
         <div class="space-y-3">
-            @foreach (dynamic r in list)
+            @foreach (var r in list)
             {
-                var id = (string)(r.Id?.ToString() ?? "");
-                var status = (string)(r.Status ?? "Submitted");
-                var summary = (string)(r.Description ?? r.Summary ?? "");
-                var customer = (string)(r.CustomerName ?? "");
-                <a asp-area="Seller" asp-controller="Customs" asp-action="Details" asp-route-id="@id"
+                <a asp-area="Seller" asp-controller="Customs" asp-action="Details" asp-route-id="@r.Id"
                    class="block p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:shadow-md transition-shadow text-xs">
                     <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
                         <div>
-                            <strong class="text-sm font-editorial text-lg">@id</strong>
-                            @if (!string.IsNullOrEmpty(customer))
-                            {
-                                <span class="block text-[11px] text-[var(--text-muted)]">@customer</span>
-                            }
+                            <strong class="text-sm font-editorial text-lg">Request #@r.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Qty @r.Quantity · Due @r.ResponseDueAt.ToString("yyyy-MM-dd HH:mm") UTC</span>
                         </div>
-                        @await Html.PartialAsync("_StatusBadge", status)
+                        @await Html.PartialAsync("_StatusBadge", r.Status.ToString())
                     </div>
-                    @if (!string.IsNullOrEmpty(summary))
-                    {
-                        <p class="text-[var(--text-secondary)] line-clamp-2">@summary</p>
-                    }
+                    <p class="text-[var(--text-secondary)] line-clamp-2">@r.Description</p>
                 </a>
             }
         </div>

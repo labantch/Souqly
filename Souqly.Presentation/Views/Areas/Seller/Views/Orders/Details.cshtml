@@ -1,25 +1,134 @@
-@model dynamic
+@model Souqly.Presentation.ViewModels.Orders.SellerOrderDetailViewModel
+@using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Seller Order";
-    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? Model?.OrderId ?? "");
-    var status = (string)(Model?.Status ?? "");
-    var summary = (string)(Model?.ItemsSummary ?? Model?.Items ?? Model?.Title ?? "");
+    ViewData["Title"] = Model != null ? $"Seller Order {Model.Reference}" : "Seller Order";
 }
-<section class="py-10 max-w-4xl mx-auto px-4 space-y-6">
-@if (Model == null)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Seller Order not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = "/" })
-}
-else
-{
-    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Seller Order @id</h1>
-    @if (!string.IsNullOrEmpty(status))
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Orders</a>
+
+    @if (TempData["SuccessMessage"] != null)
     {
-        @await Html.PartialAsync("_StatusBadge", status)
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
     }
-    @if (!string.IsNullOrEmpty(summary))
+    @if (TempData["ErrorMessage"] != null)
     {
-        <p class="text-sm text-[var(--text-secondary)]">@summary</p>
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
     }
-}
+
+    @if (Model == null)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = "Seller Order not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = Url.Action("Index", "Orders", new { area = "Seller" }) })
+    }
+    else
+    {
+        var hasActiveCancel = Model.CancellationRequests.Any(c => c.Status == CancellationStatus.Pending || c.Status == CancellationStatus.Escalated);
+
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Seller Order</span>
+                    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">@Model.Reference</h1>
+                    <p class="text-[var(--text-secondary)] mt-1">@(Model.HubName ?? $"Hub #{Model.HubId}") · @Model.PaymentMethod · Prep: @Model.PrepDays d</p>
+                </div>
+                @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[var(--border-sand)]">
+                <div><span class="text-[var(--text-muted)] block">Subtotal</span><strong>@Model.Subtotal.ToString("0.00") EGP</strong></div>
+                <div><span class="text-[var(--text-muted)] block">Delivery Fee</span><strong>@Model.DeliveryFee.ToString("0.00") EGP</strong></div>
+                <div><span class="text-[var(--text-muted)] block">Commission</span><strong>@Model.CommissionAmount.ToString("0.00") EGP</strong></div>
+                <div><span class="text-[var(--text-muted)] block">Hand-In Date</span><strong>@(Model.HandInDate?.ToString("MMM dd, yyyy") ?? "Upon accept")</strong></div>
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--border-sand)] pt-3">
+                <strong class="block uppercase tracking-wider text-[10px] text-[var(--text-muted)]">Items</strong>
+                @foreach (var item in Model.OrderItems)
+                {
+                    <div class="flex justify-between">
+                        <span>@item.ProductName × @item.Quantity</span>
+                        <strong>@item.Subtotal.ToString("0.00") EGP</strong>
+                    </div>
+                }
+            </div>
+
+            @if (hasActiveCancel)
+            {
+                <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">
+                    An active cancellation request exists for this order. Sending to Hub is blocked until it is resolved.
+                    <a asp-area="Seller" asp-controller="Cancels" asp-action="Index" class="underline ml-2">Review Cancellation Requests</a>
+                </div>
+            }
+
+            <div class="flex flex-wrap gap-3 pt-2 border-t border-[var(--border-sand)]">
+                @if (Model.Status == SellerOrderStatus.Pending)
+                {
+                    <form asp-area="Seller" asp-controller="Orders" asp-action="Accept" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white font-bold">Accept Order</button>
+                    </form>
+                    <form asp-area="Seller" asp-controller="Orders" asp-action="Reject" asp-route-id="@Model.Id" method="post" class="flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="SellerOrderId" value="@Model.Id" />
+                        <input type="text" name="Reason" placeholder="Optional rejection reason" class="px-3 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                        <button type="submit" class="px-5 py-2.5 rounded-full border border-[#66160a] text-[#66160a] font-bold">Reject Order</button>
+                    </form>
+                }
+                else if (Model.Status == SellerOrderStatus.Accepted)
+                {
+                    <form asp-area="Seller" asp-controller="Orders" asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="SellerOrderId" value="@Model.Id" />
+                        <input type="hidden" name="NewStatus" value="@SellerOrderStatus.Processing" />
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white font-bold">Start Processing</button>
+                    </form>
+                }
+                else if (Model.Status == SellerOrderStatus.Processing)
+                {
+                    <form asp-area="Seller" asp-controller="Orders" asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="SellerOrderId" value="@Model.Id" />
+                        <input type="hidden" name="NewStatus" value="@SellerOrderStatus.InboundToHub" />
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white font-bold" @(hasActiveCancel ? "disabled" : "")>
+                            Mark Sent to Hub
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (Model.Status == SellerOrderStatus.Processing || Model.Status == SellerOrderStatus.InboundToHub)
+        {
+            <form asp-area="Seller" asp-controller="Orders" asp-action="UpdateFulfillment" asp-route-id="@Model.Id" method="post"
+                  class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SellerOrderId" value="@Model.Id" />
+                <h2 class="font-editorial text-xl font-semibold">Seller-to-Hub Courier Details</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold mb-1">Courier Name</label>
+                        <input name="SellerCourierName" value="@Model.SellerCourierName" maxlength="100" class="w-full px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Tracking Reference</label>
+                        <input name="SellerTrackingRef" value="@Model.SellerTrackingRef" maxlength="100" class="w-full px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                    </div>
+                </div>
+                <button type="submit" class="px-5 py-2 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Save Fulfillment Info</button>
+            </form>
+        }
+
+        @if (Model.StatusHistory.Any())
+        {
+            <div class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2">
+                <h2 class="font-editorial text-xl font-semibold">Status History</h2>
+                @foreach (var h in Model.StatusHistory)
+                {
+                    <div class="flex justify-between gap-2 py-1 border-b border-[var(--border-sand)]/50">
+                        <span><strong>@h.FromStatus → @h.ToStatus</strong> @(!string.IsNullOrEmpty(h.Reason) ? $"— {h.Reason}" : "")</span>
+                        <span class="text-[var(--text-muted)]">@h.At.ToString("yyyy-MM-dd HH:mm")</span>
+                    </div>
+                }
+            </div>
+        }
+    }
 </section>

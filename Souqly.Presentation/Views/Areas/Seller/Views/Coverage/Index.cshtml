@@ -1,0 +1,29 @@
+@model IReadOnlyList<Souqly.Business.DTOs.Identity.GovernorateDto>
+@{
+    ViewData["Title"] = L.T("Delivery Coverage", "نطاق التوصيل");
+    var coverage = ViewData["Coverage"] as Souqly.Business.DTOs.Identity.SellerCoverageDto;
+}
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+@if (coverage is null)
+{
+    <div class="sq-card space-y-2">
+        <p>@L.T("Create your storefront before choosing governorates.", "أنشئ متجرك قبل اختيار المحافظات.")</p>
+        <a href="/Seller/Storefront/Edit" class="sq-btn">@L.T("Go to storefront", "الذهاب للمتجر")</a>
+    </div>
+}
+else
+{
+    <form asp-area="Seller" asp-controller="Coverage" asp-action="Save" method="post" class="sq-card space-y-4">
+        <p>@L.T("Customers can order only if you serve their governorate.", "يمكن للعميل الطلب فقط إذا كنت توصل لمحافظته.")</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        @foreach (var g in Model)
+        {
+            <label class="flex items-center gap-2"><input type="checkbox" name="governorateIds" value="@g.Id" checked="@coverage.GovernorateIds.Contains(g.Id)" /> @L.T(g.NameEn, g.NameAr)</label>
+        }
+        </div>
+        <button type="submit" class="sq-btn">@L.T("Save coverage", "حفظ النطاق")</button>
+    </form>
+}
+</section>

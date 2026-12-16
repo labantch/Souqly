@@ -77,11 +77,47 @@
 })();
 
 (function () {
+  async function loadMiniCart() {
+    var badge = document.getElementById('mini-cart-badge');
+    var body = document.getElementById('mini-cart-body');
+    try {
+      var res = await fetch('/cart/summary', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      var data = await res.json();
+      if (badge) badge.textContent = String(data.count || 0);
+      if (!body) return;
+      if (!data.items || !data.items.length) {
+        body.innerHTML = '<div class="text-center py-12 space-y-3"><p class="font-editorial text-xl">Basket is empty</p><p class="text-[var(--text-muted)]">Add a piece from the shop to see it here.</p><a href="/Catalog" onclick="closeMiniCart()" class="inline-block px-5 py-2 rounded-full bg-[#66160a] text-white font-bold">Browse Crafts</a></div>';
+        return;
+      }
+      body.replaceChildren();
+      data.items.forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl border border-[var(--border-sand)] flex items-center justify-between gap-3';
+        var info = document.createElement('div');
+        info.className = 'min-w-0';
+        var name = document.createElement('strong');
+        name.className = 'block truncate';
+        name.textContent = item.productName;
+        var meta = document.createElement('span');
+        meta.className = 'text-[11px] text-[var(--text-muted)]';
+        meta.textContent = item.quantity + ' × ' + Number(item.unitPrice).toFixed(2) + ' EGP';
+        info.append(name, meta);
+        var sub = document.createElement('strong');
+        sub.className = 'shrink-0 text-[var(--accent-terracotta)]';
+        sub.textContent = Number(item.subtotal).toFixed(2) + ' EGP';
+        row.append(info, sub);
+        body.appendChild(row);
+      });
+    } catch (_) { }
+  }
+  document.addEventListener('DOMContentLoaded', loadMiniCart);
   window.openMiniCart = function () {
     var d = document.getElementById('mini-cart-drawer');
     if (d) {
       d.classList.remove('hidden');
       d.setAttribute('aria-hidden', 'false');
+      loadMiniCart();
     }
   };
   window.closeMiniCart = function () {

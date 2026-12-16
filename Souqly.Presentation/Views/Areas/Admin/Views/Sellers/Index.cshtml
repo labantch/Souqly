@@ -1,24 +1,40 @@
-@model IEnumerable<dynamic>
+@model IReadOnlyList<Souqly.Business.DTOs.Identity.SellerApplicationDto>
+@using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Sellers";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-}
-<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
-<h1 class="font-editorial text-3xl font-semibold">Sellers</h1>
-@if (!list.Any())
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "No sellers yet", Message = "Applications will appear here for review." })
-}
-else
-{
-    foreach (dynamic s in list)
+    ViewData["Title"] = L.T("Seller Applications", "طلبات البائعين");
+    var status = (SellerApplicationStatus)ViewData["Status"]!;
+    string Name(SellerApplicationStatus s) => s switch
     {
-        var name = (string)(s.Name ?? "");
-        var status = (string)(s.Status ?? "");
-        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex justify-between items-center">
-            <strong>@name</strong>
-            @await Html.PartialAsync("_StatusBadge", status)
-        </div>
-    }
+        SellerApplicationStatus.Pending => L.T("Pending", "قيد المراجعة"),
+        SellerApplicationStatus.Approved => L.T("Approved", "مقبول"),
+        _ => L.T("Rejected", "مرفوض")
+    };
+}
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+<nav class="flex gap-2">
+@foreach (var s in Enum.GetValues<SellerApplicationStatus>())
+{
+    <a asp-area="Admin" asp-controller="Sellers" asp-action="Index" asp-route-status="@s" class="sq-btn @(s == status ? "" : "sq-btn-ghost")">@Name(s)</a>
+}
+</nav>
+@if (!Model.Any()) { <p>@L.T("Nothing here.", "لا توجد طلبات.")</p> }
+@foreach (var a in Model)
+{
+    <article class="sq-card space-y-2">
+        <strong>@a.BusinessName</strong>
+        <p>@a.ApplicantName · <bdi>@a.Email</bdi> · <bdi>@a.Phone</bdi> · @a.CreatedAt.ToString("yyyy-MM-dd")</p>
+        <p class="whitespace-pre-line">@a.Description</p>
+        @if (a.DecisionReason is not null) { <p>@L.T("Reason:", "السبب:") @a.DecisionReason</p> }
+        @if (a.Status == SellerApplicationStatus.Pending)
+        {
+            <form asp-area="Admin" asp-controller="Sellers" asp-action="Decide" asp-route-id="@a.Id" method="post" class="space-y-2">
+                <input name="reason" maxlength="500" class="sq-input" placeholder="@L.T("Reason (required to reject)", "السبب (مطلوب عند الرفض)")" />
+                <button type="submit" name="approve" value="true" class="sq-btn">@L.T("Approve", "قبول")</button>
+                <button type="submit" name="approve" value="false" class="sq-btn sq-btn-ghost">@L.T("Reject", "رفض")</button>
+            </form>
+        }
+    </article>
 }
 </section>

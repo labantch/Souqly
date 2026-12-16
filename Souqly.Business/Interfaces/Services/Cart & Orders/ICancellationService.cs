@@ -1,6 +1,5 @@
-﻿
-using System;
-using System.Threading.Tasks;
+
+using Souqly.Business.DTOs.Orders;
 
 namespace Souqly.Business.Interfaces.Services.Cart___Orders
 {
@@ -10,6 +9,8 @@ namespace Souqly.Business.Interfaces.Services.Cart___Orders
             int sellerOrderId,
             Guid customerId,
             string? reason);
+
+        Task RequestCancellationAsync(Guid customerId, CancellationRequestDto dto);
 
         Task ApproveCancellationAsync(
             int cancellationRequestId,
@@ -21,5 +22,12 @@ namespace Souqly.Business.Interfaces.Services.Cart___Orders
             int cancellationRequestId,
             Guid decidedByUserId,
             string decisionReason);
+
+        Task WithdrawCancellationAsync(int cancellationRequestId, Guid customerId);
+        Task EscalateCancellationAsync(int cancellationRequestId, Guid customerId);
+        Task<int> EscalateTimedOutRequestsAsync(int timeoutHours = 48);
+        Task<IReadOnlyList<CancellationRequestDto>> GetSellerCancellationRequestsAsync(Guid sellerId);
+        Task<IReadOnlyList<CancellationRequestDto>> GetCustomerCancellationRequestsAsync(Guid customerId);
+        Task<IReadOnlyList<CancellationRequestDto>> GetEscalatedCancellationRequestsAsync();
     }
 }

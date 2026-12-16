@@ -6,6 +6,7 @@ using Souqly.DataAccess.Hubs;
 using Souqly.Domain.Entities.Catalog;
 using Souqly.Domain.Entities.CustomRequests;
 using Souqly.Domain.Entities.Hubs;
+using Souqly.Domain.Entities.Identity;
 using Souqly.Domain.Entities.Orders;
 using Souqly.Domain.Entities.Platform;
 
@@ -20,7 +21,11 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<ParentOrder> ParentOrders => Set<ParentOrder>();
     public DbSet<SellerOrder> SellerOrders => Set<SellerOrder>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<CancellationRequest> CancellationRequests => Set<CancellationRequest>();
+    public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
     public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();
+    public DbSet<CustomRequestImage> CustomRequestImages => Set<CustomRequestImage>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Category> Categories => Set<Category>();
@@ -30,6 +35,10 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<ReviewImage> ReviewImages => Set<ReviewImage>();
     public DbSet<Storefront> Storefronts => Set<Storefront>();
     public DbSet<Governorate> Governorates => Set<Governorate>();
+    public DbSet<Address> Addresses => Set<Address>();
+    public DbSet<SellerApplication> SellerApplications => Set<SellerApplication>();
+    public DbSet<SellerGovernorate> SellerGovernorates => Set<SellerGovernorate>();
+    public DbSet<DeliveryProvider> DeliveryProviders => Set<DeliveryProvider>();
     public DbSet<Hub> Hubs => Set<Hub>();
     public DbSet<HubStaff> HubStaff => Set<HubStaff>();
     public DbSet<HubTransit> HubTransits => Set<HubTransit>();

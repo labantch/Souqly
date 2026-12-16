@@ -18,5 +18,8 @@ public class CustomRequestDto
     public DateTime SubmittedAt { get; set; }
     public DateTime ResponseDueAt { get; set; }
     public DateTime? QuoteValidUntil { get; set; }
+    public string? StorefrontName { get; set; }
+    public string? ProductName { get; set; }
+    public int? ConvertedParentOrderId { get; set; }
     public ICollection<string> ImagePaths { get; set; } = new List<string>();
 }

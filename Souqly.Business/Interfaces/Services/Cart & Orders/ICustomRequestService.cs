@@ -1,7 +1,5 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+
+using Souqly.Business.DTOs.Orders;
 
 namespace Souqly.Business.Interfaces.Services.Cart___Orders
 {
@@ -15,6 +13,8 @@ namespace Souqly.Business.Interfaces.Services.Cart___Orders
             int quantity,
             DateTime? wantedByDate,
             IEnumerable<string> imagePaths);
+
+        Task<int> SubmitRequestAsync(Guid customerId, CustomRequestDto dto);
 
         Task SendQuoteAsync(
             int customRequestId,
@@ -34,5 +34,20 @@ namespace Souqly.Business.Interfaces.Services.Cart___Orders
         Task RejectQuoteAsync(
             int customRequestId,
             Guid customerId);
+
+        Task WithdrawRequestAsync(int customRequestId, Guid customerId);
+
+        Task<int> ConvertToOrderAsync(
+            int customRequestId,
+            Guid customerId,
+            Guid idempotencyKey,
+            int hubId,
+            decimal deliveryFee,
+            decimal commissionRate);
+
+        Task<int> ExpireOverdueRequestsAsync();
+        Task<CustomRequestDto?> GetByIdAsync(int customRequestId, Guid userId);
+        Task<IReadOnlyList<CustomRequestDto>> GetCustomerRequestsAsync(Guid customerId);
+        Task<IReadOnlyList<CustomRequestDto>> GetSellerRequestsAsync(Guid sellerId);
     }
 }

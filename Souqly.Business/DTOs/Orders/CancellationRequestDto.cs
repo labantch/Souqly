@@ -14,4 +14,7 @@ public class CancellationRequestDto
     public DateTime CreatedAt { get; set; }
     public DateTime? DecidedAt { get; set; }
     public string? RestockOutcome { get; set; }
+    public int ParentOrderId { get; set; }
+    public string? SellerOrderReference { get; set; }
+    public SellerOrderStatus? SellerOrderStatus { get; set; }
 }

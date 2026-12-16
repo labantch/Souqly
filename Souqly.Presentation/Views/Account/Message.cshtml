@@ -1,0 +1,10 @@
+@{ Layout = "_AuthLayout"; }
+<div class="sq-card sq-auth space-y-4 text-center">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<p class="text-sm">@ViewData["Text"]</p>
+@if (ViewData["DevLink"] is string link)
+{
+    <p class="text-xs">Development only (SMTP not configured): <a href="@link" class="sq-link">open the link</a></p>
+}
+<a asp-controller="Account" asp-action="Login" class="sq-btn">@L.T("Sign in", "تسجيل الدخول")</a>
+</div>

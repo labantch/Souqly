@@ -1,25 +1,44 @@
-@model dynamic
+@model Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel
 @{
-    ViewData["Title"] = "Tracking";
-    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? Model?.OrderId ?? "");
-    var status = (string)(Model?.Status ?? "");
-    var summary = (string)(Model?.ItemsSummary ?? Model?.Items ?? Model?.Title ?? "");
+    ViewData["Title"] = Model != null ? $"Tracking {Model.Reference}" : "Tracking";
 }
-<section class="py-10 max-w-4xl mx-auto px-4 space-y-6">
-@if (Model == null)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Tracking not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = "/" })
-}
-else
-{
-    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Tracking @id</h1>
-    @if (!string.IsNullOrEmpty(status))
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    @if (Model == null)
     {
-        @await Html.PartialAsync("_StatusBadge", status)
+        @await Html.PartialAsync("_EmptyState", new { Title = "Tracking not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = Url.Action("Index", "Orders", new { area = "Customer" }) })
     }
-    @if (!string.IsNullOrEmpty(summary))
+    else
     {
-        <p class="text-sm text-[var(--text-secondary)]">@summary</p>
+        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Order Details</a>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Tracking @Model.Reference</h1>
+            @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
+        </div>
+
+        @foreach (var so in Model.SellerOrders)
+        {
+            <div class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <strong class="text-sm">@so.Reference</strong>
+                        <span class="block text-[var(--text-muted)]">@(so.StorefrontName ?? $"Storefront #{so.StorefrontId}") · @(so.HubName ?? $"Hub #{so.HubId}")</span>
+                    </div>
+                    @await Html.PartialAsync("_StatusBadge", so.Status.ToString())
+                </div>
+                @if (!string.IsNullOrEmpty(so.SellerCourierName) || !string.IsNullOrEmpty(so.SellerTrackingRef))
+                {
+                    <p class="text-[var(--text-secondary)]">Seller-to-Hub Courier: <strong>@so.SellerCourierName</strong> · Ref: <strong>@so.SellerTrackingRef</strong></p>
+                }
+                <div class="space-y-2 border-t border-[var(--border-sand)] pt-3">
+                    @foreach (var h in so.StatusHistory)
+                    {
+                        <div class="flex justify-between gap-3">
+                            <span><strong>@h.FromStatus → @h.ToStatus</strong> @(!string.IsNullOrEmpty(h.Reason) ? $"— {h.Reason}" : "")</span>
+                            <span class="text-[var(--text-muted)] shrink-0">@h.At.ToString("yyyy-MM-dd HH:mm")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     }
-}
 </section>

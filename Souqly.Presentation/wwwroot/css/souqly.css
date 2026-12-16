@@ -25,3 +25,20 @@ body{background-color:var(--bg-main);color:var(--text-primary);font-family:'IBM 
 ::-webkit-scrollbar{width:7px;height:7px;}
 ::-webkit-scrollbar-track{background:var(--bg-main);}
 ::-webkit-scrollbar-thumb{background:#C9B9AC;border-radius:999px;}
+
+/* Identity & Access forms */
+.sq-card{background:var(--bg-surface);border:1px solid var(--border-sand);border-radius:28px;padding:1.5rem;}
+.sq-auth{width:100%;max-width:28rem;}
+.sq-input{display:block;width:100%;margin-top:.25rem;padding:.65rem 1rem;border-radius:999px;background:var(--bg-main);border:1px solid var(--border-sand);color:var(--text-primary);font-size:.8rem;}
+textarea.sq-input{border-radius:18px;}
+.sq-input:focus{outline:2px solid var(--accent-terracotta);outline-offset:1px;}
+.sq-label{display:block;font-size:.75rem;font-weight:600;color:var(--text-secondary);}
+.sq-error{display:block;color:var(--accent-terracotta);font-size:.7rem;margin-top:.2rem;}
+.sq-btn{display:inline-flex;justify-content:center;padding:.65rem 1.4rem;border-radius:999px;background:#66160a;color:#fff;font-size:.75rem;font-weight:700;cursor:pointer;}
+.sq-btn:hover{background:#821e0f;}
+.sq-btn-ghost{background:transparent;color:var(--text-primary);border:1px solid var(--border-sand);}
+.sq-btn-ghost:hover{background:var(--bg-sand);}
+.sq-link{font-weight:700;color:var(--accent-terracotta);}
+.sq-link:hover{text-decoration:underline;}
+.sq-page{max-width:56rem;margin:0 auto;padding:2.5rem 1rem;display:flex;flex-direction:column;gap:1.25rem;font-size:.8rem;}
+.sq-title{font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-size:2rem;font-weight:600;}

@@ -1,4 +1,4 @@
-﻿namespace Souqly.Business.DTOs.Cart
+namespace Souqly.Business.DTOs.Cart
 {
     public class CartItemDto
     {
@@ -10,5 +10,8 @@
         public int Quantity { get; set; }
         public decimal Subtotal { get; set; }
         public int StorefrontId { get; set; }
+        public string? StorefrontName { get; set; }
+        public int PrepDays { get; set; }
+        public int AvailableStock { get; set; }
     }
 }

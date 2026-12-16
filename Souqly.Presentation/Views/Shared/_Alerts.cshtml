@@ -1,0 +1,8 @@
+@if (TempData["Success"] is string ok)
+{
+    <div class="p-3 rounded-2xl bg-[#E3E8DA] text-[#4F5C45] text-xs font-semibold" role="status">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="p-3 rounded-2xl bg-[#66160a] text-white text-xs font-semibold" role="alert">@error</div>
+}

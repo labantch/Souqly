@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Souqly.DataAccess.Entities.Identity;
 using Souqly.Domain.Entities.CustomRequests;
 
 
@@ -11,7 +12,8 @@ namespace Souqly.Domain.Configurations.CustomRequests
         {
             builder.ToTable(t => t.HasCheckConstraint("CK_CustomRequests_Quantity_Positive", "[Quantity]>0"));
 
-            builder.HasOne(c => c.Customer)
+            builder.Ignore(c => c.Customer);
+            builder.HasOne<ApplicationUser>()
                    .WithMany()
                    .HasForeignKey(c => c.CustomerId)
                    .OnDelete(DeleteBehavior.Restrict);
