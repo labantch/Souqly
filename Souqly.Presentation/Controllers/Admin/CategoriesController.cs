@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Categories;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Admin;
 

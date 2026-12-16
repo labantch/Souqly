@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Products;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Seller;
 

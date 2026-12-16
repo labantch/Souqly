@@ -2,7 +2,7 @@
 {
     public enum SellerOrderStatus
     {
-        Pending, Accepted, Processing, InboundToHub, AtHub, Shipped, Completed, Cancelled
+        AwaitingPayment,Pending, Accepted, Processing, InboundToHub, AtHub, Shipped, Completed, Cancelled
 
     }
 }

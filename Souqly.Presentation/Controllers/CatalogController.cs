@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Catalog;
 using Souqly.Business.DTOs.Reviews;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers;
 

@@ -1,0 +1,16 @@
+﻿using Souqly.Business.DTOs.Cart;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Souqly.Business.Interfaces.Services.Cart___Orders
+{
+    public interface ICartService
+    {
+        Task AddToCartAsync(Guid userId, int productId, int quantity);
+        Task RemoveFromCartAsync(Guid userId, int productId);
+        Task UpdateQuantityAsync(Guid userId, int productId, int quantity);
+        Task ClearCartAsync(Guid userId);
+        Task<CartDto> GetCartAsync(Guid userId);
+    }
+}
