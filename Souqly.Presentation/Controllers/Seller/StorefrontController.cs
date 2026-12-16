@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -12,28 +13,38 @@ public class StorefrontController : Controller
 {
     private readonly IStorefrontService _storefrontService;
     private readonly IWebHostEnvironment _environment;
+    private readonly ILogger<StorefrontController> _logger;
 
     public StorefrontController(
         IStorefrontService storefrontService,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        ILogger<StorefrontController> logger)
     {
         _storefrontService = storefrontService;
         _environment = environment;
+        _logger = logger;
     }
 
     [HttpGet]
     public async Task<IActionResult> Manage()
     {
         var userId = GetCurrentUserId();
+
         if (userId == Guid.Empty)
             return Challenge();
 
-        var storefront = await _storefrontService.GetBySellerUserIdAsync(userId);
+        var storefront =
+            await _storefrontService.GetBySellerUserIdAsync(userId);
+
         if (storefront == null)
         {
-            ViewBag.ErrorMessage = "No storefront found for your account.";
+            ViewBag.ErrorMessage =
+                "No storefront found for your account.";
+
             return View(new UpdateStorefrontDto());
         }
+
+        ViewBag.StorefrontStatus = storefront.Status;
 
         var model = new UpdateStorefrontDto
         {
@@ -47,7 +58,6 @@ public class StorefrontController : Controller
             AcceptsCustomRequests = storefront.AcceptsCustomRequests
         };
 
-        ViewBag.StorefrontStatus = storefront.Status;
         return View(model);
     }
 
@@ -56,32 +66,85 @@ public class StorefrontController : Controller
     public async Task<IActionResult> Manage(UpdateStorefrontDto model)
     {
         var userId = GetCurrentUserId();
+
         if (userId == Guid.Empty)
             return Challenge();
 
+        // Check model validation before updating
+        if (!ModelState.IsValid)
+        {
+            await LoadCurrentStorefrontInfoAsync(model, userId);
+            return View(model);
+        }
+
         try
         {
-            await _storefrontService.UpdateAsync(model, userId, _environment.WebRootPath);
-            TempData["SuccessMessage"] = "Storefront updated successfully.";
+            await _storefrontService.UpdateAsync(
+                model,
+                userId,
+                _environment.WebRootPath);
+
+            TempData["SuccessMessage"] =
+                "Storefront updated successfully.";
+
             return RedirectToAction(nameof(Manage));
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            var current = await _storefrontService.GetBySellerUserIdAsync(userId);
-            if (current != null)
-            {
-                model.LogoPath = current.LogoPath;
-                model.BannerPath = current.BannerPath;
-                ViewBag.StorefrontStatus = current.Status;
-            }
-            return View(model);
+            _logger.LogError(
+                ex,
+                "An error occurred while updating storefront {StorefrontId}.",
+                model.Id);
+
+            ModelState.AddModelError(
+                string.Empty,
+                "An unexpected error occurred while updating your storefront. Please try again.");
         }
+
+        await LoadCurrentStorefrontInfoAsync(model, userId);
+
+        return View(model);
+    }
+
+    private async Task LoadCurrentStorefrontInfoAsync(
+        UpdateStorefrontDto model,
+        Guid userId)
+    {
+        var current =
+            await _storefrontService.GetBySellerUserIdAsync(userId);
+
+        if (current == null)
+        {
+            ViewBag.ErrorMessage =
+                "No storefront found for your account.";
+
+            return;
+        }
+
+        model.LogoPath = current.LogoPath;
+        model.BannerPath = current.BannerPath;
+
+        ViewBag.StorefrontStatus = current.Status;
     }
 
     private Guid GetCurrentUserId()
     {
         var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(idValue, out var guid) ? guid : Guid.Empty;
+
+        return Guid.TryParse(idValue, out var guid)
+            ? guid
+            : Guid.Empty;
     }
 }

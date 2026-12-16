@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Souqly.Domain.Entities.Catalog;
 
-namespace Souqly.Domain.Configurations.Catalog
+namespace Souqly.DataAccess.Configurations.Catalog
 {
     public class ProductConfiguration : IEntityTypeConfiguration<Product>
     {

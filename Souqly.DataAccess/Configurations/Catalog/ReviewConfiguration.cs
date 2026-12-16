@@ -3,13 +3,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Souqly.Domain.Entities.Catalog;
 
-namespace Souqly.Domain.Configurations.Catalog
+namespace Souqly.DataAccess.Configurations.Catalog
 {
     public class ReviewConfiguration : IEntityTypeConfiguration<Review>
     {
         public void Configure(EntityTypeBuilder<Review> builder)
         {
-            builder.ToTable("Reviews");
+            builder.ToTable("Reviews", table =>
+                table.HasCheckConstraint(
+                    "CK_Reviews_Rating",
+                    "[Rating] >= 1 AND [Rating] <= 5"
+                )
+            );
 
             builder.HasKey(r => r.Id);
 

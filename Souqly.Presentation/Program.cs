@@ -16,13 +16,17 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<SouqlyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+
 builder.Services.AddScoped<ICatalogDiscoveryRepository, CatalogDiscoveryRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 // Identity is supported by the existing SouqlyDbContext inheritance.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
@@ -38,6 +42,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddHostedService<HubReplacementExpiryWorker>();
+builder.Services.AddScoped<IStorefrontService, StorefrontService>();
 
 builder.Services.AddAuthorization();
 

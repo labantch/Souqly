@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +32,7 @@ public class ProductsController : Controller
     public async Task<IActionResult> Index()
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
         {
             TempData["ErrorMessage"] = "You do not have an active storefront yet.";
@@ -45,11 +47,17 @@ public class ProductsController : Controller
     public async Task<IActionResult> Create()
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
             return RedirectToAction("Manage", "Storefront");
 
         await LoadCategoriesAsync();
-        return View(new CreateProductDto { StorefrontId = storefront.Id, PrepDays = 1 });
+
+        return View(new CreateProductDto
+        {
+            StorefrontId = storefront.Id,
+            PrepDays = 1
+        });
     }
 
     [HttpPost]
@@ -57,17 +65,26 @@ public class ProductsController : Controller
     public async Task<IActionResult> Create(CreateProductDto dto)
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
             return RedirectToAction("Manage", "Storefront");
 
         dto.StorefrontId = storefront.Id;
 
+        if (!ModelState.IsValid)
+        {
+            await LoadCategoriesAsync();
+            return View(dto);
+        }
+
         try
         {
             await _productService.CreateAsync(dto, _environment.WebRootPath);
+
             TempData["SuccessMessage"] = dto.SubmitForApproval
                 ? "Product created and submitted for admin approval."
                 : "Product saved as draft.";
+
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
@@ -82,10 +99,12 @@ public class ProductsController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
             return RedirectToAction("Manage", "Storefront");
 
         var product = await _productService.GetByIdAsync(id);
+
         if (product == null || product.StorefrontId != storefront.Id)
             return NotFound();
 
@@ -110,6 +129,7 @@ public class ProductsController : Controller
         ViewBag.RejectReason = product.RejectReason;
 
         await LoadCategoriesAsync();
+
         return View(dto);
     }
 
@@ -118,26 +138,43 @@ public class ProductsController : Controller
     public async Task<IActionResult> Edit(UpdateProductDto dto)
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
             return RedirectToAction("Manage", "Storefront");
 
         var existing = await _productService.GetByIdAsync(dto.Id);
+
         if (existing == null || existing.StorefrontId != storefront.Id)
             return NotFound();
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.ExistingImages = existing.ImagePaths;
+            ViewBag.CurrentStatus = existing.Status;
+            ViewBag.RejectReason = existing.RejectReason;
+
+            await LoadCategoriesAsync();
+            return View(dto);
+        }
 
         try
         {
             await _productService.UpdateAsync(dto, _environment.WebRootPath);
+
             TempData["SuccessMessage"] = "Product updated successfully.";
+
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
+
             ViewBag.ExistingImages = existing.ImagePaths;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
+
             await LoadCategoriesAsync();
+
             return View(dto);
         }
     }
@@ -147,12 +184,14 @@ public class ProductsController : Controller
     public async Task<IActionResult> SubmitForApproval(int id)
     {
         var storefront = await GetSellerStorefrontAsync();
+
         if (storefront == null)
             return RedirectToAction("Manage", "Storefront");
 
         try
         {
             await _productService.SubmitForApprovalAsync(id, storefront.Id);
+
             TempData["SuccessMessage"] = "Product submitted for approval.";
         }
         catch (Exception ex)
@@ -166,6 +205,7 @@ public class ProductsController : Controller
     private async Task<Business.DTOs.Storefronts.StorefrontDto?> GetSellerStorefrontAsync()
     {
         var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         if (!Guid.TryParse(idValue, out var userId))
             return null;
 
@@ -175,6 +215,7 @@ public class ProductsController : Controller
     private async Task LoadCategoriesAsync()
     {
         var categories = await _categoryService.GetAllAsync();
+
         ViewBag.Categories = categories.Where(c => c.IsActive).ToList();
     }
 }

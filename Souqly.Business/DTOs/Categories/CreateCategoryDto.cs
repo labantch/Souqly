@@ -1,15 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
-
-
+﻿
 namespace Souqly.Business.DTOs.Categories;
 
-public class CategoryDto
+public class CreateCategoryDto
 {
-    public int Id { get; set; }
-
     public string NameAr { get; set; } = string.Empty;
 
     public string NameEn { get; set; } = string.Empty;
@@ -20,5 +13,5 @@ public class CategoryDto
 
     public int SortOrder { get; set; }
 
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
 }

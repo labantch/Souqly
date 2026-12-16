@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Souqly.Business.DTOs.Catalog;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.DataAccess.Data;
@@ -29,20 +30,24 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
                         && p.Storefront.Status == "Approved"
                         && p.Category.IsActive);
 
-        if (!string.IsNullOrWhiteSpace(filter.Keyword))
+        string? keyword = filter.Keyword?.Trim().ToLower();
+
+        if (!string.IsNullOrWhiteSpace(keyword))
         {
-            var kw = filter.Keyword.Trim().ToLower();
             query = query.Where(p =>
-                (p.NameAr != null && p.NameAr.ToLower().Contains(kw)) ||
-                (p.NameEn != null && p.NameEn.ToLower().Contains(kw)) ||
-                (p.DescriptionAr != null && p.DescriptionAr.ToLower().Contains(kw)) ||
-                (p.DescriptionEn != null && p.DescriptionEn.ToLower().Contains(kw)));
+                (p.NameAr != null && p.NameAr.ToLower().Contains(keyword)) ||
+                (p.NameEn != null && p.NameEn.ToLower().Contains(keyword)) ||
+                (p.DescriptionAr != null && p.DescriptionAr.ToLower().Contains(keyword)) ||
+                (p.DescriptionEn != null && p.DescriptionEn.ToLower().Contains(keyword)));
         }
 
         if (filter.CategoryId.HasValue)
         {
             int catId = filter.CategoryId.Value;
-            query = query.Where(p => p.CategoryId == catId || p.Category.ParentId == catId);
+
+            query = query.Where(p =>
+                p.CategoryId == catId ||
+                p.Category.ParentId == catId);
         }
 
         if (filter.MinPrice.HasValue)
@@ -54,12 +59,24 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
         if (filter.FulfillmentType.HasValue)
             query = query.Where(p => p.FulfillmentType == filter.FulfillmentType.Value);
 
-        query = filter.SortBy?.ToLower() switch
+        if (!string.IsNullOrWhiteSpace(keyword))
         {
-            "price_asc" => query.OrderBy(p => p.Price),
-            "price_desc" => query.OrderByDescending(p => p.Price),
-            _ => query.OrderByDescending(p => p.CreatedAt)
-        };
+            query = query.OrderByDescending(p =>
+                    (p.NameAr != null && p.NameAr.ToLower().Contains(keyword) ? 2 : 0) +
+                    (p.NameEn != null && p.NameEn.ToLower().Contains(keyword) ? 2 : 0) +
+                    (p.DescriptionAr != null && p.DescriptionAr.ToLower().Contains(keyword) ? 1 : 0) +
+                    (p.DescriptionEn != null && p.DescriptionEn.ToLower().Contains(keyword) ? 1 : 0))
+                .ThenByDescending(p => p.CreatedAt);
+        }
+        else
+        {
+            query = filter.SortBy?.ToLower() switch
+            {
+                "price_asc" => query.OrderBy(p => p.Price),
+                "price_desc" => query.OrderByDescending(p => p.Price),
+                _ => query.OrderByDescending(p => p.CreatedAt)
+            };
+        }
 
         int totalCount = await query.CountAsync();
 
@@ -79,14 +96,18 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
                 Stock = p.Stock,
                 FulfillmentType = p.FulfillmentType,
                 PrepDays = p.PrepDays,
+
                 MainImagePath = p.ProductImages
                     .OrderByDescending(i => i.IsMain)
                     .ThenBy(i => i.SortOrder)
                     .Select(i => i.Path)
                     .FirstOrDefault(),
+
                 ReviewsCount = p.Reviews.Count(r => !r.IsHidden),
+
                 AverageRating = p.Reviews.Any(r => !r.IsHidden)
-                    ? p.Reviews.Where(r => !r.IsHidden).Average(r => (double)r.Rating)
+                    ? p.Reviews.Where(r => !r.IsHidden)
+                        .Average(r => (double)r.Rating)
                     : 0
             })
             .ToListAsync();
@@ -109,17 +130,21 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
             .Include(x => x.ProductImages)
             .Include(x => x.ProductAttributes)
             .Include(x => x.Reviews)
-            .FirstOrDefaultAsync(x => x.Id == productId
-                                      && !x.IsDeleted
-                                      && !x.IsHidden
-                                      && x.Status == ProductStatus.Approved
-                                      && !x.Storefront.IsDeleted
-                                      && x.Storefront.Status == "Approved");
+            .FirstOrDefaultAsync(x =>
+                x.Id == productId
+                && !x.IsDeleted
+                && !x.IsHidden
+                && x.Status == ProductStatus.Approved
+                && !x.Storefront.IsDeleted
+                && x.Storefront.Status == "Approved"
+                && x.Category.IsActive);
 
         if (p == null)
             return null;
 
-        var visibleReviews = p.Reviews.Where(r => !r.IsHidden).ToList();
+        var visibleReviews = p.Reviews
+            .Where(r => !r.IsHidden)
+            .ToList();
 
         return new PublicProductDetailsDto
         {
@@ -140,26 +165,43 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
             FulfillmentType = p.FulfillmentType,
             PrepDays = p.PrepDays,
             AcceptsCustomRequests = p.AcceptsCustomRequests,
-            ImagePaths = p.ProductImages.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).Select(i => i.Path).ToList(),
-            Attributes = p.ProductAttributes.Select(a => (a.Name, a.Value)).ToList(),
+
+            ImagePaths = p.ProductImages
+                .OrderByDescending(i => i.IsMain)
+                .ThenBy(i => i.SortOrder)
+                .Select(i => i.Path)
+                .ToList(),
+
+            Attributes = p.ProductAttributes
+                .Select(a => (a.Name, a.Value))
+                .ToList(),
+
             ReviewsCount = visibleReviews.Count,
-            AverageRating = visibleReviews.Count > 0 ? visibleReviews.Average(r => (double)r.Rating) : 0
+
+            AverageRating = visibleReviews.Count > 0
+                ? visibleReviews.Average(r => (double)r.Rating)
+                : 0
         };
     }
 
-    public async Task<PagedResultDto<ProductCardDto>> GetStorefrontProductsAsync(int storefrontId, int page = 1, int pageSize = 12)
+    public async Task<PagedResultDto<ProductCardDto>> GetStorefrontProductsAsync(
+        int storefrontId,
+        int page = 1,
+        int pageSize = 12)
     {
         page = page < 1 ? 1 : page;
         pageSize = pageSize is < 1 or > 60 ? 12 : pageSize;
 
         var query = _context.Products
             .AsNoTracking()
-            .Where(p => p.StorefrontId == storefrontId
-                        && !p.IsDeleted
-                        && !p.IsHidden
-                        && p.Status == ProductStatus.Approved
-                        && !p.Storefront.IsDeleted
-                        && p.Storefront.Status == "Approved");
+            .Where(p =>
+                p.StorefrontId == storefrontId
+                && !p.IsDeleted
+                && !p.IsHidden
+                && p.Status == ProductStatus.Approved
+                && !p.Storefront.IsDeleted
+                && p.Storefront.Status == "Approved"
+                && p.Category.IsActive);
 
         int totalCount = await query.CountAsync();
 
@@ -180,14 +222,18 @@ public class CatalogDiscoveryRepository : ICatalogDiscoveryRepository
                 Stock = p.Stock,
                 FulfillmentType = p.FulfillmentType,
                 PrepDays = p.PrepDays,
+
                 MainImagePath = p.ProductImages
                     .OrderByDescending(i => i.IsMain)
                     .ThenBy(i => i.SortOrder)
                     .Select(i => i.Path)
                     .FirstOrDefault(),
+
                 ReviewsCount = p.Reviews.Count(r => !r.IsHidden),
+
                 AverageRating = p.Reviews.Any(r => !r.IsHidden)
-                    ? p.Reviews.Where(r => !r.IsHidden).Average(r => (double)r.Rating)
+                    ? p.Reviews.Where(r => !r.IsHidden)
+                        .Average(r => (double)r.Rating)
                     : 0
             })
             .ToListAsync();

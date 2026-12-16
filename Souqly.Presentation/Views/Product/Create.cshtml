@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Add Product";
+
     var categories = ViewBag.Categories as IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
                      ?? Enumerable.Empty<Souqly.Business.DTOs.Categories.CategoryDto>();
 }
@@ -13,6 +14,7 @@
           class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
 
         @Html.AntiForgeryToken()
+
         <input type="hidden" asp-for="StorefrontId" />
 
         <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
@@ -21,11 +23,13 @@
             <div>
                 <label asp-for="NameEn" class="block text-xs font-semibold mb-1">Name (English)</label>
                 <input asp-for="NameEn" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameEn" class="text-red-600 text-xs"></span>
             </div>
 
             <div>
                 <label asp-for="NameAr" class="block text-xs font-semibold mb-1">Name (Arabic)</label>
                 <input asp-for="NameAr" dir="rtl" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameAr" class="text-red-600 text-xs"></span>
             </div>
         </div>
 
@@ -33,11 +37,13 @@
             <div>
                 <label asp-for="DescriptionEn" class="block text-xs font-semibold mb-1">Description (English)</label>
                 <textarea asp-for="DescriptionEn" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionEn" class="text-red-600 text-xs"></span>
             </div>
 
             <div>
                 <label asp-for="DescriptionAr" class="block text-xs font-semibold mb-1">Description (Arabic)</label>
                 <textarea asp-for="DescriptionAr" dir="rtl" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionAr" class="text-red-600 text-xs"></span>
             </div>
         </div>
 
@@ -51,16 +57,21 @@
                         <option value="@cat.Id">@cat.NameEn (@cat.NameAr)</option>
                     }
                 </select>
+                <span asp-validation-for="CategoryId" class="text-red-600 text-xs"></span>
             </div>
 
             <div>
                 <label asp-for="Price" class="block text-xs font-semibold mb-1">Price (EGP)</label>
-                <input asp-for="Price" type="number" step="0.01" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <input asp-for="Price" type="number" step="0.01" min="0"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="Price" class="text-red-600 text-xs"></span>
             </div>
 
             <div>
                 <label asp-for="Stock" class="block text-xs font-semibold mb-1">Stock Quantity</label>
-                <input asp-for="Stock" type="number" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <input asp-for="Stock" type="number" min="0"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="Stock" class="text-red-600 text-xs"></span>
             </div>
         </div>
 
@@ -71,17 +82,24 @@
                     <option value="ReadyMade">ReadyMade (1–3 days)</option>
                     <option value="MadeToOrder">MadeToOrder (1–30 days)</option>
                 </select>
+                <span asp-validation-for="FulfillmentType" class="text-red-600 text-xs"></span>
             </div>
 
             <div>
                 <label asp-for="PrepDays" class="block text-xs font-semibold mb-1">Preparation Days</label>
-                <input asp-for="PrepDays" type="number" min="1" max="30" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <input asp-for="PrepDays" type="number" min="1" max="30"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="PrepDays" class="text-red-600 text-xs"></span>
             </div>
         </div>
 
         <div>
-            <label asp-for="Images" class="block text-xs font-semibold mb-1">Product Images (Max 5, JPG/PNG/WebP, Max 5MB each)</label>
-            <input asp-for="Images" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
+            <label asp-for="Images" class="block text-xs font-semibold mb-1">
+                Product Images (Max 5, JPG/PNG/WebP, Max 5MB each)
+            </label>
+            <input asp-for="Images" type="file" multiple accept=".jpg,.jpeg,.png,.webp"
+                   class="w-full text-xs" />
+            <span asp-validation-for="Images" class="text-red-600 text-xs"></span>
         </div>
 
         <div class="flex flex-wrap gap-6 pt-1">
@@ -100,7 +118,14 @@
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white text-xs font-semibold">
                 Save Product
             </button>
-            <a asp-controller="Products" asp-action="Index" class="px-4 py-2.5 text-xs underline">Cancel</a>
+
+            <a asp-controller="Products" asp-action="Index" class="px-4 py-2.5 text-xs underline">
+                Cancel
+            </a>
         </div>
     </form>
 </section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

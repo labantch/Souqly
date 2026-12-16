@@ -1,3 +1,4 @@
+
 @model IEnumerable<dynamic>
 @{
     ViewData["Title"] = "Home";
@@ -16,7 +17,7 @@
 <p class="font-editorial text-2xl sm:text-3xl lg:text-4xl font-medium text-[var(--accent-terracotta)]">Is Happiness</p>
 <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">Discover small-batch ceramics, hand-loomed cottons, and hammered brass crafted by independent Egyptian studios.</p>
 <div class="flex flex-wrap items-center gap-3 pt-1">
-<a asp-controller="Shop" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-2.5 text-xs sm:text-sm">
+<a asp-controller="Catalog" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-2.5 text-xs sm:text-sm">
 <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
 <span class="relative z-10">Shop Now</span>
 </a>
@@ -46,7 +47,7 @@
 <h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold">Featured Products</h2>
 <p class="text-sm text-[var(--text-secondary)] mt-2">Curated daily treasures from independent Egyptian studios</p>
 </div>
-<a asp-controller="Shop" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">View all →</a>
+<a asp-controller="Catalog" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">View all →</a>
 </div>
 @if (!hasItems)
 {
