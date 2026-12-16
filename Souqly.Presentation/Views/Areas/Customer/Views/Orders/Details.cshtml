@@ -1,25 +1,149 @@
-@model dynamic
+@model Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel
+@using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Order";
-    var id = (string)(Model?.Id ?? Model?.SoId ?? Model?.ShpId ?? Model?.OrderId ?? "");
-    var status = (string)(Model?.Status ?? "");
-    var summary = (string)(Model?.ItemsSummary ?? Model?.Items ?? Model?.Title ?? "");
+    ViewData["Title"] = Model != null ? $"Order {Model.Reference}" : "Order";
 }
-<section class="py-10 max-w-4xl mx-auto px-4 space-y-6">
-@if (Model == null)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Order not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = "/" })
-}
-else
-{
-    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Order @id</h1>
-    @if (!string.IsNullOrEmpty(status))
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    @if (TempData["SuccessMessage"] != null)
     {
-        @await Html.PartialAsync("_StatusBadge", status)
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
     }
-    @if (!string.IsNullOrEmpty(summary))
+    @if (TempData["ErrorMessage"] != null)
     {
-        <p class="text-sm text-[var(--text-secondary)]">@summary</p>
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
     }
-}
+
+    @if (Model == null)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = "Order not found", Message = "Nothing to show yet.", CtaText = "Back", CtaUrl = Url.Action("Index", "Orders", new { area = "Customer" }) })
+    }
+    else
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-bold">Parent Order</span>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">@Model.Reference</h1>
+                <p class="text-[var(--text-secondary)] mt-1">
+                    Placed @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+                    @if (Model.EstimatedDeliveryDate.HasValue)
+                    {
+                        <span> · Est. Delivery: <strong>@Model.EstimatedDeliveryDate.Value.ToString("MMM dd, yyyy")</strong></span>
+                    }
+                </p>
+            </div>
+            <div class="text-right space-y-2">
+                <div class="font-editorial text-2xl font-bold text-[var(--accent-terracotta)]">@Model.GrandTotal.ToString("0.00") EGP</div>
+                <div class="flex items-center justify-end gap-2">
+                    @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
+                    <a asp-area="Customer" asp-controller="Orders" asp-action="Track" asp-route-id="@Model.Id" class="px-3 py-1 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Track</a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.HasAwaitingPayment)
+        {
+            <div class="p-5 rounded-3xl bg-[var(--bg-rose)]/40 border border-[var(--border-sand)] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <strong class="block text-sm">Payment Required</strong>
+                    <span class="text-[var(--text-secondary)]">Complete online payment within 30 minutes before sellers can accept this order.</span>
+                </div>
+                <a asp-controller="Checkout" asp-action="PaymentPending" asp-route-orderId="@Model.Id" class="px-5 py-2.5 rounded-full bg-[#66160a] text-white font-bold">Complete Payment</a>
+            </div>
+        }
+
+        <div class="space-y-4">
+            @foreach (var so in Model.SellerOrders)
+            {
+                <div class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-sand)] pb-3">
+                        <div>
+                            <strong class="text-base font-editorial">@so.Reference</strong>
+                            <span class="block text-[var(--text-muted)]">
+                                @(so.StorefrontName ?? $"Storefront #{so.StorefrontId}") · @(so.HubName ?? $"Hub #{so.HubId}") · @so.PaymentMethod
+                            </span>
+                            @if (so.EstimatedDeliveryDate.HasValue)
+                            {
+                                <span class="block text-[11px] text-[var(--text-secondary)] mt-0.5">
+                                    Est. Delivery: @so.EstimatedDeliveryDate.Value.ToString("MMM dd, yyyy") (Prep: @so.PrepDays d)
+                                </span>
+                            }
+                        </div>
+                        <div class="flex items-center gap-2">
+                            @await Html.PartialAsync("_StatusBadge", so.Status.ToString())
+                            @if (so.CanOneClickCancel || so.CanRequestCancellation)
+                            {
+                                <a asp-area="Customer" asp-controller="Orders" asp-action="Cancel" asp-route-id="@so.Id"
+                                   class="px-4 py-1.5 rounded-full border border-[#66160a]/40 text-[#66160a] font-bold hover:bg-[#66160a]/10">
+                                    @(so.CanOneClickCancel ? "Cancel Order" : "Request Cancellation")
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        @foreach (var item in so.OrderItems)
+                        {
+                            <div class="flex justify-between py-1">
+                                <span>@item.ProductName × @item.Quantity</span>
+                                <strong>@item.Subtotal.ToString("0.00") EGP</strong>
+                            </div>
+                        }
+                        <div class="flex justify-between text-[var(--text-muted)] pt-2 border-t border-[var(--border-sand)]">
+                            <span>Subtotal + Delivery Fee (@so.DeliveryFee.ToString("0.00") EGP)</span>
+                            <strong>@((so.Subtotal + so.DeliveryFee).ToString("0.00")) EGP</strong>
+                        </div>
+                        @if (so.PaymentMethod == PaymentMethod.COD)
+                        {
+                            <div class="flex justify-between text-[var(--text-secondary)]">
+                                <span>Online Deposit: @so.DepositAmount.ToString("0.00") EGP</span>
+                                <span>COD Balance on Delivery: <strong>@so.CodBalance.ToString("0.00") EGP</strong></span>
+                            </div>
+                        }
+                    </div>
+
+                    @if (so.CancellationRequests.Any())
+                    {
+                        <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] space-y-2">
+                            <strong class="block uppercase tracking-wider text-[10px] text-[var(--text-muted)]">Cancellation Requests</strong>
+                            @foreach (var cr in so.CancellationRequests)
+                            {
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        @await Html.PartialAsync("_StatusBadge", cr.Status.ToString())
+                                        <span class="ml-2">@(cr.Reason ?? "No reason provided")</span>
+                                        @if (!string.IsNullOrEmpty(cr.DecisionReason))
+                                        {
+                                            <span class="block text-[11px] text-[var(--text-muted)] mt-1">Decision note: @cr.DecisionReason</span>
+                                        }
+                                    </div>
+                                    <div class="flex gap-2">
+                                        @if (cr.Status == CancellationStatus.Pending && so.Status != SellerOrderStatus.InboundToHub)
+                                        {
+                                            <form asp-area="Customer" asp-controller="Orders" asp-action="WithdrawCancellation" asp-route-cancellationRequestId="@cr.Id" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="CancellationRequestId" value="@cr.Id" />
+                                                <input type="hidden" name="ParentOrderId" value="@Model.Id" />
+                                                <button type="submit" class="px-3 py-1 rounded-full border border-[var(--border-sand)] font-bold">Withdraw</button>
+                                            </form>
+                                        }
+                                        @if (cr.Status == CancellationStatus.Rejected)
+                                        {
+                                            <form asp-area="Customer" asp-controller="Orders" asp-action="EscalateCancellation" asp-route-cancellationRequestId="@cr.Id" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="CancellationRequestId" value="@cr.Id" />
+                                                <input type="hidden" name="ParentOrderId" value="@Model.Id" />
+                                                <button type="submit" class="px-3 py-1 rounded-full bg-[#66160a] text-white font-bold">Escalate to Admin</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
 </section>

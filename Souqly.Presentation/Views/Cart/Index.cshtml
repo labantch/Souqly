@@ -1,41 +1,83 @@
-@model IEnumerable<dynamic>
+@model Souqly.Presentation.ViewModels.Cart.CartViewModel
 @{
     ViewData["Title"] = "Basket";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-    var hasItems = list.Any();
+    var items = Model?.Items ?? new List<Souqly.Presentation.ViewModels.Cart.CartItemViewModel>();
+    var hasItems = items.Any();
 }
 <section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Your Basket</h1>
-
-@if (!hasItems)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Your basket is empty", Message = "Browse crafts and add pieces you love.", CtaText = "Browse Crafts", CtaUrl = Url.Action("Index", "Shop") })
-}
-else
-{
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="lg:col-span-2 space-y-3">
-            @foreach (dynamic item in list)
-            {
-                var title = (string)(item.TitleEn ?? item.Title ?? "Item");
-                var price = item.Price ?? 0;
-                var img = (string)(item.Image ?? "");
-                <div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex gap-4 items-center text-xs">
-                    @if (!string.IsNullOrEmpty(img))
-                    {
-                        <img src="@img" alt="" class="w-20 h-24 arch-pill object-cover border-2 border-[var(--bg-sand)]" />
-                    }
-                    <div class="flex-1 min-w-0">
-                        <h3 class="font-editorial text-xl font-semibold truncate">@title</h3>
-                        <span class="text-sm font-bold text-[var(--accent-terracotta)]">@price EGP</span>
-                    </div>
-                </div>
-            }
-        </div>
-        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2 text-xs">
-            <h3 class="font-editorial text-2xl font-semibold mb-2">Order Summary</h3>
-            <a asp-controller="Checkout" asp-action="Index" class="block w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2 text-center">Proceed to Checkout</a>
-        </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Your Basket</h1>
+        @if (hasItems)
+        {
+            <form asp-controller="Cart" asp-action="ClearCart" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="px-4 py-2 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Clear Basket</button>
+            </form>
+        }
     </div>
-}
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] text-xs font-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] text-xs font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!hasItems)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = "Your basket is empty", Message = "Browse crafts and add pieces you love.", CtaText = "Browse Crafts", CtaUrl = Url.Action("Index", "Catalog") })
+    }
+    else
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div class="lg:col-span-2 space-y-3">
+                @foreach (var item in items)
+                {
+                    <div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex flex-wrap sm:flex-nowrap gap-4 items-center text-xs">
+                        @if (!string.IsNullOrEmpty(item.ProductImage))
+                        {
+                            <img src="@item.ProductImage" alt="@item.ProductName" class="w-20 h-24 arch-pill object-cover border-2 border-[var(--bg-sand)] shrink-0" />
+                        }
+                        <div class="flex-1 min-w-0 space-y-1">
+                            @if (!string.IsNullOrEmpty(item.StorefrontName))
+                            {
+                                <span class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] block">@item.StorefrontName</span>
+                            }
+                            <a asp-controller="Catalog" asp-action="ProductDetails" asp-route-id="@item.ProductId" class="font-editorial text-xl font-semibold hover:text-[var(--accent-terracotta)] block truncate">@item.ProductName</a>
+                            <div class="flex flex-wrap gap-3 text-[11px] text-[var(--text-secondary)]">
+                                <span class="font-bold text-[var(--accent-terracotta)]">@item.UnitPrice.ToString("0.00") EGP</span>
+                                <span>Subtotal: <strong>@item.Subtotal.ToString("0.00") EGP</strong></span>
+                                <span>Stock: @item.AvailableStock</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="flex items-center gap-1.5">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" max="@Math.Max(1, item.AvailableStock)"
+                                       class="w-16 px-3 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] text-center font-semibold" />
+                                <button type="submit" class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Update</button>
+                            </form>
+                            <form asp-controller="Cart" asp-action="RemoveItem" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="px-3 py-1.5 rounded-full border border-[#66160a]/30 text-[#66160a] font-bold hover:bg-[#66160a]/10">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs">
+                <h3 class="font-editorial text-2xl font-semibold">Order Summary</h3>
+                <div class="flex justify-between text-[var(--text-secondary)]">
+                    <span>Items (@items.Sum(i => i.Quantity))</span>
+                    <strong>@Model!.TotalPrice.ToString("0.00") EGP</strong>
+                </div>
+                <p class="text-[11px] text-[var(--text-muted)]">Delivery fees and COD deposit (if selected) are calculated per seller shipment at checkout.</p>
+                <a asp-controller="Checkout" asp-action="Index" class="block w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2 text-center hover:bg-[#821e0f]">Proceed to Checkout</a>
+            </div>
+        </div>
+    }
 </section>

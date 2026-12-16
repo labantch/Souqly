@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Souqly.DataAccess.Entities.Identity;
 using Souqly.Domain.Entities.Orders;
 
 namespace Souqly.Domain.Configurations.Orders
@@ -8,7 +9,8 @@ namespace Souqly.Domain.Configurations.Orders
     {
         public void Configure(EntityTypeBuilder<ParentOrder> builder)
         {
-            builder.HasOne(p => p.Customer)
+            builder.Ignore(p => p.Customer);
+            builder.HasOne<ApplicationUser>()
                    .WithMany()
                    .HasForeignKey(p => p.CustomerId)
                    .OnDelete(DeleteBehavior.Restrict);

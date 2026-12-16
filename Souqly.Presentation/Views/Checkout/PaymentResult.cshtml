@@ -1,11 +1,62 @@
-@model dynamic
-@{ ViewData["Title"] = "Payment Result"; }
-<section class="py-20 max-w-md mx-auto px-4 text-center space-y-4">
-<div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-3xl bg-[var(--bg-sage)] text-[var(--text-sage)]">✓</div>
-<h1 class="font-editorial text-3xl font-semibold">Order Placed Successfully</h1>
-<p class="text-sm text-[var(--text-secondary)]">Your order has been sent to the seller for preparation.</p>
-<div class="flex justify-center gap-2 pt-2">
-<a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">View Orders</a>
-<a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">Home</a>
-</div>
+@model Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Payment Result";
+    var isPendingPayment = ViewBag.IsPendingPayment as bool? ?? Model?.HasAwaitingPayment == true;
+    var expiresAt = Model?.SellerOrders.FirstOrDefault(so => so.PaymentExpiresAt.HasValue)?.PaymentExpiresAt;
+}
+<section class="py-16 max-w-xl mx-auto px-4 text-center space-y-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-3 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] text-xs font-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-3 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] text-xs font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (isPendingPayment && Model != null)
+    {
+        <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-3xl bg-[var(--bg-rose)] text-[#66160a]">⏳</div>
+        <h1 class="font-editorial text-3xl font-semibold">Awaiting Online Payment</h1>
+        <p class="text-sm text-[var(--text-secondary)]">
+            Order <strong>@Model.Reference</strong> total: <strong>@Model.GrandTotal.ToString("0.00") EGP</strong>.
+            @if (expiresAt.HasValue)
+            {
+                <span>Please confirm payment before @expiresAt.Value.ToString("HH:mm 'UTC'").</span>
+            }
+        </p>
+        @if (ViewBag.PaymentGatewayNotice != null)
+        {
+            <p class="text-xs text-[var(--text-muted)] p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                @ViewBag.PaymentGatewayNotice
+            </p>
+        }
+        <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post" class="pt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="orderId" value="@Model.Id" />
+            <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
+                Confirm Online Payment (Sandbox)
+            </button>
+        </form>
+        <div>
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">View Order Details</a>
+        </div>
+    }
+    else
+    {
+        <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-3xl bg-[var(--bg-sage)] text-[var(--text-sage)]">✓</div>
+        <h1 class="font-editorial text-3xl font-semibold">Order Placed Successfully</h1>
+        <p class="text-sm text-[var(--text-secondary)]">
+            @(Model != null ? $"Order {Model.Reference} ({Model.GrandTotal:0.00} EGP) has been sent to the seller(s) for acceptance." : "Your order has been sent to the seller for preparation.")
+        </p>
+        <div class="flex justify-center gap-2 pt-2">
+            @if (Model != null)
+            {
+                <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">View Order</a>
+            }
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">All Orders</a>
+            <a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">Home</a>
+        </div>
+    }
 </section>

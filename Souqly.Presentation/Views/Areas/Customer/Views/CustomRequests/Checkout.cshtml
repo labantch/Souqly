@@ -1,0 +1,54 @@
+@model Souqly.Presentation.ViewModels.CustomRequests.CustomRequestCheckoutViewModel
+@{
+    ViewData["Title"] = $"Custom Request Checkout #{Model.CustomRequestId}";
+}
+<section class="py-10 max-w-2xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Details" asp-route-id="@Model.CustomRequestId" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Request</a>
+    <h1 class="font-editorial text-4xl font-semibold">Custom Order Checkout</h1>
+
+    <form asp-area="Customer" asp-controller="CustomRequests" asp-action="ConvertToOrder" asp-route-id="@Model.CustomRequestId" method="post" class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-[#66160a] font-semibold"></div>
+        <input type="hidden" asp-for="IdempotencyKey" />
+        <input type="hidden" asp-for="CustomRequestId" />
+
+        <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] space-y-1">
+            <strong class="block text-sm">@(Model.StorefrontName ?? "Seller Studio")</strong>
+            <p class="text-[var(--text-secondary)]">@Model.Description</p>
+            <p class="text-[11px] text-[var(--text-muted)]">Quantity: @Model.Quantity · Preparation: @Model.QuotePrepDays day(s)</p>
+        </div>
+
+        <div>
+            <label asp-for="HubId" class="block font-bold mb-1">Fulfillment Hub</label>
+            @if (Model.AvailableHubs.Any())
+            {
+                <select asp-for="HubId" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                    @foreach (var hub in Model.AvailableHubs)
+                    {
+                        <option value="@hub.Id">@hub.Name</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input asp-for="HubId" type="number" min="1" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+            }
+            <span asp-validation-for="HubId" class="text-[#66160a] text-[11px]"></span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[var(--bg-rose)]/35 border border-[var(--border-sand)]">
+            <strong class="block">Full Online Payment Required</strong>
+            <span class="text-[var(--text-secondary)]">Per policy, custom requests cannot use Cash on Delivery. Your order will start in Accepted status immediately upon payment confirmation.</span>
+        </div>
+
+        <div class="space-y-1 pt-2 border-t border-[var(--border-sand)]">
+            <div class="flex justify-between"><span>Quoted Price</span><strong>@Model.QuotePrice.ToString("0.00") EGP</strong></div>
+            <div class="flex justify-between"><span>Delivery Fee</span><strong>@Model.DeliveryFee.ToString("0.00") EGP</strong></div>
+            <div class="flex justify-between border-t border-[var(--border-sand)] pt-2 text-sm"><strong>Total (Online)</strong><strong>@Model.Total.ToString("0.00") EGP</strong></div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f]">
+            Confirm Online Payment &amp; Place Custom Order
+        </button>
+    </form>
+</section>

@@ -71,7 +71,7 @@ else
 }
 <button type="button" onclick="openMiniCart()" title="Basket" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7z"/><path stroke-linecap="round" d="M9 7V5a3 3 0 016 0v2"/></svg>
-<span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+<span id="mini-cart-badge" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold flex items-center justify-center">0</span>
 </button>
 <form asp-controller="Account" asp-action="SetLanguage" method="post" class="hidden sm:inline-flex">
 @Html.AntiForgeryToken()
