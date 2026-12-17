@@ -75,6 +75,45 @@ public class ReturnRequestService : IReturnRequestService
         return MapToDto(returnRequest);
     }
 
+    public async Task<ReturnPhotoDto> UploadReturnPhotoAsync(int returnRequestId, Guid userId, string fileUrl, string? caption)
+    {
+        if (returnRequestId <= 0)
+            throw new ArgumentException("Invalid return request.", nameof(returnRequestId));
+        if (userId == Guid.Empty)
+            throw new ArgumentException("Invalid user.", nameof(userId));
+        if (string.IsNullOrWhiteSpace(fileUrl))
+            throw new ArgumentException("File URL is required.", nameof(fileUrl));
+
+        var rr = await _returnRequestRepository.GetByIdAsync(returnRequestId);
+        if (rr == null)
+            throw new KeyNotFoundException("Return request not found.");
+        if (rr.UserId != userId)
+            throw new UnauthorizedAccessException("You are not the owner of this return request.");
+
+        var now = DateTime.UtcNow;
+
+        var photo = new ReturnPhoto
+        {
+            ReturnRequestId = returnRequestId,
+            Url = fileUrl,
+            Stage = ReturnPhotoStage.Submission,
+            Caption = caption,
+            CreatedAt = now
+        };
+
+        _returnPhotoRepository.Add(photo);
+        await _orderRepository.SaveChangesAsync();
+
+        return new ReturnPhotoDto
+        {
+            Id = photo.Id,
+            ReturnRequestId = photo.ReturnRequestId,
+            Url = photo.Url,
+            Caption = photo.Caption,
+            CreatedAt = photo.CreatedAt
+        };
+    }
+
     public async Task<ReturnRequestDto?> GetReturnRequestByIdAsync(int returnRequestId)
     {
         if (returnRequestId <= 0) return null;

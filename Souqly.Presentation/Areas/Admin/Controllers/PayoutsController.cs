@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Fulfillment;
@@ -66,7 +67,7 @@ public class PayoutsController(
             {
                 PayoutId = model.PayoutId,
                 Status = model.Status,
-                ReviewedByUserId = Guid.Empty,
+                ReviewedByUserId = GetUserId(),
                 Notes = model.Notes
             });
 
@@ -89,7 +90,7 @@ public class PayoutsController(
             await payoutService.ProcessPayoutAsync(new ProcessPayoutDto
             {
                 PayoutId = payoutId,
-                ProcessedByUserId = Guid.Empty,
+                ProcessedByUserId = GetUserId(),
                 Success = true
             });
 
@@ -101,5 +102,11 @@ public class PayoutsController(
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private Guid GetUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var userId) ? userId : throw new UnauthorizedAccessException("Invalid user identity.");
     }
 }

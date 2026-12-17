@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Fulfillment;
@@ -65,7 +66,7 @@ public class RefundsController(
             {
                 RefundId = model.RefundId,
                 Status = model.Status,
-                ReviewedByUserId = Guid.Empty,
+                ReviewedByUserId = GetUserId(),
                 AdminNote = model.AdminNote
             });
 
@@ -77,5 +78,11 @@ public class RefundsController(
             ModelState.AddModelError(string.Empty, ex.Message);
             return View("~/Views/Areas/Admin/Views/Refunds/Review.cshtml", model);
         }
+    }
+
+    private Guid GetUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var userId) ? userId : throw new UnauthorizedAccessException("Invalid user identity.");
     }
 }

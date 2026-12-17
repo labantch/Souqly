@@ -2,7 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Fulfillment;
+using Souqly.Business.Interfaces.Repositories;
 using Souqly.Business.Interfaces.Services.Fulfillment;
+using Souqly.Domain.Entities.Catalog;
 using Souqly.Presentation.ViewModels.Fulfillment;
 
 namespace Souqly.Presentation.Areas.Seller.Controllers;
@@ -12,7 +14,8 @@ namespace Souqly.Presentation.Areas.Seller.Controllers;
 [Route("seller/payouts")]
 public class PayoutsController(
     IPayoutService payoutService,
-    IEarningsService earningsService) : Controller
+    IEarningsService earningsService,
+    IGenericRepository<Storefront, int> storefrontRepository) : Controller
 {
     private const string CreateView = "~/Views/Areas/Seller/Views/Payouts/Create.cshtml";
     private const string IndexView = "~/Views/Areas/Seller/Views/Payouts/Index.cshtml";
@@ -92,7 +95,15 @@ public class PayoutsController(
         return View(IndexView, viewModels);
     }
 
-    private async Task<int> GetStorefrontIdByUserIdAsync(Guid userId) => 1;
+    private async Task<int> GetStorefrontIdByUserIdAsync(Guid userId)
+    {
+        var storefronts = await storefrontRepository.GetAllAsync();
+        var sf = storefronts.FirstOrDefault(s => s.SellerUserId == userId);
+        if (sf == null)
+            throw new UnauthorizedAccessException("No storefront found for this user.");
+
+        return sf.Id;
+    }
 
     private Guid GetUserId()
     {

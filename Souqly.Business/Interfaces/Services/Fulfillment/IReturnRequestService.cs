@@ -10,4 +10,5 @@ public interface IReturnRequestService
     Task<IReadOnlyList<ReturnRequestDto>> GetReturnRequestsBySellerOrderAsync(int sellerOrderId);
     Task<ReturnRequestDto> ReviewReturnRequestAsync(ReviewReturnRequestDto dto);
     Task<IReadOnlyList<ReturnRequestDto>> GetAllReturnRequestsAsync();
+    Task<ReturnPhotoDto> UploadReturnPhotoAsync(int returnRequestId, Guid userId, string fileUrl, string? caption);
 }

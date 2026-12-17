@@ -437,20 +437,20 @@ public class FulfillmentModuleTests
         await service.UpdateShipmentStatusAsync(new UpdateShipmentStatusDto
         {
             ShipmentId = 301,
-            Status = ShipmentStatus.Delivered,
+            Status = ShipmentStatus.PickedUp,
             Location = "Cairo",
-            Note = "Delivered successfully",
+            Note = "Picked up successfully",
             UpdatedByUserId = _customerId
         });
 
         var shipment = _store.Shipments.First(s => s.Id == 301);
-        Assert.Equal(ShipmentStatus.Delivered, shipment.Status);
-        Assert.NotNull(shipment.DeliveredAt);
+        Assert.Equal(ShipmentStatus.PickedUp, shipment.Status);
+        Assert.NotNull(shipment.ShippedAt);
 
         var history = _store.ShipmentStatusHistories.Last();
-        Assert.Equal(ShipmentStatus.Delivered, history.Status);
+        Assert.Equal(ShipmentStatus.PickedUp, history.Status);
         Assert.Equal("Cairo", history.Location);
-        Assert.Equal("Delivered successfully", history.Note);
+        Assert.Equal("Picked up successfully", history.Note);
     }
 
     [Fact]
@@ -1124,5 +1124,353 @@ public class FulfillmentModuleTests
         Assert.Equal(50m, result.Amount);
         Assert.Equal("EGP", result.Currency);
         Assert.Equal("55555", result.OrderId);
+    }
+
+    [Fact]
+    public async Task RefundService_ProcessRefund_GatewayFails_MarksFailed()
+    {
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var gateway = new FakePaymentGateway { RefundShouldFail = true };
+        var service = new RefundService(refundRepo, paymentRepo, sellerOrderRepo, gateway, orderRepo);
+
+        var refund = new Refund
+        {
+            Id = 403,
+            PaymentId = 201,
+            SellerOrderId = 101,
+            Amount = 50m,
+            Status = RefundStatus.Approved,
+            RequestedByUserId = _customerId,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.Refunds.Add(refund);
+
+        var result = await service.ProcessRefundAsync(new ProcessRefundDto
+        {
+            RefundId = 403,
+            GatewayRefundId = null,
+            Success = true
+        });
+
+        Assert.Equal(RefundStatus.Failed, result.Status);
+        Assert.Null(result.RefundedAt);
+    }
+
+    [Fact]
+    public async Task RefundService_CreateRefund_PartialRefund_Success()
+    {
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new RefundService(refundRepo, paymentRepo, sellerOrderRepo, new FakePaymentGateway(), orderRepo);
+
+        var dto = new CreateRefundDto
+        {
+            PaymentId = 201,
+            SellerOrderId = 101,
+            Amount = 30m,
+            Reason = "Partial refund",
+            RequestedByUserId = _customerId
+        };
+
+        var result = await service.CreateRefundAsync(dto);
+
+        Assert.NotNull(result);
+        Assert.Equal(30m, result.Amount);
+        Assert.Equal(RefundStatus.Requested, result.Status);
+    }
+
+    [Fact]
+    public async Task RefundService_ProcessRefund_DuplicateExecution_Throws()
+    {
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new RefundService(refundRepo, paymentRepo, sellerOrderRepo, new FakePaymentGateway(), orderRepo);
+
+        var refund = new Refund
+        {
+            Id = 404,
+            PaymentId = 201,
+            SellerOrderId = 101,
+            Amount = 50m,
+            Status = RefundStatus.Completed,
+            RequestedByUserId = _customerId,
+            RefundedAt = DateTime.UtcNow,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.Refunds.Add(refund);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.ProcessRefundAsync(new ProcessRefundDto
+            {
+                RefundId = 404,
+                GatewayRefundId = "gw-1",
+                Success = true
+            }));
+    }
+
+    [Fact]
+    public async Task ReturnRequestService_ReviewReturnRequest_Approved_CreatesRefund()
+    {
+        var returnRequestRepo = new FakeGenericRepository<ReturnRequest, int>(_store, _store.ReturnRequests);
+        var returnPhotoRepo = new FakeGenericRepository<ReturnPhoto, int>(_store, _store.ReturnPhotos);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var shipmentRepo = new FakeGenericRepository<Shipment, int>(_store, _store.Shipments);
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new ReturnRequestService(returnRequestRepo, returnPhotoRepo, sellerOrderRepo, shipmentRepo, refundRepo, paymentRepo, orderRepo);
+
+        var rr = new ReturnRequest
+        {
+            Id = 901,
+            SellerOrderId = 101,
+            OrderItemId = 1,
+            UserId = _customerId,
+            ShipmentId = 301,
+            Reason = "Test",
+            Status = ReturnRequestStatus.Submitted,
+            RefundAmount = 50m,
+            RequestedAt = DateTime.UtcNow
+        };
+        _store.ReturnRequests.Add(rr);
+
+        // Set payment to Paid so refund creation can find it
+        var payment = _store.Payments.First(p => p.Id == 201);
+        payment.Status = PaymentStatus.Paid;
+
+        var result = await service.ReviewReturnRequestAsync(new ReviewReturnRequestDto
+        {
+            ReturnRequestId = 901,
+            Status = ReturnRequestStatus.Approved,
+            ReviewedByUserId = _adminId,
+            RefundAmount = 50m
+        });
+
+        Assert.Equal(ReturnRequestStatus.Approved, result.Status);
+        Assert.Single(_store.Refunds);
+        var createdRefund = _store.Refunds.First();
+        Assert.Equal(50m, createdRefund.Amount);
+        Assert.Equal(101, createdRefund.SellerOrderId);
+        Assert.Equal(RefundStatus.Requested, createdRefund.Status);
+    }
+
+    [Fact]
+    public async Task ReturnRequestService_ReviewReturnRequest_Rejected_Success()
+    {
+        var returnRequestRepo = new FakeGenericRepository<ReturnRequest, int>(_store, _store.ReturnRequests);
+        var returnPhotoRepo = new FakeGenericRepository<ReturnPhoto, int>(_store, _store.ReturnPhotos);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var shipmentRepo = new FakeGenericRepository<Shipment, int>(_store, _store.Shipments);
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new ReturnRequestService(returnRequestRepo, returnPhotoRepo, sellerOrderRepo, shipmentRepo, refundRepo, paymentRepo, orderRepo);
+
+        var rr = new ReturnRequest
+        {
+            Id = 902,
+            SellerOrderId = 101,
+            OrderItemId = 1,
+            UserId = _customerId,
+            ShipmentId = 301,
+            Reason = "Test",
+            Status = ReturnRequestStatus.Submitted,
+            RefundAmount = 0m,
+            RequestedAt = DateTime.UtcNow
+        };
+        _store.ReturnRequests.Add(rr);
+
+        var result = await service.ReviewReturnRequestAsync(new ReviewReturnRequestDto
+        {
+            ReturnRequestId = 902,
+            Status = ReturnRequestStatus.Rejected,
+            ReviewedByUserId = _adminId,
+            RejectionReason = "Ineligible"
+        });
+
+        Assert.Equal(ReturnRequestStatus.Rejected, result.Status);
+        Assert.Equal("Ineligible", result.RejectionReason);
+        Assert.Empty(_store.Refunds);
+    }
+
+    [Fact]
+    public async Task EarningsService_AdjustEarning_NegativeNetAmount_Throws()
+    {
+        var earningRepo = new FakeGenericRepository<SellerEarning, int>(_store, _store.SellerEarnings);
+        var adjustmentRepo = new FakeGenericRepository<EarningAdjustment, int>(_store, _store.EarningAdjustments);
+        var storefrontRepo = new FakeGenericRepository<Storefront, int>(_store, _store.Storefronts);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new EarningsService(earningRepo, adjustmentRepo, storefrontRepo, sellerOrderRepo, orderRepo);
+
+        var earning = new SellerEarning
+        {
+            Id = 605,
+            StorefrontId = 10,
+            SellerOrderId = 101,
+            OrderItemId = 1,
+            GrossAmount = 10m,
+            CommissionRate = 0.1m,
+            CommissionAmount = 1m,
+            NetAmount = 5m,
+            Status = EarningStatus.Available,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.SellerEarnings.Add(earning);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.AdjustEarningAsync(605, -10m, "Over-adjustment", _adminId));
+    }
+
+    [Fact]
+    public async Task PayoutService_ProcessPayout_CreatesPayoutItems()
+    {
+        var payoutRepo = new FakeGenericRepository<Payout, int>(_store, _store.Payouts);
+        var payoutItemRepo = new FakeGenericRepository<PayoutItem, int>(_store, _store.PayoutItems);
+        var earningRepo = new FakeGenericRepository<SellerEarning, int>(_store, _store.SellerEarnings);
+        var storefrontRepo = new FakeGenericRepository<Storefront, int>(_store, _store.Storefronts);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new PayoutService(payoutRepo, payoutItemRepo, earningRepo, storefrontRepo, orderRepo);
+
+        var payout = new Payout
+        {
+            Id = 703,
+            StorefrontId = 10,
+            Amount = 50m,
+            Method = "Bank",
+            Status = PayoutStatus.Approved,
+            RequestedAt = DateTime.UtcNow,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.Payouts.Add(payout);
+
+        _store.SellerEarnings.Add(new SellerEarning
+        {
+            Id = 606,
+            StorefrontId = 10,
+            SellerOrderId = 101,
+            OrderItemId = 1,
+            GrossAmount = 100m,
+            CommissionRate = 0.1m,
+            CommissionAmount = 10m,
+            NetAmount = 50m,
+            Status = EarningStatus.Available,
+            PayoutId = null,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        var result = await service.ProcessPayoutAsync(new ProcessPayoutDto
+        {
+            PayoutId = 703,
+            ProcessedByUserId = _adminId,
+            Success = true
+        });
+
+        Assert.Equal(PayoutStatus.Completed, result.Status);
+        Assert.Single(_store.PayoutItems);
+        var item = _store.PayoutItems.First();
+        Assert.Equal(703, item.PayoutId);
+        Assert.Equal(606, item.SellerEarningId);
+        Assert.Equal(50m, item.Amount);
+    }
+
+    [Fact]
+    public async Task PayoutService_ProcessPayout_Failed_MarksPayoutFailed()
+    {
+        var payoutRepo = new FakeGenericRepository<Payout, int>(_store, _store.Payouts);
+        var payoutItemRepo = new FakeGenericRepository<PayoutItem, int>(_store, _store.PayoutItems);
+        var earningRepo = new FakeGenericRepository<SellerEarning, int>(_store, _store.SellerEarnings);
+        var storefrontRepo = new FakeGenericRepository<Storefront, int>(_store, _store.Storefronts);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new PayoutService(payoutRepo, payoutItemRepo, earningRepo, storefrontRepo, orderRepo);
+
+        var payout = new Payout
+        {
+            Id = 704,
+            StorefrontId = 10,
+            Amount = 50m,
+            Method = "Bank",
+            Status = PayoutStatus.Approved,
+            RequestedAt = DateTime.UtcNow,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.Payouts.Add(payout);
+
+        var result = await service.ProcessPayoutAsync(new ProcessPayoutDto
+        {
+            PayoutId = 704,
+            ProcessedByUserId = _adminId,
+            Success = false
+        });
+
+        Assert.Equal(PayoutStatus.Failed, result.Status);
+        Assert.Empty(_store.PayoutItems);
+    }
+
+    [Fact]
+    public async Task ShipmentService_UpdateShipmentStatus_InvalidTransition_Throws()
+    {
+        var shipmentRepo = new FakeGenericRepository<Shipment, int>(_store, _store.Shipments);
+        var historyRepo = new FakeGenericRepository<ShipmentStatusHistory, int>(_store, _store.ShipmentStatusHistories);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new ShipmentService(shipmentRepo, historyRepo, sellerOrderRepo, orderRepo);
+
+        // Shipment 301 is Pending; cannot go directly to Delivered (must go through PickedUp/InTransit/OutForDelivery)
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.UpdateShipmentStatusAsync(new UpdateShipmentStatusDto
+            {
+                ShipmentId = 301,
+                Status = ShipmentStatus.Delivered,
+                Location = "Cairo",
+                Note = "Invalid jump",
+                UpdatedByUserId = _customerId
+            }));
+    }
+
+    [Fact]
+    public async Task DisputeService_ResolveDispute_Duplicate_Throws()
+    {
+        var disputeRepo = new FakeGenericRepository<Dispute, int>(_store, _store.Disputes);
+        var sellerOrderRepo = new FakeGenericRepository<SellerOrder, int>(_store, _store.SellerOrders);
+        var orderRepo = new FakeOrderRepository(_store);
+
+        var service = new DisputeService(disputeRepo, sellerOrderRepo, orderRepo);
+
+        var dispute = new Dispute
+        {
+            Id = 502,
+            SellerOrderId = 101,
+            UserId = _customerId,
+            Reason = "Test",
+            Status = DisputeStatus.Resolved,
+            CreatedAt = DateTime.UtcNow
+        };
+        _store.Disputes.Add(dispute);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.ResolveDisputeAsync(new ResolveDisputeDto
+            {
+                DisputeId = 502,
+                Status = DisputeStatus.Closed,
+                Resolution = "Already resolved",
+                ResolvedByUserId = _adminId
+            }));
     }
 }

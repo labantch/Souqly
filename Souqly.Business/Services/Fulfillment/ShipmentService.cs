@@ -171,7 +171,6 @@ public class ShipmentService : IShipmentService
         {
             (ShipmentStatus.Pending, ShipmentStatus.Assigned) => true,
             (ShipmentStatus.Pending, ShipmentStatus.PickedUp) => true,
-            (ShipmentStatus.Pending, ShipmentStatus.Delivered) => true,
             (ShipmentStatus.Pending, ShipmentStatus.Failed) => true,
             (ShipmentStatus.Pending, ShipmentStatus.Returned) => true,
             (ShipmentStatus.Assigned, ShipmentStatus.PickedUp) => true,

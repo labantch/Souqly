@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Fulfillment;
@@ -66,7 +67,7 @@ public class DisputesController(
                 DisputeId = model.DisputeId,
                 Status = model.Status,
                 Resolution = model.Resolution,
-                ResolvedByUserId = Guid.Empty
+                ResolvedByUserId = GetUserId()
             });
 
             TempData["SuccessMessage"] = "Dispute resolved.";
@@ -77,5 +78,11 @@ public class DisputesController(
             ModelState.AddModelError(string.Empty, ex.Message);
             return View("~/Views/Areas/Admin/Views/Disputes/Resolve.cshtml", model);
         }
+    }
+
+    private Guid GetUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var userId) ? userId : throw new UnauthorizedAccessException("Invalid user identity.");
     }
 }
