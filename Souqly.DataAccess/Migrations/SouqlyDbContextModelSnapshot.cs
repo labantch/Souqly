@@ -3108,12 +3108,12 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CheckedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("DecidedByAdminId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Souqly.Domain.Entities.Hubs.Hub", "Hub")
                         .WithMany("Receipts")
@@ -3124,7 +3124,7 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("ReceivedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Souqly.Domain.Entities.Orders.SellerOrder", "SellerOrder")
                         .WithOne()
