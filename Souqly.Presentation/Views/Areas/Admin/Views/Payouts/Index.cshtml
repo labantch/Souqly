@@ -1,0 +1,75 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.PayoutViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Payout Management";
+}
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Admin Dashboard</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Payout Management</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No payouts found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var p in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Payout #@p.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Storefront: #@p.StorefrontId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", p.Status.ToString())
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Amount</span>
+                            <span class="text-sm font-bold">@p.Amount.ToString("0.00") EGP</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Method</span>
+                            <span class="text-sm">@p.Method ?? "—"</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Requested</span>
+                            <span class="text-sm">@p.RequestedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Processed</span>
+                            <span class="text-sm">@(p.ProcessedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</span>
+                        </div>
+                    </div>
+                    @if (p.Status == Souqly.Domain.Enums.PayoutStatus.Approved)
+                    {
+                        <form asp-area="Admin" asp-controller="Payouts" asp-action="Process" asp-route-payoutId="@p.Id" method="post" class="mt-4">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="px-6 py-2 rounded-full bg-[var(--text-sage)] text-white font-bold text-xs hover:bg-[#2d5a2d]">Process Payout</button>
+                        </form>
+                    }
+                    else if (p.Status == Souqly.Domain.Enums.PayoutStatus.Requested)
+                    {
+                        <form asp-area="Admin" asp-controller="Payouts" asp-action="Review" asp-route-payoutId="@p.Id" method="post" class="mt-4">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="PayoutId" value="@p.Id" />
+                            <div class="flex gap-2">
+                                <select name="Status" class="px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
+                                    <option value="Approved">Approve</option>
+                                    <option value="Rejected">Reject</option>
+                                </select>
+                                <button type="submit" class="px-4 py-1.5 rounded-full bg-[#66160a] text-white font-bold text-xs">Review</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,61 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.ShipmentTrackingViewModel
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = $"Shipment Tracking - {Model.TrackingNumber}";
+}
+<section class="py-10 max-w-3xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+                <h2 class="font-editorial text-2xl font-semibold">Shipment Tracking</h2>
+                <p class="text-[var(--text-secondary)]">Tracking: <strong>@Model.TrackingNumber</strong></p>
+            </div>
+            <div class="text-right">
+                @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Shipped At</span>
+                <span class="text-sm">@(Model.ShippedAt?.ToString("yyyy-MM-dd HH:mm") ?? "Not yet")</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Est. Delivery</span>
+                <span class="text-sm">@(Model.EstimatedDeliveryAt?.ToString("yyyy-MM-dd") ?? "N/A")</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Delivered At</span>
+                <span class="text-sm">@(Model.DeliveredAt?.ToString("yyyy-MM-dd HH:mm") ?? "Not yet")</span>
+            </div>
+        </div>
+
+        <h3 class="font-bold text-[var(--text-muted)] uppercase tracking-wider text-[10px] mb-3">Status History</h3>
+        <div class="space-y-3">
+            @foreach (var h in Model.Histories)
+            {
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-[var(--bg-sand)] flex items-center justify-center text-[10px] font-bold">
+                        @((Model.Histories.IndexOf(h) + 1).ToString())
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold">@h.Status</span>
+                            <span class="text-[10px] text-[var(--text-muted)]">@h.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(h.Location))
+                        {
+                            <div class="text-[var(--text-secondary)] text-[11px] mt-0.5">@h.Location</div>
+                        }
+                        @if (!string.IsNullOrEmpty(h.Note))
+                        {
+                            <div class="text-[var(--text-secondary)] text-[11px] mt-0.5">@h.Note</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

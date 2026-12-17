@@ -1,0 +1,41 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.CreateDisputeViewModel
+@{
+    ViewData["Title"] = "Submit Dispute";
+}
+<section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+        <h2 class="font-editorial text-2xl font-semibold mb-6">Submit Dispute</h2>
+
+        <form asp-area="Customer" asp-controller="Disputes" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Seller Order ID</label>
+                    <input type="number" name="SellerOrderId" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" required />
+                </div>
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Order Item ID (optional)</label>
+                    <input type="number" name="OrderItemId" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" />
+                </div>
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Reason</label>
+                    <input type="text" name="Reason" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" />
+                </div>
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Description</label>
+                    <textarea name="Description" rows="4" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full px-6 py-3 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs hover:bg-[#4a1007]">Submit Dispute</button>
+        </form>
+    </div>
+</section>

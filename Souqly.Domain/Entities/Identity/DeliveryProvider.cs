@@ -5,13 +5,6 @@ namespace Souqly.Domain.Entities.Identity;
 public class DeliveryProvider
 {
     public int Id { get; set; }
-<<<<<<< Updated upstream
-    public Guid UserId { get; set; }
-    public string Name { get; set; } = null!;
-    public string? Phone { get; set; }
-    public bool IsActive { get; set; } = true;
-}
-=======
     public string Name { get; set; } = null!;
     public string? Code { get; set; }
     public string? Description { get; set; }
@@ -27,4 +20,3 @@ public class DeliveryProvider
 
     public ICollection<Shipment> Shipments { get; set; } = new List<Shipment>();
 }
->>>>>>> Stashed changes

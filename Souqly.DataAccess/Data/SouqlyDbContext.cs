@@ -66,8 +66,6 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Payout> Payouts => Set<Payout>();
     public DbSet<PayoutItem> PayoutItems => Set<PayoutItem>();
     public DbSet<EarningAdjustment> EarningAdjustments => Set<EarningAdjustment>();
-    public DbSet<DeliveryProvider> DeliveryProviders => Set<DeliveryProvider>();
-    public DbSet<Address> Addresses => Set<Address>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -1,0 +1,38 @@
+using Souqly.Domain.Enums;
+
+namespace Souqly.Business.DTOs.Fulfillment;
+
+public class PaymentDto
+{
+    public int Id { get; set; }
+    public int ParentOrderId { get; set; }
+    public PaymentMethod Method { get; set; }
+    public decimal Amount { get; set; }
+    public PaymentStatus Status { get; set; }
+    public string? TransactionId { get; set; }
+    public DateTime? PaidAt { get; set; }
+    public decimal RefundedAmount { get; set; }
+    public DateTime? RefundedAt { get; set; }
+    public string? RefundReason { get; set; }
+    public string? Gateway { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+}
+
+public class CreatePaymentDto
+{
+    public int ParentOrderId { get; set; }
+    public PaymentMethod Method { get; set; }
+    public decimal Amount { get; set; }
+    public string? Gateway { get; set; }
+}
+
+public class PaymentCallbackDto
+{
+    public string? TransactionId { get; set; }
+    public string? Status { get; set; }
+    public decimal? Amount { get; set; }
+    public string? Currency { get; set; }
+    public string? Signature { get; set; }
+    public string? OrderId { get; set; }
+}

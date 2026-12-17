@@ -1,0 +1,52 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.ReturnRequestViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Return Request Management";
+}
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Admin Dashboard</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Return Request Management</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No return requests found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var r in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Return #@r.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Order: #@r.SellerOrderId · Item: #@r.OrderItemId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", r.Status.ToString())
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Reason))
+                    {
+                        <p class="text-[var(--text-secondary)] mb-4">@r.Reason</p>
+                    }
+                    <form asp-area="Admin" asp-controller="Returns" asp-action="Review" asp-route-returnRequestId="@r.Id" method="post" class="mt-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ReturnRequestId" value="@r.Id" />
+                        <div class="flex gap-2 flex-wrap">
+                            <select name="Status" class="px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
+                                <option value="Approved">Approve</option>
+                                <option value="Rejected">Reject</option>
+                            </select>
+                            <input type="number" name="RefundAmount" step="0.01" min="0" placeholder="Refund Amount" class="px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" />
+                            <button type="submit" class="px-4 py-1.5 rounded-full bg-[#66160a] text-white font-bold text-xs">Review</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</section>

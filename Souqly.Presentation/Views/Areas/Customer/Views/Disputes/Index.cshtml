@@ -1,0 +1,55 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.DisputeViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "My Disputes";
+}
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Disputes</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No disputes found.</p>
+            <a asp-area="Customer" asp-controller="Disputes" asp-action="Create" class="px-6 py-3 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Submit Dispute</a>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var d in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Dispute #@d.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Seller Order: @d.SellerOrderId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", d.Status.ToString())
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(d.Reason))
+                    {
+                        <p class="text-[var(--text-secondary)] mb-4">@d.Reason</p>
+                    }
+                    @if (!string.IsNullOrEmpty(d.Resolution))
+                    {
+                        <div class="p-4 rounded-2xl bg-[var(--bg-sage)]/20 border border-[var(--border-sand)] mb-4">
+                            <span class="text-[10px] uppercase text-[var(--text-sage)] font-bold block mb-1">Resolution</span>
+                            <p class="text-sm">@d.Resolution</p>
+                        </div>
+                    }
+                    <div class="text-sm text-[var(--text-muted)]">
+                        Created: @d.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                        @if (d.ResolvedAt.HasValue)
+                        {
+                            <span class="ml-3">Resolved: @d.ResolvedAt.Value.ToString("yyyy-MM-dd HH:mm")</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

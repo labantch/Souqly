@@ -21,9 +21,9 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             .OrderByDescending(a => a.IsDefault).ThenByDescending(a => a.Id)
             .Select(a => new AddressDto
             {
-                Id = a.Id, GovernorateId = a.GovernorateId, GovernorateNameEn = a.Governorate.Name,
-                GovernorateNameAr = a.Governorate.NameAr, City = a.City, Street = a.Street,
-                Building = a.Building, Notes = a.Notes, Phone = a.Phone, IsDefault = a.IsDefault
+                Id = a.Id, GovernorateId = 0, GovernorateNameEn = a.Governorate ?? "",
+                GovernorateNameAr = "", City = a.City, Street = a.Street,
+                Building = a.BuildingNumber ?? "", Notes = null, Phone = a.PhoneNumber, IsDefault = a.IsDefault
             });
 
     public async Task<IReadOnlyList<AddressDto>> GetAllAsync(Guid userId, CancellationToken ct = default) =>
@@ -37,7 +37,8 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
 
     public async Task SaveAsync(Guid userId, AddressDto input, CancellationToken ct = default)
     {
-        if (!await db.Governorates.AnyAsync(g => g.Id == input.GovernorateId && g.IsActive, ct))
+        var gov = await db.Governorates.FirstOrDefaultAsync(g => g.Id == input.GovernorateId && g.IsActive, ct);
+        if (gov is null)
             throw new IdentityRuleException("Unknown governorate.|محافظة غير معروفة.");
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -53,12 +54,11 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             address = all.FirstOrDefault(a => a.Id == input.Id) ?? throw new KeyNotFoundException("Address not found.");
         }
 
-        address.GovernorateId = input.GovernorateId;
+        address.Governorate = gov?.Name;
         address.City = input.City.Trim();
         address.Street = input.Street.Trim();
-        address.Building = input.Building.Trim();
-        address.Notes = input.Notes?.Trim();
-        address.Phone = input.Phone?.Trim();
+        address.BuildingNumber = input.Building.Trim();
+        address.PhoneNumber = input.Phone?.Trim();
 
         var others = all.Where(a => a != address).ToList();
         var makeDefault = IdentityRules.ShouldBeDefault(input.IsDefault, others.Any(a => a.IsDefault));

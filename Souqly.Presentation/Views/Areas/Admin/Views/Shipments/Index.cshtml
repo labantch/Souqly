@@ -1,0 +1,58 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.ShipmentViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Shipment Monitoring";
+}
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Admin Dashboard</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Shipment Monitoring</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No shipments found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var s in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Shipment #@s.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Order: #@s.SellerOrderId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", s.Status.ToString())
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Tracking</span>
+                            <span class="text-sm font-mono">@s.TrackingNumber</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Carrier</span>
+                            <span class="text-sm">@s.Carrier ?? "—"</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Delivery Fee</span>
+                            <span class="text-sm">@s.DeliveryFee.ToString("0.00") EGP</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Created</span>
+                            <span class="text-sm">@s.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(s.RecipientName))
+                    {
+                        <div class="text-sm text-[var(--text-secondary)] mt-2">Recipient: @s.RecipientName</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -17,6 +17,7 @@ public class Payment
     public DateTime? RefundedAt { get; set; }
     public string? RefundReason { get; set; }
     public string? Gateway { get; set; }
+    public string? PaymobOrderId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 

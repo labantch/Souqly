@@ -1,0 +1,57 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.DisputeViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Dispute Management";
+}
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Admin Dashboard</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Dispute Management</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No disputes found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var d in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Dispute #@d.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Order: #@d.SellerOrderId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", d.Status.ToString())
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(d.Reason))
+                    {
+                        <p class="text-[var(--text-secondary)] mb-4">@d.Reason</p>
+                    }
+                    @if (!string.IsNullOrEmpty(d.Description))
+                    {
+                        <p class="text-[var(--text-secondary)] text-sm mb-4">@d.Description</p>
+                    }
+                    <form asp-area="Admin" asp-controller="Disputes" asp-action="Resolve" asp-route-disputeId="@d.Id" method="post" class="mt-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="DisputeId" value="@d.Id" />
+                        <div class="flex gap-2 flex-wrap">
+                            <select name="Status" class="px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
+                                <option value="Resolved">Resolve</option>
+                                <option value="Rejected">Reject</option>
+                                <option value="Closed">Close</option>
+                            </select>
+                            <input type="text" name="Resolution" placeholder="Resolution notes" class="px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)] flex-1" />
+                            <button type="submit" class="px-4 py-1.5 rounded-full bg-[#66160a] text-white font-bold text-xs">Resolve</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</section>

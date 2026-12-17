@@ -1,0 +1,69 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Souqly.Business.DTOs.Fulfillment;
+using Souqly.Business.Interfaces.Services.Fulfillment;
+using Souqly.Presentation.ViewModels.Fulfillment;
+
+namespace Souqly.Presentation.Areas.Seller.Controllers;
+
+[Area("Seller")]
+[Authorize]
+[Route("seller/shipments")]
+public class ShipmentsController(
+    IShipmentService shipmentService) : Controller
+{
+    private const string UpdateStatusView = "~/Views/Areas/Seller/Views/Shipments/UpdateStatus.cshtml";
+
+    [HttpGet("{shipmentId:int}/update-status")]
+    public async Task<IActionResult> UpdateStatus(int shipmentId)
+    {
+        var shipment = await shipmentService.GetShipmentByIdAsync(shipmentId);
+        if (shipment == null)
+            return NotFound();
+
+        var viewModel = new UpdateShipmentStatusViewModel
+        {
+            ShipmentId = shipment.Id,
+            Status = shipment.Status
+        };
+
+        return View(UpdateStatusView, viewModel);
+    }
+
+    [HttpPost("{shipmentId:int}/update-status")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(int shipmentId, UpdateShipmentStatusViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View("~/Views/Areas/Seller/Views/Shipments/UpdateStatus.cshtml", model);
+
+        var userId = GetUserId();
+
+        try
+        {
+            await shipmentService.UpdateShipmentStatusAsync(new UpdateShipmentStatusDto
+            {
+                ShipmentId = model.ShipmentId,
+                Status = model.Status,
+                Location = model.Location,
+                Note = model.Note,
+                UpdatedByUserId = userId
+            });
+
+            TempData["SuccessMessage"] = "Shipment status updated.";
+            return RedirectToAction("Details", "Orders", new { area = "Seller", id = shipmentId });
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View("~/Views/Areas/Seller/Views/Shipments/UpdateStatus.cshtml", model);
+        }
+    }
+
+    private Guid GetUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out var userId) ? userId : throw new UnauthorizedAccessException("Invalid user identity.");
+    }
+}
