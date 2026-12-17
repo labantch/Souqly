@@ -1,0 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using Souqly.DataAccess.Data;
+
+namespace Souqly.DataAccess.Repositories;
+
+internal static class TransactionHelper
+{
+    public static async Task ExecuteInTransactionAsync(SouqlyDbContext context, Func<Task> action)
+    {
+        if (!context.Database.IsRelational())
+        {
+            await action();
+            return;
+        }
+
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await action();
+        await transaction.CommitAsync();
+    }
+
+    public static async Task<TResult> ExecuteInTransactionAsync<TResult>(SouqlyDbContext context, Func<Task<TResult>> action)
+    {
+        if (!context.Database.IsRelational())
+            return await action();
+
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        var result = await action();
+        await transaction.CommitAsync();
+        return result;
+    }
+}

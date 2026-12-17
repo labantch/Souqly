@@ -1,25 +1,88 @@
-@model IEnumerable<dynamic>
+@model Souqly.Presentation.ViewModels.Orders.AdminOrdersViewModel
 @{
-    ViewData["Title"] = "Orders";
-    var list = Model ?? Enumerable.Empty<dynamic>();
+    ViewData["Title"] = "Orders & Escalated Cancellations";
+    var orders = Model?.Orders ?? Array.Empty<Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel>();
+    var escalated = Model?.EscalatedCancellations ?? Array.Empty<Souqly.Presentation.ViewModels.Orders.CancellationRequestItemViewModel>();
 }
-<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
-<h1 class="font-editorial text-3xl font-semibold">Orders</h1>
-@if (!list.Any())
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "Nothing here yet", Message = "Data will appear when available." })
-}
-else
-{
-    foreach (dynamic row in list)
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-6 text-xs">
+    <h1 class="font-editorial text-3xl font-semibold">Orders &amp; Escalated Cancellations</h1>
+
+    @if (TempData["SuccessMessage"] != null)
     {
-        var label = (string)(row.Title ?? row.Name ?? row.Id ?? row.SoId ?? row.ShpId ?? "");
-        var sub = (string)(row.Subtitle ?? row.StoreName ?? row.Area ?? "");
-        var status = (string)(row.Status ?? "");
-        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex justify-between items-center gap-3">
-            <div><strong>@label</strong>@if (!string.IsNullOrEmpty(sub)) { <span class="block text-[10px] text-[var(--text-muted)]">@sub</span> }</div>
-            @if (!string.IsNullOrEmpty(status)) { @await Html.PartialAsync("_StatusBadge", status) }
-        </div>
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
     }
-}
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="space-y-3">
+        <h2 class="font-editorial text-2xl font-semibold">Escalated Cancellation Requests (@escalated.Count)</h2>
+        @if (!escalated.Any())
+        {
+            <p class="text-[var(--text-muted)]">No escalated cancellation requests pending review.</p>
+        }
+        else
+        {
+            @foreach (var cr in escalated)
+            {
+                <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3">
+                    <div class="flex justify-between items-center gap-2">
+                        <strong>CAN-@cr.Id · @(cr.SellerOrderReference ?? $"SO-{cr.SellerOrderId}")</strong>
+                        @await Html.PartialAsync("_StatusBadge", cr.Status.ToString())
+                    </div>
+                    <p class="text-[var(--text-secondary)]">@(cr.Reason ?? "No reason provided.")</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <form asp-area="Admin" asp-controller="Orders" asp-action="ApproveCancellation" asp-route-id="@cr.Id" method="post" class="flex flex-wrap gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Id" value="@cr.Id" />
+                            <select name="RestockOutcome" class="px-3 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
+                                <option value="Restocked">Restocked</option>
+                                <option value="None">Do Not Restock</option>
+                            </select>
+                            <input type="text" name="DecisionReason" placeholder="Resolution reason" class="flex-1 px-3 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                            <button type="submit" class="px-4 py-1.5 rounded-full bg-[#66160a] text-white font-bold">Approve</button>
+                        </form>
+                        <form asp-area="Admin" asp-controller="Orders" asp-action="RejectCancellation" asp-route-id="@cr.Id" method="post" class="flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Id" value="@cr.Id" />
+                            <input type="text" name="DecisionReason" required maxlength="500" placeholder="Required rejection reason" class="flex-1 px-3 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                            <button type="submit" class="px-4 py-1.5 rounded-full border border-[#66160a] text-[#66160a] font-bold">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="space-y-3">
+        <h2 class="font-editorial text-2xl font-semibold">All Orders (Monitoring)</h2>
+        @if (!orders.Any())
+        {
+            @await Html.PartialAsync("_EmptyState", new { Title = "Nothing here yet", Message = "Orders will appear when available." })
+        }
+        else
+        {
+            @foreach (var row in orders)
+            {
+                <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2">
+                    <div class="flex justify-between items-center gap-3">
+                        <div>
+                            <strong>@row.Reference</strong>
+                            <span class="block text-[10px] text-[var(--text-muted)]">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC · @row.GrandTotal.ToString("0.00") EGP</span>
+                        </div>
+                        @await Html.PartialAsync("_StatusBadge", row.Status.ToString())
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        @foreach (var so in row.SellerOrders)
+                        {
+                            <span class="px-2.5 py-1 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] text-[10px]">
+                                @so.Reference (@(so.StorefrontName ?? $"Store #{so.StorefrontId}")): <strong>@so.Status</strong>
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </section>

@@ -20,7 +20,11 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<ParentOrder> ParentOrders => Set<ParentOrder>();
     public DbSet<SellerOrder> SellerOrders => Set<SellerOrder>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<CancellationRequest> CancellationRequests => Set<CancellationRequest>();
+    public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
     public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();
+    public DbSet<CustomRequestImage> CustomRequestImages => Set<CustomRequestImage>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Category> Categories => Set<Category>();

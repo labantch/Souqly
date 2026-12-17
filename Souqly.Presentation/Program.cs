@@ -33,6 +33,11 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
+builder.Services.AddScoped<ICancellationService, CancellationService>();
+builder.Services.AddScoped<ICustomRequestService, CustomRequestService>();
 
 // Identity is supported by the existing SouqlyDbContext inheritance.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()

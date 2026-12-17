@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.DataAccess.Data;
 using Souqly.Domain.Entities.Orders;
@@ -28,13 +28,28 @@ namespace Souqly.DataAccess.Repositories
 
         public async Task<CartItem?> GetCartItemAsync(Guid userId, int productId)
         {
-            return await _context.CartItems.FirstOrDefaultAsync(x => x.UserId == userId && x.ProductId == productId);
+            return await _context.CartItems
+                .Include(x => x.Product)
+                .ThenInclude(p => p.Storefront)
+                .FirstOrDefaultAsync(x => x.UserId == userId && x.ProductId == productId);
         }
 
         public async Task<IEnumerable<CartItem>> GetCartItemsByUserIdAsync(Guid userId)
         {
-            return  await _context.CartItems.Include(x => x.Product).ThenInclude(p => p.ProductImages).Where(x => x.UserId == userId).ToListAsync();
+            return await _context.CartItems
+                .Include(x => x.Product)
+                .ThenInclude(p => p.ProductImages)
+                .Include(x => x.Product)
+                .ThenInclude(p => p.Storefront)
+                .Where(x => x.UserId == userId)
+                .ToListAsync();
+        }
 
+        public async Task<Product?> GetProductWithStorefrontAsync(int productId)
+        {
+            return await _context.Products
+                .Include(p => p.Storefront)
+                .FirstOrDefaultAsync(p => p.Id == productId);
         }
     }
 }

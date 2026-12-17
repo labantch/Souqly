@@ -8,11 +8,11 @@
       </div>
       <button type="button" onclick="closeMiniCart()" class="p-2 rounded-full hover:bg-[var(--bg-sand)] text-sm font-bold" aria-label="Close">✕</button>
     </div>
-    <div class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+    <div id="mini-cart-body" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
       <div class="text-center py-12 space-y-3">
         <p class="font-editorial text-xl">Basket is empty</p>
         <p class="text-[var(--text-muted)]">Add a piece from the shop to see it here.</p>
-        <a asp-controller="Shop" asp-action="Index" onclick="closeMiniCart()" class="inline-block px-5 py-2 rounded-full bg-[#66160a] text-white font-bold">Browse Crafts</a>
+        <a asp-controller="Catalog" asp-action="Index" onclick="closeMiniCart()" class="inline-block px-5 py-2 rounded-full bg-[#66160a] text-white font-bold">Browse Crafts</a>
       </div>
     </div>
     <div class="p-5 border-t border-[var(--border-sand)] space-y-2 text-xs">
