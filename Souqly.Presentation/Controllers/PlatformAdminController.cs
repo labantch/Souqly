@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Platform;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Platform;
 
 namespace Souqly.Presentation.Controllers;
 

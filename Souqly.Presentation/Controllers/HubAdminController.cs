@@ -4,7 +4,7 @@ using System.IO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Hubs;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Hubs;
 
 namespace Souqly.Presentation.Controllers;
 

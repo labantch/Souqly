@@ -1,12 +1,19 @@
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
-using Souqly.Business.Interfaces.Services;
-using Souqly.Business.Services;
+using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Business.Interfaces.Services.Hubs;
+using Souqly.Business.Interfaces.Services.Platform;
+using Souqly.Business.Services.Catalog;
+using Souqly.Business.Services.Cart___Orders;
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
+using Souqly.DataAccess.Services.Hubs;
+using Souqly.DataAccess.Services.Platform;
 using Souqly.DataAccess.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,7 +33,6 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
-builder.Services.AddScoped<IProductService, ProductService>();
 
 // Identity is supported by the existing SouqlyDbContext inheritance.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
@@ -39,7 +45,7 @@ builder.Services.AddScoped<IHubWorkflowService, HubWorkflowService>();
 builder.Services.AddScoped<IHubConfigurationService, HubConfigurationService>();
 builder.Services.AddScoped<IHubAdminService, HubAdminService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
+//builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddHostedService<HubReplacementExpiryWorker>();
 builder.Services.AddScoped<IStorefrontService, StorefrontService>();

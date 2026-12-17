@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Catalog;
 using Souqly.Business.DTOs.Reviews;
-using Souqly.Business.Interfaces.Services;
+using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers;
 
@@ -37,34 +38,71 @@ public class CatalogController : Controller
         var result = await _catalogDiscoveryService.SearchProductsAsync(filter);
         var categories = await _categoryService.GetAllAsync();
 
-        ViewBag.Categories = categories.Where(c => c.IsActive).OrderBy(c => c.SortOrder).ToList();
+        ViewBag.Categories = categories
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.SortOrder)
+            .ToList();
+
         ViewBag.Filter = filter;
 
-        return View(result);
+        return View("~/Views/Shop/Index.cshtml", result);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Category(int id)
+    {
+        var category = await _categoryService.GetByIdAsync(id);
+
+        if (category == null || !category.IsActive)
+            return NotFound();
+
+        var filter = new ProductFilterDto
+        {
+            CategoryId = id,
+            Page = 1,
+            PageSize = 12
+        };
+
+        var products = await _catalogDiscoveryService.SearchProductsAsync(filter);
+
+        ViewData["CategoryName"] = category.NameEn;
+
+        return View("~/Views/Shop/Category.cshtml", products);
     }
 
     [HttpGet]
     public async Task<IActionResult> ProductDetails(int id)
     {
         var product = await _catalogDiscoveryService.GetPublicProductDetailsAsync(id);
+
         if (product == null)
             return NotFound();
 
-        ViewBag.Reviews = await _reviewService.GetProductReviewsAsync(id, includeHidden: false);
-        return View(product);
+        ViewBag.Reviews = await _reviewService.GetProductReviewsAsync(
+            id,
+            includeHidden: false
+        );
+
+        return View("~/Views/Product/Details.cshtml", product);
     }
 
     [HttpGet]
     public async Task<IActionResult> Storefront(int id, int page = 1)
     {
         var storefront = await _storefrontService.GetByIdAsync(id);
+
         if (storefront == null || storefront.Status != "Approved")
             return NotFound();
 
-        var products = await _catalogDiscoveryService.GetStorefrontProductsAsync(id, page, 12);
+        var products = await _catalogDiscoveryService.GetStorefrontProductsAsync(
+            id,
+            page,
+            12
+        );
+
         ViewBag.Storefront = storefront;
 
-        return View(products);
+        return View("~/Views/Storefront/Index.cshtml", products);
     }
 
     [Authorize]
@@ -73,6 +111,7 @@ public class CatalogController : Controller
     public async Task<IActionResult> AddReview(CreateReviewDto dto)
     {
         var userId = GetCurrentUserId();
+
         if (userId == Guid.Empty)
             return Challenge();
 
@@ -94,6 +133,9 @@ public class CatalogController : Controller
     private Guid GetCurrentUserId()
     {
         var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(idValue, out var guid) ? guid : Guid.Empty;
+
+        return Guid.TryParse(idValue, out var guid)
+            ? guid
+            : Guid.Empty;
     }
 }
