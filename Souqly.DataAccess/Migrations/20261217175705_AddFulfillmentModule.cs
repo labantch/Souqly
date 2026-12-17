@@ -1,4 +1,4 @@
-using System;
+Ôªøusing System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -8,11 +8,39 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Souqly.DataAccess.Migrations
 {
     /// <inheritdoc />
-    public partial class LocalTest : Migration
+    public partial class AddFulfillmentModule : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Addresses",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    Governorate = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Street = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    BuildingNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Floor = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    ApartmentNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Landmark = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Latitude = table.Column<double>(type: "float", nullable: true),
+                    Longitude = table.Column<double>(type: "float", nullable: true),
+                    IsDefault = table.Column<bool>(type: "bit", nullable: false),
+                    Label = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Addresses", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
@@ -78,6 +106,30 @@ namespace Souqly.DataAccess.Migrations
                         principalTable: "Categories",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DeliveryProviders",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ApiEndpoint = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ApiKey = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    SupportsTracking = table.Column<bool>(type: "bit", nullable: false),
+                    SupportsPickup = table.Column<bool>(type: "bit", nullable: false),
+                    SupportsReturn = table.Column<bool>(type: "bit", nullable: false),
+                    DisplayOrder = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DeliveryProviders", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -162,7 +214,7 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -272,29 +324,7 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.ActorUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DeliveryProviders",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DeliveryProviders", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DeliveryProviders_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -396,39 +426,7 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.UpdatedByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Addresses",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GovernorateId = table.Column<int>(type: "int", nullable: false),
-                    City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Street = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Building = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
-                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    IsDefault = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Addresses", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Addresses_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_Addresses_Governorates_GovernorateId",
-                        column: x => x.GovernorateId,
-                        principalTable: "Governorates",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -456,6 +454,35 @@ namespace Souqly.DataAccess.Migrations
                         name: "FK_Hubs_Governorates_GovernorateId",
                         column: x => x.GovernorateId,
                         principalTable: "Governorates",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Payouts",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StorefrontId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Method = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Reference = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    RequestedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ProcessedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ProcessedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Payouts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Payouts_Storefronts_StorefrontId",
+                        column: x => x.StorefrontId,
+                        principalTable: "Storefronts",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -544,6 +571,38 @@ namespace Souqly.DataAccess.Migrations
                         principalTable: "ParentOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Payments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ParentOrderId = table.Column<int>(type: "int", nullable: false),
+                    Method = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    TransactionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    GatewayResponse = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RefundedAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    RefundedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RefundReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Gateway = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    PaymobOrderId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Payments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Payments_ParentOrders_ParentOrderId",
+                        column: x => x.ParentOrderId,
+                        principalTable: "ParentOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -781,6 +840,7 @@ namespace Souqly.DataAccess.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Reviews", x => x.Id);
+                    table.CheckConstraint("CK_Reviews_Rating", "[Rating] >= 1 AND [Rating] <= 5");
                     table.ForeignKey(
                         name: "FK_Reviews_Products_ProductId",
                         column: x => x.ProductId,
@@ -953,19 +1013,19 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.CheckedByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_HubReceipts_AspNetUsers_DecidedByAdminId",
                         column: x => x.DecidedByAdminId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_HubReceipts_AspNetUsers_ReceivedByUserId",
                         column: x => x.ReceivedByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_HubReceipts_Hubs_HubId",
                         column: x => x.HubId,
@@ -1036,6 +1096,89 @@ namespace Souqly.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Refunds",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PaymentId = table.Column<int>(type: "int", nullable: false),
+                    SellerOrderId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Reason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    RequestedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ReviewedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ReviewedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    AdminNote = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    RefundedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    GatewayRefundId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Refunds", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Refunds_Payments_PaymentId",
+                        column: x => x.PaymentId,
+                        principalTable: "Payments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Refunds_SellerOrders_SellerOrderId",
+                        column: x => x.SellerOrderId,
+                        principalTable: "SellerOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Shipments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SellerOrderId = table.Column<int>(type: "int", nullable: false),
+                    DeliveryProviderId = table.Column<int>(type: "int", nullable: false),
+                    AddressId = table.Column<int>(type: "int", nullable: false),
+                    TrackingNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Carrier = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    ShippedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EstimatedDeliveryAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeliveredAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeliveryFee = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    DeliveryNotes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    ProofPhotoUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    RecipientSignatureUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    RecipientName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    FailureReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Shipments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Shipments_Addresses_AddressId",
+                        column: x => x.AddressId,
+                        principalTable: "Addresses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Shipments_DeliveryProviders_DeliveryProviderId",
+                        column: x => x.DeliveryProviderId,
+                        principalTable: "DeliveryProviders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Shipments_SellerOrders_SellerOrderId",
+                        column: x => x.SellerOrderId,
+                        principalTable: "SellerOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "HubExceptionRefundRequests",
                 columns: table => new
                 {
@@ -1058,13 +1201,13 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.RequestedByAdminId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_HubExceptionRefundRequests_HubReceipts_HubReceiptId",
                         column: x => x.HubReceiptId,
                         principalTable: "HubReceipts",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_HubExceptionRefundRequests_SellerOrders_SellerOrderId",
                         column: x => x.SellerOrderId,
@@ -1118,11 +1261,243 @@ namespace Souqly.DataAccess.Migrations
                         column: x => x.ChangedByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_HubReceiptStatusHistory_HubReceipts_HubReceiptId",
                         column: x => x.HubReceiptId,
                         principalTable: "HubReceipts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Disputes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SellerOrderId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrderItemId = table.Column<int>(type: "int", nullable: true),
+                    Reason = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    EvidenceJson = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Resolution = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    ResolvedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ResolvedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Disputes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Disputes_OrderItems_OrderItemId",
+                        column: x => x.OrderItemId,
+                        principalTable: "OrderItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_Disputes_SellerOrders_SellerOrderId",
+                        column: x => x.SellerOrderId,
+                        principalTable: "SellerOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SellerEarnings",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StorefrontId = table.Column<int>(type: "int", nullable: false),
+                    SellerOrderId = table.Column<int>(type: "int", nullable: false),
+                    OrderItemId = table.Column<int>(type: "int", nullable: false),
+                    GrossAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CommissionRate = table.Column<decimal>(type: "decimal(5,4)", precision: 5, scale: 4, nullable: false),
+                    CommissionAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    NetAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    AvailableAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    PayoutId = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SellerEarnings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SellerEarnings_OrderItems_OrderItemId",
+                        column: x => x.OrderItemId,
+                        principalTable: "OrderItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SellerEarnings_Payouts_PayoutId",
+                        column: x => x.PayoutId,
+                        principalTable: "Payouts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_SellerEarnings_SellerOrders_SellerOrderId",
+                        column: x => x.SellerOrderId,
+                        principalTable: "SellerOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SellerEarnings_Storefronts_StorefrontId",
+                        column: x => x.StorefrontId,
+                        principalTable: "Storefronts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReturnRequests",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SellerOrderId = table.Column<int>(type: "int", nullable: false),
+                    OrderItemId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ShipmentId = table.Column<int>(type: "int", nullable: false),
+                    Reason = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    ImagesJson = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    RequestedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ReviewedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ReviewedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    RejectionReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ReturnShipmentId = table.Column<int>(type: "int", nullable: true),
+                    RefundAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReturnRequests", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReturnRequests_OrderItems_OrderItemId",
+                        column: x => x.OrderItemId,
+                        principalTable: "OrderItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReturnRequests_SellerOrders_SellerOrderId",
+                        column: x => x.SellerOrderId,
+                        principalTable: "SellerOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReturnRequests_Shipments_ReturnShipmentId",
+                        column: x => x.ReturnShipmentId,
+                        principalTable: "Shipments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_ReturnRequests_Shipments_ShipmentId",
+                        column: x => x.ShipmentId,
+                        principalTable: "Shipments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ShipmentStatusHistories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ShipmentId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Location = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Note = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ShipmentStatusHistories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ShipmentStatusHistories_Shipments_ShipmentId",
+                        column: x => x.ShipmentId,
+                        principalTable: "Shipments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EarningAdjustments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SellerEarningId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Reason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    AdminUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EarningAdjustments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_EarningAdjustments_SellerEarnings_SellerEarningId",
+                        column: x => x.SellerEarningId,
+                        principalTable: "SellerEarnings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PayoutItems",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PayoutId = table.Column<int>(type: "int", nullable: false),
+                    SellerEarningId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PayoutItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PayoutItems_Payouts_PayoutId",
+                        column: x => x.PayoutId,
+                        principalTable: "Payouts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PayoutItems_SellerEarnings_SellerEarningId",
+                        column: x => x.SellerEarningId,
+                        principalTable: "SellerEarnings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReturnPhotos",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReturnRequestId = table.Column<int>(type: "int", nullable: false),
+                    Url = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Stage = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Caption = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReturnPhotos", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReturnPhotos_ReturnRequests_ReturnRequestId",
+                        column: x => x.ReturnRequestId,
+                        principalTable: "ReturnRequests",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1132,33 +1507,33 @@ namespace Souqly.DataAccess.Migrations
                 columns: new[] { "Id", "IsActive", "Name", "NameAr" },
                 values: new object[,]
                 {
-                    { 1, true, "Cairo", "«·ﬁ«Â—…" },
-                    { 2, true, "Giza", "«·ÃÌ“…" },
-                    { 3, true, "Qalyubia", "«·ﬁ·ÌÊ»Ì…" },
-                    { 4, true, "Alexandria", "«·≈”ﬂ‰œ—Ì…" },
-                    { 5, true, "Beheira", "«·»ÕÌ—…" },
-                    { 6, true, "Matrouh", "„ÿ—ÊÕ" },
-                    { 7, true, "Kafr El Sheikh", "ﬂ›— «·‘ÌŒ" },
-                    { 8, true, "Dakahlia", "«·œﬁÂ·Ì…" },
-                    { 9, true, "Damietta", "œ„Ì«ÿ" },
-                    { 10, true, "Sharqia", "«·‘—ﬁÌ…" },
-                    { 11, true, "Gharbia", "«·€—»Ì…" },
-                    { 12, true, "Monufia", "«·„‰Ê›Ì…" },
-                    { 13, true, "Ismailia", "«·≈”„«⁄Ì·Ì…" },
-                    { 14, true, "Port Said", "»Ê—”⁄Ìœ" },
-                    { 15, true, "Suez", "«·”ÊÌ”" },
-                    { 16, true, "North Sinai", "‘„«· ”Ì‰«¡" },
-                    { 17, true, "South Sinai", "Ã‰Ê» ”Ì‰«¡" },
-                    { 18, true, "Beni Suef", "»‰Ì ”ÊÌ›" },
-                    { 19, true, "Faiyum", "«·›ÌÊ„" },
-                    { 20, true, "Minya", "«·„‰Ì«" },
-                    { 21, true, "Asyut", "√”ÌÊÿ" },
-                    { 22, true, "Sohag", "”ÊÂ«Ã" },
-                    { 23, true, "Qena", "ﬁ‰«" },
-                    { 24, true, "Luxor", "«·√ﬁ’—" },
-                    { 25, true, "Aswan", "√”Ê«‰" },
-                    { 26, true, "Red Sea", "«·»Õ— «·√Õ„—" },
-                    { 27, true, "New Valley", "«·Ê«œÌ «·ÃœÌœ" }
+                    { 1, true, "Cairo", "ÿßŸÑŸÇÿßŸáÿ±ÿ©" },
+                    { 2, true, "Giza", "ÿßŸÑÿ¨Ÿäÿ≤ÿ©" },
+                    { 3, true, "Qalyubia", "ÿßŸÑŸÇŸÑŸäŸàÿ®Ÿäÿ©" },
+                    { 4, true, "Alexandria", "ÿßŸÑÿ•ÿ≥ŸÉŸÜÿØÿ±Ÿäÿ©" },
+                    { 5, true, "Beheira", "ÿßŸÑÿ®ÿ≠Ÿäÿ±ÿ©" },
+                    { 6, true, "Matrouh", "ŸÖÿ∑ÿ±Ÿàÿ≠" },
+                    { 7, true, "Kafr El Sheikh", "ŸÉŸÅÿ± ÿßŸÑÿ¥ŸäÿÆ" },
+                    { 8, true, "Dakahlia", "ÿßŸÑÿØŸÇŸáŸÑŸäÿ©" },
+                    { 9, true, "Damietta", "ÿØŸÖŸäÿßÿ∑" },
+                    { 10, true, "Sharqia", "ÿßŸÑÿ¥ÿ±ŸÇŸäÿ©" },
+                    { 11, true, "Gharbia", "ÿßŸÑÿ∫ÿ±ÿ®Ÿäÿ©" },
+                    { 12, true, "Monufia", "ÿßŸÑŸÖŸÜŸàŸÅŸäÿ©" },
+                    { 13, true, "Ismailia", "ÿßŸÑÿ•ÿ≥ŸÖÿßÿπŸäŸÑŸäÿ©" },
+                    { 14, true, "Port Said", "ÿ®Ÿàÿ±ÿ≥ÿπŸäÿØ" },
+                    { 15, true, "Suez", "ÿßŸÑÿ≥ŸàŸäÿ≥" },
+                    { 16, true, "North Sinai", "ÿ¥ŸÖÿßŸÑ ÿ≥ŸäŸÜÿßÿ°" },
+                    { 17, true, "South Sinai", "ÿ¨ŸÜŸàÿ® ÿ≥ŸäŸÜÿßÿ°" },
+                    { 18, true, "Beni Suef", "ÿ®ŸÜŸä ÿ≥ŸàŸäŸÅ" },
+                    { 19, true, "Faiyum", "ÿßŸÑŸÅŸäŸàŸÖ" },
+                    { 20, true, "Minya", "ÿßŸÑŸÖŸÜŸäÿß" },
+                    { 21, true, "Asyut", "ÿ£ÿ≥ŸäŸàÿ∑" },
+                    { 22, true, "Sohag", "ÿ≥ŸàŸáÿßÿ¨" },
+                    { 23, true, "Qena", "ŸÇŸÜÿß" },
+                    { 24, true, "Luxor", "ÿßŸÑÿ£ŸÇÿµÿ±" },
+                    { 25, true, "Aswan", "ÿ£ÿ≥ŸàÿßŸÜ" },
+                    { 26, true, "Red Sea", "ÿßŸÑÿ®ÿ≠ÿ± ÿßŸÑÿ£ÿ≠ŸÖÿ±" },
+                    { 27, true, "New Valley", "ÿßŸÑŸàÿßÿØŸä ÿßŸÑÿ¨ÿØŸäÿØ" }
                 });
 
             migrationBuilder.InsertData(
@@ -1196,21 +1571,9 @@ namespace Souqly.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Addresses_GovernorateId",
-                table: "Addresses",
-                column: "GovernorateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Addresses_UserId",
-                table: "Addresses",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Addresses_UserId_IsDefault",
                 table: "Addresses",
-                columns: new[] { "UserId", "IsDefault" },
-                unique: true,
-                filter: "[IsDefault] = 1");
+                columns: new[] { "UserId", "IsDefault" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AIUsage_UserId_Date_Feature",
@@ -1313,10 +1676,31 @@ namespace Souqly.DataAccess.Migrations
                 column: "StorefrontId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DeliveryProviders_UserId",
+                name: "IX_DeliveryProviders_Code",
                 table: "DeliveryProviders",
-                column: "UserId",
-                unique: true);
+                column: "Code",
+                unique: true,
+                filter: "[Code] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Disputes_OrderItemId",
+                table: "Disputes",
+                column: "OrderItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Disputes_SellerOrderId_Status",
+                table: "Disputes",
+                columns: new[] { "SellerOrderId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Disputes_UserId_Status",
+                table: "Disputes",
+                columns: new[] { "UserId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EarningAdjustments_SellerEarningId",
+                table: "EarningAdjustments",
+                column: "SellerEarningId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Governorates_Name",
@@ -1468,6 +1852,48 @@ namespace Souqly.DataAccess.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Payments_ParentOrderId",
+                table: "Payments",
+                column: "ParentOrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payments_PaymobOrderId",
+                table: "Payments",
+                column: "PaymobOrderId",
+                unique: true,
+                filter: "[PaymobOrderId] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payments_TransactionId",
+                table: "Payments",
+                column: "TransactionId",
+                unique: true,
+                filter: "[TransactionId] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PayoutItems_PayoutId_SellerEarningId",
+                table: "PayoutItems",
+                columns: new[] { "PayoutId", "SellerEarningId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PayoutItems_SellerEarningId",
+                table: "PayoutItems",
+                column: "SellerEarningId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payouts_Reference",
+                table: "Payouts",
+                column: "Reference",
+                unique: true,
+                filter: "[Reference] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payouts_StorefrontId_Status",
+                table: "Payouts",
+                columns: new[] { "StorefrontId", "Status" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ProductAttributes_ProductId",
                 table: "ProductAttributes",
                 column: "ProductId");
@@ -1488,6 +1914,46 @@ namespace Souqly.DataAccess.Migrations
                 column: "StorefrontId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Refunds_PaymentId_Status",
+                table: "Refunds",
+                columns: new[] { "PaymentId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Refunds_SellerOrderId_Status",
+                table: "Refunds",
+                columns: new[] { "SellerOrderId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnPhotos_ReturnRequestId",
+                table: "ReturnPhotos",
+                column: "ReturnRequestId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnRequests_OrderItemId",
+                table: "ReturnRequests",
+                column: "OrderItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnRequests_ReturnShipmentId",
+                table: "ReturnRequests",
+                column: "ReturnShipmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnRequests_SellerOrderId_Status",
+                table: "ReturnRequests",
+                columns: new[] { "SellerOrderId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnRequests_ShipmentId",
+                table: "ReturnRequests",
+                column: "ShipmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReturnRequests_UserId_Status",
+                table: "ReturnRequests",
+                columns: new[] { "UserId", "Status" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ReviewImages_ReviewId",
                 table: "ReviewImages",
                 column: "ReviewId");
@@ -1503,6 +1969,27 @@ namespace Souqly.DataAccess.Migrations
                 column: "UserId",
                 unique: true,
                 filter: "[Status] = 'Pending'");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SellerEarnings_OrderItemId",
+                table: "SellerEarnings",
+                column: "OrderItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SellerEarnings_PayoutId",
+                table: "SellerEarnings",
+                column: "PayoutId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SellerEarnings_SellerOrderId_OrderItemId",
+                table: "SellerEarnings",
+                columns: new[] { "SellerOrderId", "OrderItemId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SellerEarnings_StorefrontId_Status",
+                table: "SellerEarnings",
+                columns: new[] { "StorefrontId", "Status" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_SellerGovernorates_GovernorateId",
@@ -1538,6 +2025,32 @@ namespace Souqly.DataAccess.Migrations
                 column: "StorefrontId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Shipments_AddressId",
+                table: "Shipments",
+                column: "AddressId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shipments_DeliveryProviderId",
+                table: "Shipments",
+                column: "DeliveryProviderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shipments_SellerOrderId",
+                table: "Shipments",
+                column: "SellerOrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shipments_TrackingNumber",
+                table: "Shipments",
+                column: "TrackingNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ShipmentStatusHistories_ShipmentId_CreatedAt",
+                table: "ShipmentStatusHistories",
+                columns: new[] { "ShipmentId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Storefronts_SellerUserId",
                 table: "Storefronts",
                 column: "SellerUserId",
@@ -1558,9 +2071,6 @@ namespace Souqly.DataAccess.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Addresses");
-
             migrationBuilder.DropTable(
                 name: "AIUsage");
 
@@ -1592,7 +2102,10 @@ namespace Souqly.DataAccess.Migrations
                 name: "CustomRequestImages");
 
             migrationBuilder.DropTable(
-                name: "DeliveryProviders");
+                name: "Disputes");
+
+            migrationBuilder.DropTable(
+                name: "EarningAdjustments");
 
             migrationBuilder.DropTable(
                 name: "HubExceptionRefundRequests");
@@ -1622,16 +2135,22 @@ namespace Souqly.DataAccess.Migrations
                 name: "Notifications");
 
             migrationBuilder.DropTable(
-                name: "OrderItems");
+                name: "OrderStatusHistories");
 
             migrationBuilder.DropTable(
-                name: "OrderStatusHistories");
+                name: "PayoutItems");
 
             migrationBuilder.DropTable(
                 name: "ProductAttributes");
 
             migrationBuilder.DropTable(
                 name: "ProductImages");
+
+            migrationBuilder.DropTable(
+                name: "Refunds");
+
+            migrationBuilder.DropTable(
+                name: "ReturnPhotos");
 
             migrationBuilder.DropTable(
                 name: "ReviewImages");
@@ -1643,6 +2162,9 @@ namespace Souqly.DataAccess.Migrations
                 name: "SellerGovernorates");
 
             migrationBuilder.DropTable(
+                name: "ShipmentStatusHistories");
+
+            migrationBuilder.DropTable(
                 name: "SystemSettings");
 
             migrationBuilder.DropTable(
@@ -1652,7 +2174,31 @@ namespace Souqly.DataAccess.Migrations
                 name: "HubReceipts");
 
             migrationBuilder.DropTable(
+                name: "SellerEarnings");
+
+            migrationBuilder.DropTable(
+                name: "Payments");
+
+            migrationBuilder.DropTable(
+                name: "ReturnRequests");
+
+            migrationBuilder.DropTable(
                 name: "Reviews");
+
+            migrationBuilder.DropTable(
+                name: "Payouts");
+
+            migrationBuilder.DropTable(
+                name: "OrderItems");
+
+            migrationBuilder.DropTable(
+                name: "Shipments");
+
+            migrationBuilder.DropTable(
+                name: "Addresses");
+
+            migrationBuilder.DropTable(
+                name: "DeliveryProviders");
 
             migrationBuilder.DropTable(
                 name: "SellerOrders");
