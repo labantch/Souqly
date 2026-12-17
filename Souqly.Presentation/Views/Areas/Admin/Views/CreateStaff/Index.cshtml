@@ -1,19 +1,36 @@
-@model dynamic
-@{ ViewData["Title"] = "Add Hub / Courier Staff"; }
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Admin Console</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Add Hub / Courier Staff</h1>
-</div>
-
-<div class="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs max-w-3xl">
-<form asp-area="Admin" asp-controller="CreateStaff" asp-action="Create" method="post">
-@Html.AntiForgeryToken()
-<select name="role" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]"><option>Hub Staff</option><option>Courier</option></select>
-<input name="name" placeholder="Full name" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-<input name="email" placeholder="Email" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-<button type="submit" class="w-full py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">Create Account</button>
+@model CreateStaffViewModel
+@using Souqly.Domain.Constants
+@{
+    ViewData["Title"] = L.T("New Staff Account", "حساب موظف جديد");
+    var hubs = (IReadOnlyList<Souqly.Business.DTOs.Identity.HubOptionDto>)ViewData["Hubs"]!;
+}
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+<form asp-area="Admin" asp-controller="CreateStaff" asp-action="Create" method="post" class="sq-card space-y-3">
+<div asp-validation-summary="ModelOnly" class="sq-error" role="alert"></div>
+<label class="sq-label">@L.T("Account type", "نوع الحساب")
+<select asp-for="Role" class="sq-input">
+<option value="@AppRoles.HubStaff">@L.T("Hub staff", "موظف مركز")</option>
+<option value="@AppRoles.DeliveryProvider">@L.T("Delivery provider", "مندوب / شركة توصيل")</option>
+</select></label>
+<label class="sq-label">@L.T("Hub (hub staff only)", "المركز (لموظفي المراكز فقط)")
+<select asp-for="HubId" class="sq-input">
+<option value="">—</option>
+@foreach (var h in hubs) { <option value="@h.Id">@h.Name</option> }
+</select></label>
+<label class="sq-label">@L.T("Full name", "الاسم الكامل")
+<input asp-for="FullName" type="text" class="sq-input" />
+<span asp-validation-for="FullName" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Email", "البريد الإلكتروني")
+<input asp-for="Email" type="email" class="sq-input" dir="ltr" />
+<span asp-validation-for="Email" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Mobile", "رقم المحمول")
+<input asp-for="Phone" type="tel" class="sq-input" dir="ltr" />
+<span asp-validation-for="Phone" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Temporary password", "كلمة مرور مؤقتة")
+<input asp-for="Password" type="password" class="sq-input" autocomplete="new-password" />
+<span asp-validation-for="Password" class="sq-error"></span></label>
+<button type="submit" class="sq-btn">@L.T("Create account", "إنشاء الحساب")</button>
 </form>
-</div>
-
 </section>

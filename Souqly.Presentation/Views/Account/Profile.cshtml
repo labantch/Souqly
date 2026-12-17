@@ -1,0 +1,28 @@
+@model ProfileViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = L.T("My Profile", "ملفي الشخصي");
+}
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+<form method="post" action="@Context.Request.PathBase/@(ViewContext.RouteData.Values["area"]?.ToString()?.ToLowerInvariant())/profile" class="sq-card space-y-3">
+@Html.AntiForgeryToken()
+<p><bdi>@Model.Email</bdi> · @L.T("Member since", "عضو منذ") @Model.MemberSince.ToString("yyyy-MM-dd")</p>
+<label class="sq-label">@L.T("Full name", "الاسم الكامل")
+<input asp-for="FullName" type="text" class="sq-input" />
+<span asp-validation-for="FullName" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Mobile", "رقم المحمول")
+<input asp-for="Phone" type="tel" class="sq-input" dir="ltr" />
+<span asp-validation-for="Phone" class="sq-error"></span></label>
+<button type="submit" class="sq-btn">@L.T("Save", "حفظ")</button>
+</form>
+<form method="post" action="@Context.Request.PathBase/@(ViewContext.RouteData.Values["area"]?.ToString()?.ToLowerInvariant())/profile/password" class="sq-card space-y-3">
+@Html.AntiForgeryToken()
+<h2 class="font-semibold">@L.T("Change password", "تغيير كلمة المرور")</h2>
+<label class="sq-label">@L.T("Current password", "كلمة المرور الحالية")<input name="CurrentPassword" type="password" required class="sq-input" /></label>
+<label class="sq-label">@L.T("New password", "كلمة المرور الجديدة")<input name="NewPassword" type="password" required minlength="8" class="sq-input" /></label>
+<label class="sq-label">@L.T("Confirm password", "تأكيد كلمة المرور")<input name="ConfirmPassword" type="password" required minlength="8" class="sq-input" /></label>
+<button type="submit" class="sq-btn">@L.T("Change", "تغيير")</button>
+</form>
+</section>

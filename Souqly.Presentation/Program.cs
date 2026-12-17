@@ -1,4 +1,6 @@
-using Microsoft.AspNetCore.Cors.Infrastructure;
+using System.Globalization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
@@ -8,7 +10,10 @@ using Souqly.Business.Interfaces.Services.Hubs;
 using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.Business.Services.Catalog;
 using Souqly.Business.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Identity;
 using Souqly.DataAccess.Data;
+using Souqly.DataAccess.Services.Identity;
+using Souqly.Presentation.Localization;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
@@ -19,7 +24,8 @@ using Souqly.DataAccess.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Existing presentation setup
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, _) => new PipeStringLocalizer());
 builder.Services.AddDbContext<SouqlyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -34,15 +40,55 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
+builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
 builder.Services.AddScoped<ICancellationService, CancellationService>();
 builder.Services.AddScoped<ICustomRequestService, CustomRequestService>();
 
-// Identity is supported by the existing SouqlyDbContext inheritance.
-builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+// Member 1: Identity & Access
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.SignIn.RequireConfirmedEmail = builder.Configuration.GetValue("Identity:RequireConfirmedEmail", false);
+    })
     .AddEntityFrameworkStores<SouqlyDbContext>()
+    .AddSignInManager<SouqlySignInManager>()
+    .AddErrorDescriber<BilingualIdentityErrorDescriber>()
     .AddDefaultTokenProviders();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.SlidingExpiration = true;
+});
+// Suspensions and new roles take effect within a minute.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IAccountEmailSender, SmtpAccountEmailSender>();
+builder.Services.AddScoped<IGovernorateService, GovernorateService>();
+builder.Services.AddScoped<IAddressService, AddressService>();
+builder.Services.AddScoped<ISellerCoverageService, SellerCoverageService>();
+builder.Services.AddScoped<ISellerApplicationService, SellerApplicationService>();
+builder.Services.AddScoped<IAccountAdminService, AccountAdminService>();
 
 // Member 5: Hubs + Platform services
 builder.Services.AddScoped<HubScope>();
@@ -59,15 +105,40 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+await IdentitySeeder.SeedAsync(app.Services, app.Configuration, app.Logger);
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error/500");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseRouting();
+
+// Only the UI culture changes, so number and date parsing stays the same in every module.
+// "?culture=ar&ui-culture=ar" switches language and is remembered in a cookie.
+var localization = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("en-US", "en"),
+    SupportedCultures = [new CultureInfo("en-US")],
+    SupportedUICultures = [new CultureInfo("en"), new CultureInfo("ar")]
+};
+localization.RequestCultureProviders = [new QueryStringRequestCultureProvider(), new CookieRequestCultureProvider()];
+app.UseRequestLocalization(localization);
+app.Use(async (context, next) =>
+{
+    if (context.Request.Query["ui-culture"].ToString() is "ar" or "en")
+    {
+        context.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture("en-US", context.Request.Query["ui-culture"].ToString())),
+            new CookieOptions { MaxAge = TimeSpan.FromDays(365), IsEssential = true, SameSite = SameSiteMode.Lax });
+    }
+    await next(context);
+});
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseMiddleware<HubScopeMiddleware>();
