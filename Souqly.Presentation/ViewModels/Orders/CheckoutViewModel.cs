@@ -27,10 +27,11 @@ public class CheckoutViewModel
 
     [Required(ErrorMessage = "Phone number is required.")]
     [StringLength(30)]
+    [RegularExpression(Account.Msg.PhonePattern, ErrorMessage = Account.Msg.Phone)]
     public string Phone { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Delivery address is required.")]
-    [StringLength(500)]
+    [StringLength(500, MinimumLength = 10)]
     public string Address { get; set; } = string.Empty;
 
     [Required]

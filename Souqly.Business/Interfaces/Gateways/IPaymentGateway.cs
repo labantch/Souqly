@@ -4,8 +4,10 @@ namespace Souqly.Business.Interfaces.Gateways;
 
 public interface IPaymentGateway
 {
-    Task<string> CreateCheckoutSessionAsync(int parentOrderId, decimal amount, string currency,
-        string callbackUrl, string cancelUrl, string? userId = null);
+    /// <summary>True when the gateway has the credentials it needs to talk to the provider.</summary>
+    bool IsConfigured { get; }
+
+    Task<PaymentCheckoutSessionDto> CreateCheckoutSessionAsync(PaymentCheckoutRequestDto request);
     Task<PaymentCallbackDto> VerifyCallbackAsync(string rawBody, string signature);
     Task<bool> RefundAsync(string transactionId, decimal amount, string? reason = null);
     Task<string> GetPaymentStatusAsync(string transactionId);

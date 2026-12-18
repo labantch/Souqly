@@ -51,7 +51,8 @@
             }
 
             <div class="absolute inset-x-4 bottom-4 opacity-100 sm:opacity-0 sm:translate-y-3 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300">
-                <form asp-controller="Cart" asp-action="Add" method="post">
+                <form asp-controller="Cart" asp-action="Add" method="post"
+                      data-after-add-url="@Url.Action("ProductDetails", "Catalog", new { id = id })">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="productId" value="@id" />
 

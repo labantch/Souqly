@@ -93,9 +93,19 @@
       body.replaceChildren();
       data.items.forEach(function (item) {
         var row = document.createElement('div');
-        row.className = 'p-3 rounded-2xl border border-[var(--border-sand)] flex items-center justify-between gap-3';
+        row.className = 'p-3 rounded-2xl border border-[var(--border-sand)] flex items-center gap-3';
+
+        if (item.productImage) {
+          var img = document.createElement('img');
+          img.src = item.productImage;
+          img.alt = item.productName || 'Product';
+          img.loading = 'lazy';
+          img.className = 'w-12 h-14 rounded-xl object-cover border border-[var(--border-sand)] shrink-0';
+          row.appendChild(img);
+        }
+
         var info = document.createElement('div');
-        info.className = 'min-w-0';
+        info.className = 'min-w-0 flex-1';
         var name = document.createElement('strong');
         name.className = 'block truncate';
         name.textContent = item.productName;
@@ -103,14 +113,49 @@
         meta.className = 'text-[11px] text-[var(--text-muted)]';
         meta.textContent = item.quantity + ' × ' + Number(item.unitPrice).toFixed(2) + ' EGP';
         info.append(name, meta);
+
+        var right = document.createElement('div');
+        right.className = 'shrink-0 flex flex-col items-end gap-1';
         var sub = document.createElement('strong');
-        sub.className = 'shrink-0 text-[var(--accent-terracotta)]';
+        sub.className = 'text-[var(--accent-terracotta)]';
         sub.textContent = Number(item.subtotal).toFixed(2) + ' EGP';
-        row.append(info, sub);
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border-sand)] text-[11px] font-semibold text-[var(--text-secondary)] hover:bg-[#66160a] hover:text-white hover:border-[#66160a] transition-colors';
+        remove.setAttribute('aria-label', 'Remove ' + (item.productName || 'item') + ' from basket');
+        remove.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg><span>Remove</span>';
+        remove.addEventListener('click', function () { removeMiniCartItem(item.productId); });
+        right.append(sub, remove);
+
+        row.append(info, right);
         body.appendChild(row);
       });
     } catch (_) { }
   }
+
+  async function removeMiniCartItem(productId) {
+    try {
+      var token = document.querySelector('input[name="__RequestVerificationToken"]');
+      var fd = new FormData();
+      fd.append('productId', productId);
+      if (token) fd.append('__RequestVerificationToken', token.value);
+
+      var res = await fetch('/cart/remove', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: fd,
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        await loadMiniCart();
+        // Keep the full basket page in sync when it is the page being viewed.
+        if (window.location.pathname.toLowerCase().indexOf('/cart') === 0) {
+          window.location.reload();
+        }
+      }
+    } catch (_) { }
+  }
+  window.removeMiniCartItem = removeMiniCartItem;
   document.addEventListener('DOMContentLoaded', loadMiniCart);
   window.openMiniCart = function () {
     var d = document.getElementById('mini-cart-drawer');

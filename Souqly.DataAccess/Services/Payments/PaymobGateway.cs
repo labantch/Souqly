@@ -21,90 +21,91 @@ public class PaymobGateway : IPaymentGateway
         _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<string> CreateCheckoutSessionAsync(int parentOrderId, decimal amount, string currency,
-        string callbackUrl, string cancelUrl, string? userId = null)
+    public bool IsConfigured => _settings.IsConfigured;
+
+    public async Task<PaymentCheckoutSessionDto> CreateCheckoutSessionAsync(PaymentCheckoutRequestDto request)
     {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (!IsConfigured)
+            throw new InvalidOperationException("Online payment is not configured yet. Add your Paymob API key, integration id, iframe id and HMAC secret.");
+
+        if (request.Amount <= 0)
+            throw new ArgumentException("Payment amount must be greater than zero.", nameof(request));
+
         var client = _httpClientFactory.CreateClient();
+        var apiToken = await AuthenticateAsync(client);
 
-        // Step 1: Authenticate to get API key
-        var authResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/auth/tokens", new
+        var amountCents = ToCents(request.Amount);
+        var integrationId = int.Parse(_settings.IntegrationId);
+        var iframeId = int.Parse(_settings.IframeId);
+        var currency = string.IsNullOrWhiteSpace(request.Currency) ? _settings.Currency : request.Currency;
+
+        var (firstName, lastName) = SplitName(request.CustomerName);
+        var billingData = new
         {
-            api_key = _settings.ApiKey
-        });
+            first_name = firstName,
+            last_name = lastName,
+            email = string.IsNullOrWhiteSpace(request.CustomerEmail) ? "customer@souqly.com" : request.CustomerEmail,
+            phone_number = NormalizePhone(request.CustomerPhone),
+            street = string.IsNullOrWhiteSpace(request.ShippingAddress) ? "N/A" : request.ShippingAddress,
+            building = "N/A",
+            floor = "N/A",
+            apartment = "N/A",
+            city = "Cairo",
+            state = "Cairo",
+            country = "EG",
+            postal_code = "00000"
+        };
 
-        authResponse.EnsureSuccessStatusCode();
-        var authJson = await authResponse.Content.ReadAsStringAsync();
-        var authDoc = JsonDocument.Parse(authJson);
-        var token = authDoc.RootElement.GetProperty("token").GetString()
-            ?? throw new InvalidOperationException("Paymob authentication failed: no token returned.");
-
-        // Step 2: Create order
-        var orderAmountInCents = (long)(amount * 100);
+        // Step 1: register the order on Paymob.
         var orderResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/ecommerce/orders", new
         {
-            amount_cents = orderAmountInCents,
-            currency = currency,
-            payment_methods = new List<int> { int.Parse(_settings.IntegrationId) },
+            amount_cents = amountCents,
+            currency,
+            delivery_needed = false,
+            payment_methods = new List<int> { integrationId },
             items = new List<object>(),
-            shipping_data = new
-            {
-                first_name = "Customer",
-                last_name = "User",
-                email = "customer@example.com",
-                phone_number = "+201000000000",
-                building = "N/A",
-                street = "N/A",
-                city = "Cairo",
-                state = "Cairo",
-                country = "EG",
-                postal_code = "00000",
-                extra_data = new { parent_order_id = parentOrderId }
-            }
-        });
-
-        orderResponse.EnsureSuccessStatusCode();
-        var orderJson = await orderResponse.Content.ReadAsStringAsync();
-        var orderDoc = JsonDocument.Parse(orderJson);
-        var orderId = orderDoc.RootElement.GetProperty("id").GetInt32();
-
-        // Step 3: Create payment key
-        var paymentKeyResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/acceptance/payment_keys", new
-        {
-            amount_cents = orderAmountInCents,
-            expiration = 3600,
-            order_id = orderId,
-            billing_data = new
-            {
-                first_name = "Customer",
-                last_name = "User",
-                email = "customer@example.com",
-                phone_number = "+201000000000",
-                building = "N/A",
-                street = "N/A",
-                city = "Cairo",
-                state = "Cairo",
-                country = "EG",
-                postal_code = "00000"
-            },
-            currency = currency,
-            integration_id = int.Parse(_settings.IntegrationId),
-            callback_url = callbackUrl,
-            lock_order_when_paid = true,
+            shipping_data = billingData,
             extra_data = new
             {
-                parent_order_id = parentOrderId,
-                user_id = userId ?? string.Empty
+                parent_order_id = request.ParentOrderId,
+                user_id = request.UserId ?? string.Empty
             }
         });
 
-        paymentKeyResponse.EnsureSuccessStatusCode();
-        var keyJson = await paymentKeyResponse.Content.ReadAsStringAsync();
-        var keyDoc = JsonDocument.Parse(keyJson);
+        var orderJson = await ReadOrThrowAsync(orderResponse, "Paymob order creation failed");
+        using var orderDoc = JsonDocument.Parse(orderJson);
+        var paymobOrderId = orderDoc.RootElement.GetProperty("id").GetInt32().ToString();
+
+        // Step 2: create the payment key that the hosted iframe uses.
+        var keyResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/acceptance/payment_keys", new
+        {
+            amount_cents = amountCents,
+            expiration = 3600,
+            order_id = int.Parse(paymobOrderId),
+            billing_data = billingData,
+            currency,
+            integration_id = integrationId,
+            lock_order_when_paid = true,
+            callback_url = request.CallbackUrl,
+            extra_data = new
+            {
+                parent_order_id = request.ParentOrderId,
+                user_id = request.UserId ?? string.Empty
+            }
+        });
+
+        var keyJson = await ReadOrThrowAsync(keyResponse, "Paymob payment key creation failed");
+        using var keyDoc = JsonDocument.Parse(keyJson);
         var paymentToken = keyDoc.RootElement.GetProperty("token").GetString()
             ?? throw new InvalidOperationException("Paymob payment key creation failed: no token returned.");
 
-        // Step 4: Return hosted checkout URL
-        return $"{_settings.BaseUrl}/api/acceptance/iframes/{_settings.IframeId}?payment_token={paymentToken}";
+        return new PaymentCheckoutSessionDto
+        {
+            CheckoutUrl = $"{_settings.BaseUrl}/api/acceptance/iframes/{iframeId}?payment_token={paymentToken}",
+            PaymobOrderId = paymobOrderId
+        };
     }
 
     public Task<PaymentCallbackDto> VerifyCallbackAsync(string rawBody, string signature)
@@ -121,55 +122,101 @@ public class PaymobGateway : IPaymentGateway
 
     public async Task<bool> RefundAsync(string transactionId, decimal amount, string? reason = null)
     {
+        if (string.IsNullOrWhiteSpace(transactionId))
+            throw new ArgumentException("Transaction id is required.", nameof(transactionId));
+
         var client = _httpClientFactory.CreateClient();
+        var apiToken = await AuthenticateAsync(client);
 
-        // Authenticate
-        var authResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/auth/tokens", new
+        using var message = new HttpRequestMessage(HttpMethod.Post, $"{_settings.BaseUrl}/api/acceptance/refund")
         {
-            api_key = _settings.ApiKey
-        });
-        authResponse.EnsureSuccessStatusCode();
-        var authJson = await authResponse.Content.ReadAsStringAsync();
-        var authDoc = JsonDocument.Parse(authJson);
-        var token = authDoc.RootElement.GetProperty("token").GetString()
-            ?? throw new InvalidOperationException("Paymob authentication failed.");
-
-        // Refund transaction - Paymob expects amount_cents in the request body
-        var amountInCents = (long)(amount * 100);
-        var refundResponse = await client.PostAsync(
-            $"{_settings.BaseUrl}/api/acceptance/refund/{transactionId}",
-            new StringContent(
-                JsonSerializer.Serialize(new { amount_cents = amountInCents }),
+            Content = new StringContent(
+                JsonSerializer.Serialize(new
+                {
+                    transaction_id = transactionId,
+                    amount_cents = ToCents(amount)
+                }),
                 Encoding.UTF8,
-                "application/json"));
+                "application/json")
+        };
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiToken);
 
-        return refundResponse.IsSuccessStatusCode;
+        var response = await client.SendAsync(message);
+        return response.IsSuccessStatusCode;
     }
 
     public async Task<string> GetPaymentStatusAsync(string transactionId)
     {
-        var client = _httpClientFactory.CreateClient();
+        if (string.IsNullOrWhiteSpace(transactionId))
+            throw new ArgumentException("Transaction id is required.", nameof(transactionId));
 
-        var authResponse = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/auth/tokens", new
+        var client = _httpClientFactory.CreateClient();
+        var apiToken = await AuthenticateAsync(client);
+
+        using var message = new HttpRequestMessage(HttpMethod.Get,
+            $"{_settings.BaseUrl}/api/acceptance/transactions/{transactionId}");
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiToken);
+
+        var response = await client.SendAsync(message);
+        if (!response.IsSuccessStatusCode)
+            return "unknown";
+
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = doc.RootElement;
+
+        var isRefunded = root.TryGetProperty("is_refunded", out var refunded) && refunded.ValueKind == JsonValueKind.True;
+        var success = root.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+        var pending = root.TryGetProperty("pending", out var p) && p.ValueKind == JsonValueKind.True;
+
+        if (isRefunded) return "refunded";
+        if (pending) return "pending";
+        return success ? "paid" : "failed";
+    }
+
+    private async Task<string> AuthenticateAsync(HttpClient client)
+    {
+        var response = await client.PostAsJsonAsync($"{_settings.BaseUrl}/api/auth/tokens", new
         {
             api_key = _settings.ApiKey
         });
-        authResponse.EnsureSuccessStatusCode();
-        var authJson = await authResponse.Content.ReadAsStringAsync();
-        var authDoc = JsonDocument.Parse(authJson);
-        var token = authDoc.RootElement.GetProperty("token").GetString()
-            ?? throw new InvalidOperationException("Paymob authentication failed.");
 
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", token);
+        var json = await ReadOrThrowAsync(response, "Paymob authentication failed");
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.GetProperty("token").GetString()
+            ?? throw new InvalidOperationException("Paymob authentication failed: no token returned.");
+    }
 
-        var statusResponse = await client.GetAsync($"{_settings.BaseUrl}/api/ecommerce/transactions/{transactionId}");
-        statusResponse.EnsureSuccessStatusCode();
-        var statusJson = await statusResponse.Content.ReadAsStringAsync();
-        var statusDoc = JsonDocument.Parse(statusJson);
+    private static async Task<string> ReadOrThrowAsync(HttpResponseMessage response, string message)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException($"{message} ({(int)response.StatusCode}): {body}");
+        return body;
+    }
 
-        var success = statusDoc.RootElement.TryGetProperty("success", out var s) && s.GetBoolean();
-        return success ? "paid" : "failed";
+    private static long ToCents(decimal amount) =>
+        checked((long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero));
+
+    private static (string First, string Last) SplitName(string? fullName)
+    {
+        var parts = (fullName ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length switch
+        {
+            0 => ("Customer", "Souqly"),
+            1 => (parts[0], "Souqly"),
+            _ => (parts[0], string.Join(' ', parts[1..]))
+        };
+    }
+
+    private static string NormalizePhone(string? phone)
+    {
+        var value = (phone ?? "").Trim();
+        if (value.Length == 0) return "+201000000000";
+        if (value.StartsWith("+")) return value;
+        if (value.StartsWith("00")) return "+" + value[2..];
+        if (value.StartsWith("01")) return "+20" + value[1..];
+        if (value.StartsWith("1") && value.Length == 10) return "+20" + value;
+        return value;
     }
 
     private bool TryVerifyHmac(string rawBody, string signature, out PaymentCallbackDto callback)
@@ -233,12 +280,14 @@ public class PaymobGateway : IPaymentGateway
             }
 
             var successBool = string.Equals(success, "true", StringComparison.OrdinalIgnoreCase);
+            var pendingBool = string.Equals(pending, "true", StringComparison.OrdinalIgnoreCase);
             var amountCentsDecimal = decimal.TryParse(amountCents, out var ac) ? ac : 0m;
 
             parsed = new PaymentCallbackDto
             {
                 TransactionId = id,
-                Status = successBool ? "paid" : "failed",
+                Status = successBool ? "paid" : pendingBool ? "pending" : "failed",
+                Pending = pendingBool,
                 Amount = amountCentsDecimal / 100m,
                 Currency = currency,
                 Signature = signature,

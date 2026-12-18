@@ -1,5 +1,13 @@
+@{
+    var isSeller = User.IsInRole("Seller");
+    var isHub = User.IsInRole("HubStaff");
+    var isDelivery = User.IsInRole("DeliveryProvider") || User.IsInRole("Delivery");
+    var isAdmin = User.IsInRole("Admin") || User.IsInRole("Administrator");
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var footerColumns = isAdmin ? "md:grid-cols-4" : "md:grid-cols-3";
+}
 <footer class="bg-[#43302B] text-[#F8F4EE] pt-12 pb-20 border-t border-[#3A2A25]">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 @footerColumns gap-8 text-xs">
 <div class="space-y-2">
 <span class="sq-brand sq-brand-footer"><span class="sq-brand-word">Souqly</span><span class="sq-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.6 7.7 15.8l.8-4.8L5 7.6l4.8-.7L12 2.5Z" fill="currentColor" opacity=".22"/><path d="M7 19.5c3.2 1.6 6.8 1.6 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
 <p class="text-[#EAD2CA]/80 leading-relaxed">@L.T("AI-Powered Egyptian Small Business Marketplace · Central Hub Quality Inspection & Nationwide Delivery.", "سوق المشروعات المصرية الصغيرة بالذكاء الاصطناعي · فحص جودة في المركز وتوصيل لكل الجمهورية.")</p>
@@ -16,11 +24,31 @@
 <div class="space-y-1.5">
 <h4 class="font-bold uppercase tracking-wider text-[#E4B3A8]">@L.T("Operations", "التشغيل")</h4>
 <ul class="space-y-1 text-[#F8F4EE]/80">
-<li><a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:underline">@L.T("Open a Workshop", "افتح ورشتك")</a></li>
-<li><a asp-area="" asp-controller="Products" asp-action="Index" class="hover:underline">@L.T("Seller Studio", "استوديو البائع")</a></li>
-<li><a href="/hub/inbox" class="hover:underline">@L.T("Central Hub", "المركز الرئيسي")</a></li>
+@if (isSeller)
+{
+    <li><a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="hover:underline">@L.T("My Workshop", "ورشتَي")</a></li>
+    <li><a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="hover:underline">@L.T("Seller Orders", "طلبات البائع")</a></li>
+}
+else if (!isHub && !isDelivery && !isAdmin)
+{
+    <li><a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:underline">@L.T("Open a Workshop", "افتح ورشتك")</a></li>
+}
+@if (isHub)
+{
+    <li><a href="/hub/inbox" class="hover:underline">@L.T("Central Hub", "المركز الرئيسي")</a></li>
+}
+@if (isDelivery)
+{
+    <li><a href="/delivery/profile" class="hover:underline">@L.T("Delivery Dashboard", "لوحة التوصيل")</a></li>
+}
+@if (!isAuth)
+{
+    <li><a asp-area="" asp-controller="Account" asp-action="Login" class="hover:underline">@L.T("Sign In", "دخول")</a></li>
+}
 </ul>
 </div>
+@if (isAdmin)
+{
 <div class="space-y-1.5">
 <h4 class="font-bold uppercase tracking-wider text-[#E4B3A8]">@L.T("Governance", "الإدارة")</h4>
 <ul class="space-y-1 text-[#F8F4EE]/80">
@@ -28,5 +56,6 @@
 <li><a href="/admin/hubs/exceptions" class="hover:underline">@L.T("Exceptions", "الاستثناءات")</a></li>
 </ul>
 </div>
+}
 </div>
 </footer>

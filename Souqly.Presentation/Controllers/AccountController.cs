@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
+using Souqly.Business.Interfaces.Services.Cart___Orders;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Services.Identity;
 using Souqly.Domain.Constants;
 using Souqly.Presentation.Localization;
+using Souqly.Presentation.Services;
 using Souqly.Presentation.ViewModels.Account;
 
 namespace Souqly.Presentation.Controllers;
@@ -17,7 +19,8 @@ public class AccountController(
     SignInManager<ApplicationUser> signIn,
     IAccountEmailSender email,
     IConfiguration configuration,
-    IWebHostEnvironment environment) : Controller
+    IWebHostEnvironment environment,
+    ICartService cartService) : Controller
 {
     [HttpGet, AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
@@ -36,7 +39,11 @@ public class AccountController(
         if (user is not null)
         {
             var result = await signIn.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
-            if (result.Succeeded) return await RedirectAfterLoginAsync(user, model.ReturnUrl);
+            if (result.Succeeded)
+            {
+                await MergeGuestCartAsync(user.Id);
+                return await RedirectAfterLoginAsync(user, model.ReturnUrl);
+            }
             if (result.IsLockedOut)
                 return Fail(model, L.T("Too many attempts. Try again in 15 minutes.", "محاولات كثيرة. حاول بعد ١٥ دقيقة."));
             // Explain why only to someone who knows the password.
@@ -80,6 +87,7 @@ public class AccountController(
                 L.T("Confirm your email, then sign in.", "أكد بريدك ثم سجل الدخول."), DevLink(link));
 
         await signIn.SignInAsync(user, isPersistent: false);
+        await MergeGuestCartAsync(user.Id);
         return await RedirectAfterLoginAsync(user, model.ReturnUrl);
     }
 
@@ -148,6 +156,27 @@ public class AccountController(
         if (await users.IsInRoleAsync(user, AppRoles.Administrator)) return LocalRedirect("/admin/users");
         if (await users.IsInRoleAsync(user, AppRoles.DeliveryProvider)) return LocalRedirect("/delivery/profile");
         return LocalRedirect("/");
+    }
+
+    /// <summary>Moves the anonymous cookie basket into the signed-in user's cart.</summary>
+    private async Task MergeGuestCartAsync(Guid userId)
+    {
+        var lines = GuestCart.Read(Request);
+
+        foreach (var line in lines)
+        {
+            try
+            {
+                await cartService.AddToCartAsync(userId, line.ProductId, line.Quantity);
+            }
+            catch
+            {
+                // Product unavailable or not enough stock: skip that line, keep the rest.
+            }
+        }
+
+        if (lines.Count > 0 || Request.Cookies.ContainsKey(GuestCart.CookieName))
+            GuestCart.Clear(Request, Response);
     }
 
     private ViewResult Fail(object model, string error)

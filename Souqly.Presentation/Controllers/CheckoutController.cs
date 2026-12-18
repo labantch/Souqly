@@ -1,10 +1,15 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Souqly.Business.DTOs.Orders;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Fulfillment;
 using Souqly.Business.Interfaces.Services.Hubs;
+using Souqly.Business.Interfaces.Services.Platform;
+using Souqly.DataAccess.Services.Payments;
 using Souqly.Domain.Enums;
 using Souqly.Presentation.ViewModels;
 using Souqly.Presentation.ViewModels.Orders;
@@ -17,15 +22,42 @@ public class CheckoutController(
     ICartService cartService,
     IOrderService orderService,
     IHubConfigurationService hubConfigurationService,
-    IWebHostEnvironment environment) : Controller
+    IWebHostEnvironment environment,
+    IOptions<PaymobSettings> paymobOptions,
+    IOptions<KashierSettings> kashierOptions,
+    IPlatformAdminService platformSettings,
+    IPaymentService paymentService) : Controller
 {
-    // Sandbox (card-less) confirmation is only available in Development so a customer
-    // can never mark an online order as paid in Production.
-    private bool IsSandboxPaymentEnabled => environment.IsDevelopment();
+    private bool AnyGatewayConfigured =>
+        paymobOptions.Value.IsConfigured || kashierOptions.Value.IsConfigured;
 
+    // Sandbox (card-less) confirmation is only available in Development and only while
+    // no payment gateway is configured, so a customer can never mark an online order as
+    // paid without a real gateway payment once keys are present.
+    private bool IsSandboxPaymentEnabled => environment.IsDevelopment() && !AnyGatewayConfigured;
+
+    // Used when the admin has not saved the matching SystemSetting yet.
     private const decimal DefaultDeliveryFeePerSeller = 50m;
     private const decimal DefaultCommissionRate = 0.10m;
-    private const decimal DefaultCodDepositRate = 0.20m;
+
+    private sealed record CheckoutFees(decimal DeliveryFeePerSeller, decimal CommissionRate);
+
+    private async Task<CheckoutFees> GetCheckoutFeesAsync(CancellationToken ct = default)
+    {
+        var settings = await platformSettings.GetSettingsAsync(ct);
+
+        decimal Read(string key, decimal fallback)
+        {
+            var raw = settings.FirstOrDefault(s => s.Key == key)?.Value;
+            return decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value >= 0m
+                ? value
+                : fallback;
+        }
+
+        return new CheckoutFees(
+            Read("Checkout.DeliveryFeePerSeller", DefaultDeliveryFeePerSeller),
+            Math.Clamp(Read("Checkout.CommissionRate", DefaultCommissionRate), 0m, 1m));
+    }
 
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -59,23 +91,19 @@ public class CheckoutController(
             if (!cartDto.Items.Any())
                 return RedirectToAction("Index", "Cart");
 
-            var storefrontTotals = cartDto.Items
-                .GroupBy(i => i.StorefrontId)
-                .Select(g => g.Sum(x => x.Subtotal) + DefaultDeliveryFeePerSeller)
-                .ToList();
-
-            decimal depositAmount = input.PaymentMethod == PaymentMethod.COD
-                ? storefrontTotals.Sum(total => Math.Ceiling(total * DefaultCodDepositRate))
-                : 0m;
+            var fees = await GetCheckoutFeesAsync();
 
             var createDto = new CreateOrderDto
             {
                 IdempotencyKey = input.IdempotencyKey,
                 PaymentMethod = input.PaymentMethod,
                 HubId = input.HubId,
-                DeliveryFee = DefaultDeliveryFeePerSeller,
-                CommissionRate = DefaultCommissionRate,
-                DepositAmount = depositAmount
+                DeliveryFee = fees.DeliveryFeePerSeller,
+                CommissionRate = fees.CommissionRate,
+                DepositAmount = 0m,
+                ContactName = input.FullName,
+                ContactPhone = input.Phone,
+                ShippingAddress = input.Address
             };
 
             var orderId = await orderService.CreateOrderAsync(userId, createDto);
@@ -106,16 +134,23 @@ public class CheckoutController(
             return NotFound();
 
         var viewModel = OrderViewModelMapper.ToOrderDetailViewModel(order);
-        ViewBag.IsPendingPayment = viewModel.HasAwaitingPayment;
-        if (viewModel.HasAwaitingPayment && !IsSandboxPaymentEnabled)
+        var gatewayReady = AnyGatewayConfigured;
+
+        if (viewModel.HasAwaitingPayment && gatewayReady)
         {
-            // Production: continue with the verified Paymob checkout session.
+            // A payment gateway is configured: continue with the verified online checkout session.
             return RedirectToAction("Initiate", "Payments", new { area = "Customer", parentOrderId = orderId });
         }
 
-        ViewBag.PaymentGatewayNotice = IsSandboxPaymentEnabled
-            ? "Sandbox payment confirmation is active because external gateway credentials are not configured."
+        ViewBag.PaymentGatewayNotice = !gatewayReady
+            ? "Online payment is not configured yet, so the order cannot be paid online right now."
             : null;
+        if (IsSandboxPaymentEnabled)
+        {
+            ViewBag.PaymentGatewayNotice =
+                "Sandbox payment confirmation is active because Paymob credentials are not configured.";
+        }
+
         ViewBag.IsSandboxPaymentEnabled = IsSandboxPaymentEnabled;
         return View("PaymentResult", viewModel);
     }
@@ -137,7 +172,8 @@ public class CheckoutController(
         var userId = GetUserId();
         try
         {
-            await orderService.ConfirmOnlinePaymentAsync(model.OrderId, userId);
+            // Records the Payment as Paid and releases the seller orders, like a verified callback.
+            await paymentService.ConfirmSandboxPaymentAsync(model.OrderId, userId);
             TempData["SuccessMessage"] = "Online payment confirmed! Your order has been sent to the seller.";
             return RedirectToAction(nameof(OrderConfirmed), new { orderId = model.OrderId });
         }
@@ -146,6 +182,34 @@ public class CheckoutController(
             TempData["ErrorMessage"] = ex.Message;
             return RedirectToAction(nameof(PaymentPending), new { orderId = model.OrderId });
         }
+    }
+
+    [HttpPost("fail-payment")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> FailPayment([FromForm] ConfirmOnlinePaymentViewModel model)
+    {
+        // Development-only simulation of a declined/failed online payment.
+        if (!IsSandboxPaymentEnabled)
+            return NotFound();
+
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "Invalid order reference.";
+            return RedirectToAction("Index", "Orders", new { area = "Customer" });
+        }
+
+        var userId = GetUserId();
+        try
+        {
+            await paymentService.FailSandboxPaymentAsync(model.OrderId, userId);
+            TempData["ErrorMessage"] = "Payment failed (sandbox). The order is still awaiting payment - you can retry.";
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(PaymentPending), new { orderId = model.OrderId });
     }
 
     [HttpGet("confirmed/{orderId:int}")]
@@ -173,13 +237,15 @@ public class CheckoutController(
             .Select(h => new HubOptionViewModel { Id = h.Id, Name = $"{h.Name} ({h.GovernorateName})" })
             .ToList();
 
+        var fees = await GetCheckoutFeesAsync();
+
         var groups = cartDto.Items
             .GroupBy(i => i.StorefrontId)
             .Select(g =>
             {
                 var subtotal = g.Sum(x => x.Subtotal);
-                var sellerTotal = subtotal + DefaultDeliveryFeePerSeller;
-                var deposit = Math.Ceiling(sellerTotal * DefaultCodDepositRate);
+                var sellerTotal = subtotal + fees.DeliveryFeePerSeller;
+                var deposit = 0m;
                 var maxPrep = g.Max(x => Math.Max(1, x.PrepDays));
                 var eddStart = DateTime.UtcNow.Date.AddDays(maxPrep + 3);
                 return new CheckoutStorefrontGroupViewModel
@@ -187,7 +253,7 @@ public class CheckoutController(
                     StorefrontId = g.Key,
                     StorefrontName = g.First().StorefrontName ?? $"Storefront #{g.Key}",
                     Subtotal = subtotal,
-                    DeliveryFee = DefaultDeliveryFeePerSeller,
+                    DeliveryFee = fees.DeliveryFeePerSeller,
                     DepositAmount = deposit,
                     CodBalance = sellerTotal - deposit,
                     MaxPrepDays = maxPrep,
@@ -204,8 +270,8 @@ public class CheckoutController(
             })
             .ToList();
 
-        var totalDelivery = groups.Count * DefaultDeliveryFeePerSeller;
-        var totalCodDeposit = groups.Sum(g => g.DepositAmount);
+        var totalDelivery = groups.Count * fees.DeliveryFeePerSeller;
+
         var paymentMethod = existing?.PaymentMethod ?? PaymentMethod.Online;
         var selectedHubId = existing?.HubId > 0 ? existing.HubId : (hubs.FirstOrDefault()?.Id ?? 0);
 
@@ -222,8 +288,8 @@ public class CheckoutController(
             AvailableHubs = hubs,
             Subtotal = cartDto.TotalPrice,
             DeliveryFee = totalDelivery,
-            CommissionRate = DefaultCommissionRate,
-            DepositAmount = paymentMethod == PaymentMethod.COD ? totalCodDeposit : 0m,
+            CommissionRate = fees.CommissionRate,
+            DepositAmount = 0m,
             Total = cartDto.TotalPrice + totalDelivery,
             PaymentMethod = paymentMethod,
             HubId = selectedHubId,

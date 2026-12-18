@@ -101,8 +101,20 @@ builder.Services.AddScoped<IPayoutService, PayoutService>();
 builder.Services.Configure<PaymobSettings>(
     builder.Configuration.GetSection("Paymob"));
 
+builder.Services.Configure<KashierSettings>(
+    builder.Configuration.GetSection("Kashier"));
+
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<IPaymentGateway, PaymobGateway>();
+builder.Services.AddScoped<PaymobGateway>();
+builder.Services.AddScoped<KashierGateway>();
+// Kashier wins when it has credentials; otherwise Paymob (or the Development sandbox) is used.
+builder.Services.AddScoped<IPaymentGateway>(provider =>
+{
+    var kashier = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<KashierSettings>>().Value;
+    return kashier.IsConfigured
+        ? provider.GetRequiredService<KashierGateway>()
+        : provider.GetRequiredService<PaymobGateway>();
+});
 
 // Secure cookies are dropped by browsers on plain-HTTP localhost runs, which bounced
 // signed-in users back to login. Keep Secure in production, allow it on the request in development.
@@ -165,6 +177,7 @@ builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
 builder.Services.AddHostedService<HubReplacementExpiryWorker>();
+builder.Services.AddHostedService<PaymentExpiryWorker>();
 
 builder.Services.AddScoped<IStorefrontService, StorefrontService>();
 

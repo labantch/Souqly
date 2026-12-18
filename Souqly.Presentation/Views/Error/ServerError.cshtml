@@ -1,6 +1,15 @@
 @{ ViewData["Title"] = Context.Response.StatusCode.ToString(); }
-<section class="py-24 max-w-md mx-auto px-4 text-center space-y-4">
-<h1 class="sq-title">@(Context.Response.StatusCode) — @L.T("Something went wrong", "حدث خطأ")</h1>
-<p class="text-sm">@L.T("Please try again.", "من فضلك حاول مرة أخرى.")</p>
-<a href="/" class="sq-btn">@L.T("Back home", "العودة للرئيسية")</a>
+<section class="py-20 sm:py-28 max-w-lg mx-auto px-4 text-center space-y-6">
+    <div class="w-20 h-20 mx-auto rounded-full bg-[var(--bg-rose)] border border-[var(--border-sand)] flex items-center justify-center text-[var(--accent-terracotta)]">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3.5v.01M10.3 3.9 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+        </svg>
+    </div>
+    <p class="font-editorial text-6xl sm:text-7xl leading-none text-[var(--accent-terracotta)]">@Context.Response.StatusCode</p>
+    <h1 class="font-editorial text-3xl font-semibold text-[var(--text-primary)]">@L.T("Something went wrong", "حدث خطأ ما")</h1>
+    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@L.T("We hit a snag on our side. Please try again in a moment.", "حدثت مشكلة من جانبنا. من فضلك حاول مرة أخرى بعد لحظات.")</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a href="/" class="px-6 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-xs font-bold transition-colors">@L.T("Back home", "العودة للرئيسية")</a>
+        <a href="javascript:location.reload()" class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Try again", "حاول مرة أخرى")</a>
+    </div>
 </section>

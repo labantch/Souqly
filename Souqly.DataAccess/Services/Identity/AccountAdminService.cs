@@ -8,6 +8,7 @@ using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.Business.Services.Identity;
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Entities.Identity;
+using Souqly.DataAccess.Repositories;
 using Souqly.Domain.Constants;
 using Souqly.Domain.Entities.Identity;
 
@@ -56,6 +57,14 @@ public sealed class AccountAdminService(
             var result = await users.UpdateSecurityStampAsync(user);
             if (!result.Succeeded)
                 throw new IdentityRuleException(string.Join(" ", result.Errors.Select(e => e.Description)));
+        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
+        {
+            var user = await users.FindByIdAsync(userId.ToString()) ?? throw new KeyNotFoundException("User not found.");
+            user.IsSuspended = suspended;
+            // Changing the stamp signs the user out of existing sessions.
+            var result = await users.UpdateSecurityStampAsync(user);
+            if (!result.Succeeded)
+                throw new IdentityRuleException(string.Join(" ", result.Errors.Select(e => e.Description)));
 
             var provider = await db.DeliveryProviders.FirstOrDefaultAsync(p => p.Name == user.FullName, ct);
             if (provider is not null) provider.IsActive = !suspended;
@@ -67,6 +76,10 @@ public sealed class AccountAdminService(
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         });
+            await audit.AddAsync(adminId, suspended ? "UserSuspended" : "UserReactivated", "ApplicationUser",
+                userId.ToString(), reason, cancellationToken: ct);
+            await db.SaveChangesAsync(ct);
+        }, ct);
     }
 
     public async Task<IReadOnlyList<HubOptionDto>> GetActiveHubsAsync(CancellationToken ct = default) =>
@@ -95,6 +108,14 @@ public sealed class AccountAdminService(
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
             });
+            await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
+            {
+                await CreateUserAsync(user, request.Password);
+                Check(await users.AddToRoleAsync(user, AppRoles.DeliveryProvider));
+                db.DeliveryProviders.Add(new DeliveryProvider { Name = user.FullName });
+                await audit.AddAsync(adminId, "DeliveryProviderCreated", "ApplicationUser", user.Id.ToString(), cancellationToken: ct);
+                await db.SaveChangesAsync(ct);
+            }, ct);
             return;
         }
 

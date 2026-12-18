@@ -34,13 +34,22 @@
         }
         @if (ViewBag.IsSandboxPaymentEnabled as bool? == true)
         {
-            <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post" class="pt-2">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="orderId" value="@Model.Id" />
-                <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
-                    Confirm Online Payment (Sandbox)
-                </button>
-            </form>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
+                        Confirm Online Payment (Sandbox)
+                    </button>
+                </form>
+                <form asp-controller="Checkout" asp-action="FailPayment" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button type="submit" class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-sand)]">
+                        Simulate Failed Payment
+                    </button>
+                </form>
+            </div>
         }
         else
         {

@@ -21,6 +21,33 @@ internal static class TransactionHelper
             await transaction.CommitAsync();
         });
     }
+        // SQL Server runs with a retrying execution strategy, which refuses
+        // user-initiated transactions unless they run inside the strategy.
+        var strategy = context.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            await action();
+            await transaction.CommitAsync();
+        });
+    }
+
+    public static async Task ExecuteInTransactionAsync(SouqlyDbContext context, Func<Task> action, CancellationToken cancellationToken)
+    {
+        if (!context.Database.IsRelational())
+        {
+            await action();
+            return;
+        }
+
+        var strategy = context.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+            await action();
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
 
     public static async Task<TResult> ExecuteInTransactionAsync<TResult>(SouqlyDbContext context, Func<Task<TResult>> action)
     {

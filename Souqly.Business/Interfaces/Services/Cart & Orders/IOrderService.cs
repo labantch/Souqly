@@ -12,7 +12,10 @@ namespace Souqly.Business.Interfaces.Services.Cart___Orders
             int hubId,
             decimal deliveryFee,
             decimal commissionRate,
-            decimal depositAmount);
+            decimal depositAmount,
+            string contactName = "Customer",
+            string contactPhone = "01000000000",
+            string shippingAddress = "N/A");
 
         Task<int> CreateOrderAsync(Guid userId, CreateOrderDto dto);
         Task ConfirmOnlinePaymentAsync(int parentOrderId, Guid userId);

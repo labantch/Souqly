@@ -20,37 +20,24 @@
 
                 <div>
                     <label asp-for="FullName" class="block font-bold mb-1">Full Name</label>
-                    <input asp-for="FullName" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                    <input asp-for="FullName" autocomplete="name" placeholder="e.g. Mohamed Ahmed"
+                           class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
                     <span asp-validation-for="FullName" class="text-[#66160a] text-[11px]"></span>
                 </div>
                 <div>
                     <label asp-for="Phone" class="block font-bold mb-1">Phone</label>
-                    <input asp-for="Phone" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                    <input asp-for="Phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01XXXXXXXXX"
+                           class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                    <p class="text-[11px] text-[var(--text-muted)] mt-1">Egyptian mobile: 01XXXXXXXXX or +20XXXXXXXXXX</p>
                     <span asp-validation-for="Phone" class="text-[#66160a] text-[11px]"></span>
                 </div>
                 <div>
                     <label asp-for="Address" class="block font-bold mb-1">Address</label>
-                    <textarea asp-for="Address" rows="2" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
+                    <textarea asp-for="Address" rows="2" autocomplete="street-address" placeholder="Street, building, area, city"
+                              class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
                     <span asp-validation-for="Address" class="text-[#66160a] text-[11px]"></span>
                 </div>
-                <div>
-                    <label asp-for="HubId" class="block font-bold mb-1">Fulfillment Hub</label>
-                    @if (Model.AvailableHubs.Any())
-                    {
-                        <select asp-for="HubId" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                            @foreach (var hub in Model.AvailableHubs)
-                            {
-                                <option value="@hub.Id">@hub.Name</option>
-                            }
-                        </select>
-                    }
-                    else
-                    {
-                        <input asp-for="HubId" type="number" min="1" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-                        <p class="text-[11px] text-[var(--text-muted)] mt-1">No active hubs configured yet; please contact an administrator if checkout fails.</p>
-                    }
-                    <span asp-validation-for="HubId" class="text-[#66160a] text-[11px]"></span>
-                </div>
+                <input type="hidden" asp-for="HubId" />
                 <div class="space-y-2 pt-1">
                     <label class="block font-bold">Payment Method</label>
                     <label class="flex items-start gap-3 p-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] cursor-pointer">
@@ -63,8 +50,8 @@
                     <label class="flex items-start gap-3 p-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] cursor-pointer">
                         <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.COD" class="mt-0.5" />
                         <div>
-                            <strong class="block">Cash on Delivery (20% Deposit)</strong>
-                            <span class="text-[var(--text-muted)]">Deposit: @Model.StorefrontGroups.Sum(g => g.DepositAmount).ToString("0.00") EGP · Balance on delivery: @Model.StorefrontGroups.Sum(g => g.CodBalance).ToString("0.00") EGP.</span>
+                            <strong class="block">Cash on Delivery</strong>
+                            <span class="text-[var(--text-muted)]">Pay the full amount in cash when your order arrives. No deposit required.</span>
                         </div>
                     </label>
                 </div>
@@ -101,10 +88,38 @@
                 <div class="space-y-1.5 pt-2 border-t border-[var(--border-sand)]">
                     <div class="flex justify-between"><span>Subtotal</span><strong>@Model.Subtotal.ToString("0.00") EGP</strong></div>
                     <div class="flex justify-between"><span>Delivery Fees</span><strong>@Model.DeliveryFee.ToString("0.00") EGP</strong></div>
-                    <div class="flex justify-between border-t border-[var(--border-sand)] pt-2 text-sm"><strong>Total</strong><strong>@Model.Total.ToString("0.00") EGP</strong></div>
+                    <div class="flex justify-between border-t border-[var(--border-sand)] pt-2 text-sm">
+                        <strong>Total</strong>
+                        <strong>@Model.Total.ToString("0.00") EGP</strong>
+                    </div>
+                    <div id="cod-summary" class="hidden pt-1 text-[11px] text-[var(--text-secondary)]">
+                        <div class="flex justify-between"><span>Due on delivery (cash)</span><strong id="cod-due">0.00 EGP</strong></div>
+                    </div>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f]">Place Order</button>
+                <button id="place-order-btn" type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f]">Place Order</button>
             </div>
         </form>
+
+        <script>
+            (function () {
+                var total = @Model.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+                function fmt(n) { return n.toFixed(2) + ' EGP'; }
+
+                function update() {
+                    var selected = document.querySelector('input[name="PaymentMethod"]:checked');
+                    var isCod = selected && selected.value === 'COD';
+
+                    document.getElementById('cod-summary').classList.toggle('hidden', !isCod);
+                    document.getElementById('cod-due').textContent = fmt(total);
+                    document.getElementById('place-order-btn').textContent = isCod ? 'Place COD Order' : 'Place Order';
+                }
+
+                document.querySelectorAll('input[name="PaymentMethod"]').forEach(function (radio) {
+                    radio.addEventListener('change', update);
+                });
+                update();
+            })();
+        </script>
     }
 </section>

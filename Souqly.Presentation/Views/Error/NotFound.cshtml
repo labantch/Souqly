@@ -1,6 +1,15 @@
 @{ ViewData["Title"] = "404"; }
-<section class="py-24 max-w-md mx-auto px-4 text-center space-y-4">
-<h1 class="sq-title">404 — @L.T("Page not found", "الصفحة غير موجودة")</h1>
-<p class="text-sm">@L.T("This page does not exist or has moved.", "الصفحة غير موجودة أو تم نقلها.")</p>
-<a href="/" class="sq-btn">@L.T("Back home", "العودة للرئيسية")</a>
+<section class="py-20 sm:py-28 max-w-lg mx-auto px-4 text-center space-y-6">
+    <div class="w-20 h-20 mx-auto rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)] flex items-center justify-center text-[var(--accent-terracotta)]">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+        </svg>
+    </div>
+    <p class="font-editorial text-6xl sm:text-7xl leading-none text-[var(--accent-terracotta)]">404</p>
+    <h1 class="font-editorial text-3xl font-semibold text-[var(--text-primary)]">@L.T("Page not found", "الصفحة غير موجودة")</h1>
+    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@L.T("This page does not exist or has moved. Let's get you back to the good stuff.", "الصفحة غير موجودة أو تم نقلها. لنعد بك إلى ما يهم.")</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a href="/" class="px-6 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-xs font-bold transition-colors">@L.T("Back home", "العودة للرئيسية")</a>
+        <a asp-controller="Catalog" asp-action="Index" class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Browse the shop", "تصفح المتجر")</a>
+    </div>
 </section>

@@ -12,6 +12,10 @@ public class ParentOrder
     public DateTime CreatedAt { get; set; }
     public Guid CustomerId { get; set; }
 
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public string ShippingAddress { get; set; } = string.Empty;
+
     public ICollection<SellerOrder> SellerOrders { get; set; } = new List<SellerOrder>();
     public object Customer { get; set; }
 }

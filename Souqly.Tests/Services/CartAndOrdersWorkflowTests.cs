@@ -1,3 +1,7 @@
+using Souqly.Business.DTOs.Fulfillment;
+using Souqly.Business.DTOs.Platform;
+using Souqly.Business.Interfaces.Services.Fulfillment;
+using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.Business.Services.Cart___Orders;
 using Souqly.Domain.Entities.Catalog;
 using Souqly.Domain.Entities.CustomRequests;
@@ -120,8 +124,8 @@ public class CartAndOrdersTestHarness
         var customImgRepo = new InMemoryGenericRepository<CustomRequestImage, int>(Store, Store.CustomRequestImages, i => i.Id, i => { if (i.Id == 0) i.Id = Store.NextId++; });
 
         CartService = new CartService(cartRepo);
-        OrderService = new OrderService(cartRepo, orderRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo);
-        SellerOrderService = new SellerOrderService(orderRepo, historyRepo);
+        OrderService = new OrderService(cartRepo, orderRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo, new NoopNotificationService());
+        SellerOrderService = new SellerOrderService(orderRepo, historyRepo, new NoopEarningsService());
         CancellationService = new CancellationService(cancelRepo);
         CustomRequestService = new CustomRequestService(customRepo, customGenericRepo, customImgRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo);
     }
@@ -432,4 +436,47 @@ public class CustomRequestServiceTests
         Assert.Equal(1, expired);
         Assert.Equal(CustomRequestStatus.Expired, h.Store.CustomRequests.First(c => c.Id == req2).Status);
     }
+}
+
+internal sealed class NoopNotificationService : INotificationService
+{
+    public Task<IReadOnlyList<NotificationDto>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<NotificationDto>>(Array.Empty<NotificationDto>());
+
+    public Task MarkAsReadAsync(Guid userId, long notificationId, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+
+    public Task CreateAsync(Guid userId, string title, string message, string typeKey = "Info", string? actionUrl = null, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+}
+
+internal sealed class NoopEarningsService : IEarningsService
+{
+    public Task<SellerEarningDto> CreateSellerEarningAsync(int storefrontId, int sellerOrderId, int orderItemId,
+        decimal grossAmount, decimal commissionRate, decimal commissionAmount, decimal netAmount) =>
+        Task.FromResult(new SellerEarningDto
+        {
+            StorefrontId = storefrontId,
+            SellerOrderId = sellerOrderId,
+            GrossAmount = grossAmount,
+            CommissionRate = commissionRate,
+            CommissionAmount = commissionAmount,
+            NetAmount = netAmount
+        });
+
+    public Task<IReadOnlyList<SellerEarningDto>> GetSellerEarningsByStorefrontAsync(int storefrontId) =>
+        Task.FromResult<IReadOnlyList<SellerEarningDto>>(Array.Empty<SellerEarningDto>());
+
+    public Task<IReadOnlyList<SellerEarningDto>> GetAvailableEarningsByStorefrontAsync(int storefrontId) =>
+        Task.FromResult<IReadOnlyList<SellerEarningDto>>(Array.Empty<SellerEarningDto>());
+
+    public Task<IReadOnlyList<SellerEarningDto>> GetPendingEarningsByStorefrontAsync(int storefrontId) =>
+        Task.FromResult<IReadOnlyList<SellerEarningDto>>(Array.Empty<SellerEarningDto>());
+
+    public Task<IReadOnlyList<SellerEarningDto>> GetAllSellerEarningsAsync() =>
+        Task.FromResult<IReadOnlyList<SellerEarningDto>>(Array.Empty<SellerEarningDto>());
+
+    public Task AdjustEarningAsync(int sellerEarningId, decimal amount, string? reason, Guid? adminUserId) => Task.CompletedTask;
+
+    public Task<decimal> GetAvailableBalanceAsync(int storefrontId) => Task.FromResult(0m);
 }

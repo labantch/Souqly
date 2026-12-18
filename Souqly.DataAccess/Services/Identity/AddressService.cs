@@ -3,6 +3,7 @@ using Souqly.Business.DTOs.Identity;
 using Souqly.Business.Interfaces.Services.Identity;
 using Souqly.Business.Services.Identity;
 using Souqly.DataAccess.Data;
+using Souqly.DataAccess.Repositories;
 using Souqly.Domain.Entities.Identity;
 
 namespace Souqly.DataAccess.Services.Identity;
@@ -56,6 +57,19 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             {
                 address = all.FirstOrDefault(a => a.Id == input.Id) ?? throw new KeyNotFoundException("Address not found.");
             }
+        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
+        {
+            var all = await db.Addresses.Where(a => a.UserId == userId).ToListAsync(ct);
+            Address address;
+            if (input.Id == 0)
+            {
+                address = new Address { UserId = userId };
+                db.Addresses.Add(address);
+            }
+            else
+            {
+                address = all.FirstOrDefault(a => a.Id == input.Id) ?? throw new KeyNotFoundException("Address not found.");
+            }
 
             address.Governorate = gov?.Name;
             address.City = input.City.Trim();
@@ -76,6 +90,18 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         });
+            var others = all.Where(a => a != address).ToList();
+            var makeDefault = IdentityRules.ShouldBeDefault(input.IsDefault, others.Any(a => a.IsDefault));
+            if (makeDefault)
+            {
+                // Clear the old default first so the unique index is never violated.
+                foreach (var other in others) other.IsDefault = false;
+                address.IsDefault = false;
+                await db.SaveChangesAsync(ct);
+            }
+            address.IsDefault = makeDefault;
+            await db.SaveChangesAsync(ct);
+        }, ct);
     }
 
     public async Task SetDefaultAsync(Guid userId, int addressId, CancellationToken ct = default)
@@ -105,5 +131,21 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             }
             await transaction.CommitAsync(ct);
         });
+        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
+        {
+            var address = await db.Addresses.FirstOrDefaultAsync(a => a.Id == addressId && a.UserId == userId, ct)
+                ?? throw new KeyNotFoundException("Address not found.");
+            db.Addresses.Remove(address);
+            await db.SaveChangesAsync(ct);
+            if (address.IsDefault)
+            {
+                var next = await db.Addresses.Where(a => a.UserId == userId).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
+                if (next is not null)
+                {
+                    next.IsDefault = true;
+                    await db.SaveChangesAsync(ct);
+                }
+            }
+        }, ct);
     }
 }

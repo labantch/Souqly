@@ -57,8 +57,8 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="productId" value="@item.ProductId" />
                                 <input type="number" name="quantity" value="@item.Quantity" min="1" max="@Math.Max(1, item.AvailableStock)"
+                                       title="@L.T("Quantity updates automatically", "تتحدث الكمية تلقائيًا")"
                                        class="w-16 px-3 py-1.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] text-center font-semibold" />
-                                <button type="submit" class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Update</button>
                             </form>
                             <form asp-controller="Cart" asp-action="RemoveItem" method="post">
                                 @Html.AntiForgeryToken()

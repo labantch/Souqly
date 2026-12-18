@@ -1,6 +1,9 @@
 @model Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel
+@using Souqly.Business.DTOs.Fulfillment
 @{
     ViewData["Title"] = Model != null ? $"Tracking {Model.Reference}" : "Tracking";
+    var shipments = ViewBag.Shipments as Dictionary<int, ShipmentDto> ?? new Dictionary<int, ShipmentDto>();
+    var shipmentHistory = ViewBag.ShipmentHistory as Dictionary<int, IReadOnlyList<ShipmentStatusHistoryDto>> ?? new Dictionary<int, IReadOnlyList<ShipmentStatusHistoryDto>>();
 }
 <section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
     @if (Model == null)
@@ -9,9 +12,9 @@
     }
     else
     {
-        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Order Details</a>
+        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← @L.T("Back to Order Details", "العودة إلى تفاصيل الطلب")</a>
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Tracking @Model.Reference</h1>
+            <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">@L.T("Tracking", "تتبع") @Model.Reference</h1>
             @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
         </div>
 
@@ -25,19 +28,85 @@
                     </div>
                     @await Html.PartialAsync("_StatusBadge", so.Status.ToString())
                 </div>
+
+                @if (shipments.TryGetValue(so.Id, out var shipment))
+                {
+                    <div class="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="text-sm inline-flex items-center gap-2">
+                                <svg class="w-4 h-4 text-[var(--accent-terracotta)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+                                @L.T("Delivery shipment", "شحنة التوصيل")
+                            </strong>
+                            @await Html.PartialAsync("_StatusBadge", shipment.Status.ToString())
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[var(--text-secondary)]">
+                            <span>@L.T("Tracking number", "رقم التتبع"): <strong class="text-[var(--text-primary)]" dir="ltr">@shipment.TrackingNumber</strong></span>
+                            @if (!string.IsNullOrWhiteSpace(shipment.Carrier))
+                            {
+                                <span>@L.T("Carrier", "شركة التوصيل"): <strong class="text-[var(--text-primary)]">@shipment.Carrier</strong></span>
+                            }
+                            @if (shipment.ShippedAt.HasValue)
+                            {
+                                <span>@L.T("Shipped", "تم الشحن"): <strong class="text-[var(--text-primary)]">@shipment.ShippedAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                            }
+                            @if (shipment.EstimatedDeliveryAt.HasValue)
+                            {
+                                <span>@L.T("Estimated delivery", "التسليم المتوقع"): <strong class="text-[var(--text-primary)]">@shipment.EstimatedDeliveryAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                            }
+                            @if (shipment.DeliveredAt.HasValue)
+                            {
+                                <span>@L.T("Delivered", "تم التسليم"): <strong class="text-[var(--text-primary)]">@shipment.DeliveredAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(shipment.FailureReason))
+                            {
+                                <span class="text-[#66160a] sm:col-span-2">@L.T("Delivery issue", "مشكلة في التوصيل"): <strong>@shipment.FailureReason</strong></span>
+                            }
+                        </div>
+
+                        @if (shipmentHistory.TryGetValue(so.Id, out var history) && history.Any())
+                        {
+                            <div class="border-t border-[var(--border-sand)] pt-2 space-y-1.5">
+                                @foreach (var h in history)
+                                {
+                                    <div class="flex justify-between gap-3">
+                                        <span>
+                                            <strong>@h.Status</strong>
+                                            @(string.IsNullOrWhiteSpace(h.Note) ? "" : $" - {h.Note}")
+                                            @(string.IsNullOrWhiteSpace(h.Location) ? "" : $" ({h.Location})")
+                                        </span>
+                                        <span class="text-[var(--text-muted)] shrink-0">@h.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-[var(--text-muted)] inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>
+                        @L.T("No delivery shipment has been created for this part yet.", "لم يتم إنشاء شحنة توصيل لهذا الجزء بعد.")
+                    </p>
+                }
+
                 @if (!string.IsNullOrEmpty(so.SellerCourierName) || !string.IsNullOrEmpty(so.SellerTrackingRef))
                 {
-                    <p class="text-[var(--text-secondary)]">Seller-to-Hub Courier: <strong>@so.SellerCourierName</strong> · Ref: <strong>@so.SellerTrackingRef</strong></p>
+                    <p class="text-[var(--text-secondary)]">@L.T("Seller-to-Hub Courier", "مندوب البائع إلى المركز"): <strong>@so.SellerCourierName</strong> · @L.T("Ref", "المرجع"): <strong>@so.SellerTrackingRef</strong></p>
                 }
-                <div class="space-y-2 border-t border-[var(--border-sand)] pt-3">
-                    @foreach (var h in so.StatusHistory)
-                    {
-                        <div class="flex justify-between gap-3">
-                            <span><strong>@h.FromStatus → @h.ToStatus</strong> @(!string.IsNullOrEmpty(h.Reason) ? $"— {h.Reason}" : "")</span>
-                            <span class="text-[var(--text-muted)] shrink-0">@h.At.ToString("yyyy-MM-dd HH:mm")</span>
-                        </div>
-                    }
-                </div>
+
+                @if (so.StatusHistory.Any())
+                {
+                    <div class="space-y-2 border-t border-[var(--border-sand)] pt-3">
+                        @foreach (var h in so.StatusHistory)
+                        {
+                            <div class="flex justify-between gap-3">
+                                <span><strong>@h.FromStatus → @h.ToStatus</strong>@(!string.IsNullOrEmpty(h.Reason) ? $" - {h.Reason}" : "")</span>
+                                <span class="text-[var(--text-muted)] shrink-0">@h.At.ToString("yyyy-MM-dd HH:mm")</span>
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         }
     }
