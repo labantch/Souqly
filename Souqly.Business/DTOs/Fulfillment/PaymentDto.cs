@@ -35,4 +35,27 @@ public class PaymentCallbackDto
     public string? Currency { get; set; }
     public string? Signature { get; set; }
     public string? OrderId { get; set; }
+    public bool? Pending { get; set; }
+}
+
+/// <summary>Everything the gateway needs to open a hosted checkout for one parent order.</summary>
+public class PaymentCheckoutRequestDto
+{
+    public int ParentOrderId { get; set; }
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "EGP";
+    public string CallbackUrl { get; set; } = string.Empty;
+    public string CancelUrl { get; set; } = string.Empty;
+    public string? UserId { get; set; }
+    public string CustomerName { get; set; } = string.Empty;
+    public string CustomerEmail { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
+    public string ShippingAddress { get; set; } = string.Empty;
+}
+
+/// <summary>The hosted checkout URL plus the Paymob order id, which must be stored so callbacks can be matched.</summary>
+public class PaymentCheckoutSessionDto
+{
+    public string CheckoutUrl { get; set; } = string.Empty;
+    public string PaymobOrderId { get; set; } = string.Empty;
 }

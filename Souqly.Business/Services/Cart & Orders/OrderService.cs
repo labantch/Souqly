@@ -1,6 +1,7 @@
 using Souqly.Business.DTOs.Orders;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.Domain.Entities.Orders;
 using Souqly.Domain.Enums;
 
@@ -14,6 +15,7 @@ namespace Souqly.Business.Services.Cart___Orders
         private readonly IGenericRepository<SellerOrder, int> _sellerOrderRepository;
         private readonly IGenericRepository<IdempotencyKey, Guid> _idempotencyKeyRepository;
         private readonly IGenericRepository<OrderStatusHistory, int> _orderStatusHistoryRepository;
+        private readonly INotificationService _notifications;
 
         public OrderService(
             ICartRepository cartRepository,
@@ -21,7 +23,8 @@ namespace Souqly.Business.Services.Cart___Orders
             IGenericRepository<ParentOrder, int> parentOrderRepository,
             IGenericRepository<SellerOrder, int> sellerOrderRepository,
             IGenericRepository<IdempotencyKey, Guid> idempotencyKeyRepository,
-            IGenericRepository<OrderStatusHistory, int> orderStatusHistoryRepository)
+            IGenericRepository<OrderStatusHistory, int> orderStatusHistoryRepository,
+            INotificationService notifications)
         {
             _cartRepository = cartRepository;
             _orderRepository = orderRepository;
@@ -29,6 +32,7 @@ namespace Souqly.Business.Services.Cart___Orders
             _sellerOrderRepository = sellerOrderRepository;
             _idempotencyKeyRepository = idempotencyKeyRepository;
             _orderStatusHistoryRepository = orderStatusHistoryRepository;
+            _notifications = notifications;
         }
 
         public Task<int> CreateOrderAsync(Guid userId, CreateOrderDto dto)
@@ -45,7 +49,10 @@ namespace Souqly.Business.Services.Cart___Orders
                 dto.HubId,
                 dto.DeliveryFee,
                 dto.CommissionRate,
-                dto.DepositAmount);
+                dto.DepositAmount,
+                dto.ContactName,
+                dto.ContactPhone,
+                dto.ShippingAddress);
         }
 
         public async Task<int> CreateOrderAsync(
@@ -55,7 +62,10 @@ namespace Souqly.Business.Services.Cart___Orders
             int hubId,
             decimal deliveryFee,
             decimal commissionRate,
-            decimal depositAmount)
+            decimal depositAmount,
+            string contactName = "Customer",
+            string contactPhone = "01000000000",
+            string shippingAddress = "N/A")
         {
             if (userId == Guid.Empty)
                 throw new ArgumentException("Invalid customer identity.");
@@ -80,6 +90,15 @@ namespace Souqly.Business.Services.Cart___Orders
 
             if (paymentMethod == PaymentMethod.Online && depositAmount != 0)
                 throw new InvalidOperationException("Online payment does not require a COD deposit.");
+
+            if (string.IsNullOrWhiteSpace(contactName))
+                throw new ArgumentException("Contact name is required.");
+
+            if (string.IsNullOrWhiteSpace(contactPhone))
+                throw new ArgumentException("Contact phone is required.");
+
+            if (string.IsNullOrWhiteSpace(shippingAddress))
+                throw new ArgumentException("Shipping address is required.");
 
             var existingKey = await _idempotencyKeyRepository.GetByIdAsync(idempotencyKey);
             if (existingKey != null)
@@ -119,7 +138,10 @@ namespace Souqly.Business.Services.Cart___Orders
             if (paymentMethod == PaymentMethod.COD && depositAmount > totalOrderAmount)
                 throw new InvalidOperationException("Deposit amount cannot exceed the total order amount.");
 
-            return await _orderRepository.ExecuteInTransactionAsync(async () =>
+            var sellerUserIds = new HashSet<Guid>();
+            var orderReference = string.Empty;
+
+            var orderId = await _orderRepository.ExecuteInTransactionAsync(async () =>
             {
                 var now = DateTime.UtcNow;
                 var parentOrder = new ParentOrder
@@ -127,8 +149,13 @@ namespace Souqly.Business.Services.Cart___Orders
                     CustomerId = userId,
                     Reference = OrderDomainHelper.GenerateReference("SOQ"),
                     Status = ParentOrderStatus.Open,
-                    CreatedAt = now
+                    CreatedAt = now,
+                    ContactName = contactName.Trim(),
+                    ContactPhone = contactPhone.Trim(),
+                    ShippingAddress = shippingAddress.Trim()
                 };
+
+                orderReference = parentOrder.Reference;
 
                 _parentOrderRepository.Add(parentOrder);
                 await _orderRepository.SaveChangesAsync();
@@ -149,6 +176,10 @@ namespace Souqly.Business.Services.Cart___Orders
                     var group = groups[i];
                     var subtotal = group.Sum(c => c.Product.Price * c.Quantity);
                     var sellerOrderTotal = subtotal + deliveryFee;
+
+                    var sellerUserId = group.First().Product.Storefront?.SellerUserId;
+                    if (sellerUserId is { } sellerId && sellerId != Guid.Empty)
+                        sellerUserIds.Add(sellerId);
 
                     decimal sellerDeposit = 0m;
                     if (paymentMethod == PaymentMethod.COD)
@@ -248,6 +279,26 @@ namespace Souqly.Business.Services.Cart___Orders
                 await _orderRepository.SaveChangesAsync();
                 return parentOrder.Id;
             });
+
+            // Notifications are best-effort: they must never fail a placed order.
+            foreach (var sellerId in sellerUserIds)
+            {
+                try
+                {
+                    await _notifications.CreateAsync(
+                        sellerId,
+                        "New order received | طلب جديد",
+                        $"A new order ({orderReference}) is waiting in your workshop. | يوجد طلب جديد ({orderReference}) في ورشتك.",
+                        "Order",
+                        "/seller/orders");
+                }
+                catch
+                {
+                    // Ignore notification failures.
+                }
+            }
+
+            return orderId;
         }
 
         public async Task ConfirmOnlinePaymentAsync(int parentOrderId, Guid userId)

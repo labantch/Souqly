@@ -10,5 +10,8 @@ public class OrderDto
     public ParentOrderStatus Status { get; set; }
     public DateTime? EstimatedDeliveryDate { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public string ShippingAddress { get; set; } = string.Empty;
     public ICollection<SellerOrderDto> SellerOrders { get; set; } = new List<SellerOrderDto>();
 }

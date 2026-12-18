@@ -22,6 +22,10 @@ namespace Souqly.Domain.Configurations.Orders
             builder.Property(p => p.GrandTotal).HasPrecision(18, 2);
 
             builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(30);
+
+            builder.Property(p => p.ContactName).HasMaxLength(120).IsRequired();
+            builder.Property(p => p.ContactPhone).HasMaxLength(30).IsRequired();
+            builder.Property(p => p.ShippingAddress).HasMaxLength(500).IsRequired();
         }
     }
 }

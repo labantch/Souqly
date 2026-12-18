@@ -1,0 +1,19 @@
+ SQLQuery1.sql                                      |   21 [32m+[m[31m-[m
+ .../Configurations/Hubs/HubReceiptConfiguration.cs |    6 [32m+[m[31m-[m
+ .../20261217174444_InitialCreate.Designer.cs       | 2195 [31m--------------------[m
+ .../Migrations/20261217174444_InitialCreate.cs     | 1505 [31m--------------[m
+ ...cs => 20261218015440_InitialCreate.Designer.cs} |   10 [32m+[m[31m-[m
+ ...ntModule.cs => 20261218015440_InitialCreate.cs} |   11 [32m+[m[31m-[m
+ Souqly.DataAccess/Services/Hubs/HubAdminService.cs |   18 [32m+[m[31m-[m
+ Souqly.DataAccess/Souqly.DataAccess.csproj         |    4 [32m+[m
+ .../Controllers/Admin/DashboardController.cs       |   95 [32m+[m
+ .../Admin/ProductModerationController.cs           |    4 [32m+[m[31m-[m
+ .../Admin/ReviewModerationController.cs            |   12 [32m+[m[31m-[m
+ Souqly.Presentation/Program.cs                     |    4 [32m+[m[31m-[m
+ Souqly.Presentation/Souqly.Presentation.csproj     |    4 [32m+[m
+ .../Views/Areas/Admin/Views/Dashboard/Index.cshtml |  245 [32m++[m[31m-[m
+ Souqly.Presentation/Views/Shared/_Header.cshtml    |  100 [32m+[m[31m-[m
+ Souqly.Presentation/appsettings.json               |    2 [32m+[m[31m-[m
+ .../Controllers/DashboardControllerTests.cs        |  318 [32m+++[m
+ Souqly.Tests/Souqly.Tests.csproj                   |    4 [32m+[m
+ 18 files changed, 767 insertions(+), 3791 deletions(-)

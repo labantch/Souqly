@@ -2266,6 +2266,16 @@ namespace Souqly.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -2283,6 +2293,11 @@ namespace Souqly.DataAccess.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ShippingAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -2686,6 +2701,30 @@ namespace Souqly.DataAccess.Migrations
                             Key = "Notification.SmsEnabled",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Value = "false"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Delivery fee in EGP charged per seller/workshop in an order.",
+                            Key = "Checkout.DeliveryFeePerSeller",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Value = "50"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Souqly commission rate on each seller order (0.10 = 10%).",
+                            Key = "Checkout.CommissionRate",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Value = "0.10"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "Online deposit share required for cash-on-delivery orders (0.20 = 20%).",
+                            Key = "Checkout.CodDepositRate",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Value = "0.20"
                         });
                 });
 
@@ -3128,12 +3167,12 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CheckedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("DecidedByAdminId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Souqly.Domain.Entities.Hubs.Hub", "Hub")
                         .WithMany("Receipts")
@@ -3144,7 +3183,7 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("ReceivedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Souqly.Domain.Entities.Orders.SellerOrder", "SellerOrder")
                         .WithOne()

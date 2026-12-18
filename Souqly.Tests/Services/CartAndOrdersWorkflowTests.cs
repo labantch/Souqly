@@ -1,3 +1,5 @@
+using Souqly.Business.DTOs.Platform;
+using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.Business.Services.Cart___Orders;
 using Souqly.Domain.Entities.Catalog;
 using Souqly.Domain.Entities.CustomRequests;
@@ -120,7 +122,7 @@ public class CartAndOrdersTestHarness
         var customImgRepo = new InMemoryGenericRepository<CustomRequestImage, int>(Store, Store.CustomRequestImages, i => i.Id, i => { if (i.Id == 0) i.Id = Store.NextId++; });
 
         CartService = new CartService(cartRepo);
-        OrderService = new OrderService(cartRepo, orderRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo);
+        OrderService = new OrderService(cartRepo, orderRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo, new NoopNotificationService());
         SellerOrderService = new SellerOrderService(orderRepo, historyRepo);
         CancellationService = new CancellationService(cancelRepo);
         CustomRequestService = new CustomRequestService(customRepo, customGenericRepo, customImgRepo, parentOrderRepo, sellerOrderRepo, idempotencyRepo, historyRepo);
@@ -432,4 +434,16 @@ public class CustomRequestServiceTests
         Assert.Equal(1, expired);
         Assert.Equal(CustomRequestStatus.Expired, h.Store.CustomRequests.First(c => c.Id == req2).Status);
     }
+}
+
+internal sealed class NoopNotificationService : INotificationService
+{
+    public Task<IReadOnlyList<NotificationDto>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<NotificationDto>>(Array.Empty<NotificationDto>());
+
+    public Task MarkAsReadAsync(Guid userId, long notificationId, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+
+    public Task CreateAsync(Guid userId, string title, string message, string typeKey = "Info", string? actionUrl = null, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
 }

@@ -207,4 +207,47 @@
             </a>
         </div>
     </div>
+
+    @* Management *@
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Management", "الإدارة")</h2>
+                <p class="mt-1 text-xs text-[var(--text-muted)]">
+                    @L.T("Users, operations, finance and platform settings.",
+                         "المستخدمون والعمليات والمالية وإعدادات المنصة.")
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            @{
+                var adminLinks = new (string Href, string En, string Ar, string Icon)[]
+                {
+                    ("/admin/users", "Users", "المستخدمون", "👤"),
+                    ("/admin/sellers", "Sellers", "البائعون", "🏪"),
+                    ("/admin/staff", "Staff", "الموظفون", "🧑‍💼"),
+                    ("/admin/hubs", "Hubs", "المراكز", "📦"),
+                    ("/admin/hubs/exceptions", "Hub Exceptions", "استثناءات المراكز", "⚠️"),
+                    ("/admin/orders", "Orders", "الطلبات", "🧾"),
+                    ("/admin/payments", "Payments", "المدفوعات", "💳"),
+                    ("/admin/payouts", "Payouts", "التحويلات", "💸"),
+                    ("/admin/refunds", "Refunds", "الاستردادات", "↩️"),
+                    ("/admin/returns", "Returns", "المرتجعات", "📤"),
+                    ("/admin/disputes", "Disputes", "النزاعات", "⚖️"),
+                    ("/admin/shipments", "Shipments", "الشحنات", "🚚"),
+                    ("/admin/platform/settings", "Settings", "الإعدادات", "⚙️"),
+                    ("/admin/platform/audit-logs", "Audit Log", "سجل التدقيق", "📜"),
+                };
+            }
+            @foreach (var link in adminLinks)
+            {
+                <a href="@link.Href"
+                   class="flex items-center gap-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-surface)] p-3.5 text-xs font-semibold text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-terracotta)] hover:shadow-[0_14px_30px_-22px_rgba(102,22,10,0.5)]">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-sand)] text-sm" aria-hidden="true">@link.Icon</span>
+                    <span class="truncate">@L.T(link.En, link.Ar)</span>
+                </a>
+            }
+        </div>
+    </div>
 </section>

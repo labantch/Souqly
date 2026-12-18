@@ -1,0 +1,13 @@
+[1mdiff --git a/Souqly.Presentation/appsettings.json b/Souqly.Presentation/appsettings.json[m
+[1mindex b8aecaf..c410175 100644[m
+[1m--- a/Souqly.Presentation/appsettings.json[m
+[1m+++ b/Souqly.Presentation/appsettings.json[m
+[36m@@ -12,7 +12,7 @@[m
+   },[m
+ [m
+   "ConnectionStrings": {[m
+[31m-    "DefaultConnection": "Server=.;Database=SouqlyDb;Trusted_Connection=True;TrustServerCertificate=True;"[m
+[32m+[m[32m    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=Souqly_Restored;Trusted_Connection=True;TrustServerCertificate=True;"[m
+   },[m
+ [m
+   "Paymob": {[m

@@ -5,7 +5,7 @@ using Souqly.Business.DTOs.Fulfillment;
 using Souqly.Business.Interfaces.Gateways;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
 using Souqly.Business.Interfaces.Services.Fulfillment;
-using Souqly.Presentation.ViewModels;
+using Souqly.Domain.Enums;
 using Souqly.Presentation.ViewModels.Fulfillment;
 
 namespace Souqly.Presentation.Areas.Customer.Controllers;
@@ -16,7 +16,8 @@ namespace Souqly.Presentation.Areas.Customer.Controllers;
 public class PaymentsController(
     IPaymentService paymentService,
     IPaymentGateway paymentGateway,
-    IOrderService orderService) : Controller
+    IOrderService orderService,
+    ILogger<PaymentsController> logger) : Controller
 {
     private const string InitiateView = "~/Views/Areas/Customer/Views/Payments/Initiate.cshtml";
     private const string ResultView = "~/Views/Areas/Customer/Views/Payments/Result.cshtml";
@@ -31,22 +32,18 @@ public class PaymentsController(
             return NotFound();
 
         var payment = await paymentService.GetPaymentByParentOrderAsync(parentOrderId);
-
-        if (payment != null && (payment.Status == Souqly.Domain.Enums.PaymentStatus.Paid ||
-            payment.Status == Souqly.Domain.Enums.PaymentStatus.Processing))
+        if (payment != null && payment.Status is PaymentStatus.Paid or PaymentStatus.Processing)
         {
             TempData["ErrorMessage"] = "A payment already exists for this order.";
             return RedirectToAction("Details", "Orders", new { area = "Customer", id = parentOrderId });
         }
 
-        var viewModel = new PaymentInitiateViewModel
+        return View(InitiateView, new PaymentInitiateViewModel
         {
             ParentOrderId = parentOrderId,
-            PaymentMethod = Souqly.Domain.Enums.PaymentMethod.Online,
-            Amount = 0
-        };
-
-        return View(InitiateView, viewModel);
+            PaymentMethod = PaymentMethod.Online,
+            Amount = order.GrandTotal
+        });
     }
 
     [HttpPost("{parentOrderId:int}/initiate")]
@@ -54,6 +51,7 @@ public class PaymentsController(
     public async Task<IActionResult> Initiate(int parentOrderId, PaymentInitiateViewModel model)
     {
         var userId = GetUserId();
+        model.ParentOrderId = parentOrderId;
 
         if (!ModelState.IsValid)
             return View(InitiateView, model);
@@ -64,35 +62,50 @@ public class PaymentsController(
             var dto = new CreatePaymentDto
             {
                 ParentOrderId = parentOrderId,
-                Method = model.PaymentMethod,
+                Method = PaymentMethod.Online,
                 Amount = model.Amount,
                 Gateway = "Paymob"
             };
 
             var payment = await paymentService.CreatePaymentAsync(parentOrderId, userId, dto);
+            var order = await orderService.GetOrderByIdAsync(parentOrderId, userId)
+                ?? throw new KeyNotFoundException("Order not found.");
 
-            if (payment.Method == Souqly.Domain.Enums.PaymentMethod.Online)
+            // Paymob redirects the browser here after checkout; the server-to-server
+            // webhook (configured in the Paymob dashboard) hits PaymobCallback.
+            var callbackUrl = Url.Action("Result", "Payments",
+                new { area = "Customer", parentOrderId }, Request.Scheme) ?? string.Empty;
+
+            var session = await paymentGateway.CreateCheckoutSessionAsync(new PaymentCheckoutRequestDto
             {
-                var callbackUrl = Url.Action("PaymobCallback", "Payments", new { area = "Customer" }, Request.Scheme) ?? string.Empty;
-                var cancelUrl = Url.Action("Result", "Payments", new { area = "Customer", parentOrderId }, Request.Scheme) ?? string.Empty;
+                ParentOrderId = parentOrderId,
+                Amount = payment.Amount,
+                Currency = "EGP",
+                CallbackUrl = callbackUrl,
+                CancelUrl = callbackUrl,
+                UserId = userId.ToString(),
+                CustomerName = string.IsNullOrWhiteSpace(order.ContactName) ? User.Identity?.Name ?? "Customer" : order.ContactName,
+                CustomerEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
+                CustomerPhone = order.ContactPhone,
+                ShippingAddress = order.ShippingAddress
+            });
 
-                var checkoutUrl = await paymentGateway.CreateCheckoutSessionAsync(
-                    parentOrderId, payment.Amount, "EGP", callbackUrl, cancelUrl, userId.ToString());
+            // Store the Paymob order id so the webhook can be matched to this payment.
+            await paymentService.AttachGatewayOrderAsync(payment.Id, session.PaymobOrderId);
 
-                return Redirect(checkoutUrl);
-            }
-
-            TempData["SuccessMessage"] = "Payment recorded.";
-            return RedirectToAction("Details", "Orders", new { area = "Customer", id = parentOrderId });
+            return Redirect(session.CheckoutUrl);
         }
         catch (Exception ex)
         {
+            logger.LogWarning(ex, "Could not start Paymob checkout for order {OrderId}.", parentOrderId);
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(InitiateView, model);
         }
     }
 
-    [HttpGet("result")]
+    // The order id is part of the path because Paymob appends its own query string
+    // (success, order, hmac...) to the callback URL after checkout.
+    [HttpGet("result/{parentOrderId:int}")]
     public async Task<IActionResult> Result(int parentOrderId)
     {
         var userId = GetUserId();
@@ -111,9 +124,12 @@ public class PaymentsController(
             TransactionId = payment.TransactionId,
             Status = payment.Status,
             Amount = payment.Amount,
-            Message = payment.Status == Souqly.Domain.Enums.PaymentStatus.Paid
-                ? "Payment completed successfully."
-                : "Payment was not completed."
+            Message = payment.Status switch
+            {
+                PaymentStatus.Paid => "Payment completed successfully.",
+                PaymentStatus.Processing => "Your payment is being processed. This page updates once Paymob confirms it.",
+                _ => "Payment was not completed. You can try again from your order page."
+            }
         };
 
         return View(ResultView, viewModel);
@@ -132,10 +148,19 @@ public class PaymentsController(
 
         if (callback.Status == "invalid_signature")
         {
+            logger.LogWarning("Rejected Paymob callback with an invalid HMAC signature.");
             return BadRequest("Invalid signature.");
         }
 
-        await paymentService.ProcessPaymentCallbackAsync(callback);
+        var processed = await paymentService.ProcessPaymentCallbackAsync(callback);
+        if (!processed)
+        {
+            // Unknown payment or mismatched amount: let Paymob retry and keep an audit trail.
+            logger.LogWarning(
+                "Paymob callback for transaction {TransactionId} / order {OrderId} did not match any payment.",
+                callback.TransactionId, callback.OrderId);
+            return NotFound();
+        }
 
         return Ok();
     }

@@ -164,6 +164,7 @@ builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
 builder.Services.AddHostedService<HubReplacementExpiryWorker>();
+builder.Services.AddHostedService<PaymentExpiryWorker>();
 
 builder.Services.AddScoped<IStorefrontService, StorefrontService>();
 

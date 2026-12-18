@@ -10,4 +10,7 @@ public class CreateOrderDto
     public decimal CommissionRate { get; set; }
     public decimal DepositAmount { get; set; }
     public string IdempotencyKey { get; set; } = null!;
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public string ShippingAddress { get; set; } = string.Empty;
 }

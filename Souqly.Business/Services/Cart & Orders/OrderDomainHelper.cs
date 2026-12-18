@@ -87,6 +87,9 @@ internal static class OrderDomainHelper
             Status = parentOrder.Status,
             EstimatedDeliveryDate = parentOrder.EstimatedDeliveryDate,
             CreatedAt = parentOrder.CreatedAt,
+            ContactName = parentOrder.ContactName,
+            ContactPhone = parentOrder.ContactPhone,
+            ShippingAddress = parentOrder.ShippingAddress,
             SellerOrders = parentOrder.SellerOrders
                 .OrderBy(so => so.Id)
                 .Select(so => MapToSellerOrderDto(

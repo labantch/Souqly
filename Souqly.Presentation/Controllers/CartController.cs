@@ -2,19 +2,25 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Cart;
+using Souqly.Business.DTOs.Products;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Domain.Enums;
+using Souqly.Presentation.Services;
 using Souqly.Presentation.ViewModels.Cart;
 
 namespace Souqly.Presentation.Controllers;
 
 [Route("cart")]
-public class CartController(ICartService cartService) : Controller
+public class CartController(ICartService cartService, IProductService productService) : Controller
 {
+    private bool IsAuthenticated => User.Identity?.IsAuthenticated == true;
+
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        if (User.Identity?.IsAuthenticated != true)
-            return View(new CartViewModel());
+        if (!IsAuthenticated)
+            return View(await BuildGuestCartAsync());
 
         var userId = GetUserId();
         var cartDto = await cartService.GetCartAsync(userId);
@@ -44,8 +50,22 @@ public class CartController(ICartService cartService) : Controller
     [HttpGet("summary")]
     public async Task<IActionResult> Summary()
     {
-        if (User.Identity?.IsAuthenticated != true)
-            return Ok(new { count = 0, total = 0m, items = Array.Empty<object>() });
+        if (!IsAuthenticated)
+        {
+            var guest = await BuildGuestCartAsync();
+            return Ok(new
+            {
+                count = guest.Items.Sum(i => i.Quantity),
+                total = guest.TotalPrice,
+                items = guest.Items.Select(i => new
+                {
+                    productName = i.ProductName,
+                    quantity = i.Quantity,
+                    unitPrice = i.UnitPrice,
+                    subtotal = i.Subtotal
+                })
+            });
+        }
 
         var userId = GetUserId();
         var cartDto = await cartService.GetCartAsync(userId);
@@ -57,7 +77,6 @@ public class CartController(ICartService cartService) : Controller
         });
     }
 
-    [Authorize]
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add([FromForm] AddToCartViewModel model)
@@ -69,6 +88,30 @@ public class CartController(ICartService cartService) : Controller
                 return BadRequest(new { success = false, message = err });
 
             TempData["ErrorMessage"] = err;
+            return RedirectBackOrCart();
+        }
+
+        // Anonymous shoppers keep their basket in a cookie; it is merged on sign-in.
+        if (!IsAuthenticated)
+        {
+            try
+            {
+                var product = await GetAvailableProductAsync(model.ProductId);
+                GuestCart.Add(Request, Response, model.ProductId, model.Quantity, product.Stock);
+            }
+            catch (Exception ex)
+            {
+                if (IsAjaxRequest())
+                    return BadRequest(new { success = false, message = ex.Message });
+
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectBackOrCart();
+            }
+
+            if (IsAjaxRequest())
+                return Ok(new { success = true, message = "Item added to cart" });
+
+            TempData["SuccessMessage"] = "Item added to your basket.";
             return RedirectBackOrCart();
         }
 
@@ -98,7 +141,6 @@ public class CartController(ICartService cartService) : Controller
         }
     }
 
-    [Authorize]
     [HttpPost("update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateQuantity([FromForm] UpdateCartItemViewModel model)
@@ -110,6 +152,21 @@ public class CartController(ICartService cartService) : Controller
                 return BadRequest(new { success = false, message = err });
 
             TempData["ErrorMessage"] = err;
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!IsAuthenticated)
+        {
+            try
+            {
+                var product = await GetAvailableProductAsync(model.ProductId);
+                GuestCart.Update(Request, Response, model.ProductId, model.Quantity, product.Stock);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -139,7 +196,6 @@ public class CartController(ICartService cartService) : Controller
         }
     }
 
-    [Authorize]
     [HttpPost("remove")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveItem([FromForm] RemoveCartItemViewModel model)
@@ -151,6 +207,13 @@ public class CartController(ICartService cartService) : Controller
                 return BadRequest(new { success = false, message = err });
 
             TempData["ErrorMessage"] = err;
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!IsAuthenticated)
+        {
+            GuestCart.Remove(Request, Response, model.ProductId);
+            TempData["SuccessMessage"] = "Item removed from basket.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -175,11 +238,17 @@ public class CartController(ICartService cartService) : Controller
         }
     }
 
-    [Authorize]
     [HttpPost("clear")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ClearCart()
     {
+        if (!IsAuthenticated)
+        {
+            GuestCart.Clear(Request, Response);
+            TempData["SuccessMessage"] = "Basket cleared.";
+            return RedirectToAction(nameof(Index));
+        }
+
         try
         {
             var userId = GetUserId();
@@ -199,6 +268,47 @@ public class CartController(ICartService cartService) : Controller
             TempData["ErrorMessage"] = ex.Message;
             return RedirectToAction(nameof(Index));
         }
+    }
+
+    private async Task<CartViewModel> BuildGuestCartAsync()
+    {
+        var items = new List<CartItemViewModel>();
+
+        foreach (var line in GuestCart.Read(Request))
+        {
+            var product = await productService.GetByIdAsync(line.ProductId);
+            if (product == null || product.Status != ProductStatus.Approved || product.IsHidden || product.Stock <= 0)
+                continue;
+
+            var quantity = Math.Min(line.Quantity, product.Stock);
+            items.Add(new CartItemViewModel
+            {
+                ProductId = product.Id,
+                ProductName = product.NameEn ?? product.NameAr ?? $"Product #{product.Id}",
+                ProductImage = product.ImagePaths.FirstOrDefault(),
+                UnitPrice = product.Price,
+                Quantity = quantity,
+                Subtotal = product.Price * quantity,
+                StorefrontId = product.StorefrontId,
+                PrepDays = product.PrepDays,
+                AvailableStock = product.Stock
+            });
+        }
+
+        return new CartViewModel { Items = items, TotalPrice = items.Sum(i => i.Subtotal) };
+    }
+
+    private async Task<ProductDto> GetAvailableProductAsync(int productId)
+    {
+        var product = await productService.GetByIdAsync(productId);
+
+        if (product == null || product.IsHidden || product.Status != ProductStatus.Approved)
+            throw new InvalidOperationException("This product is not available for purchase.");
+
+        if (product.Stock <= 0)
+            throw new InvalidOperationException("This product is out of stock.");
+
+        return product;
     }
 
     private IActionResult RedirectBackOrCart()

@@ -1,41 +1,46 @@
 @model Souqly.Presentation.ViewModels.Fulfillment.PaymentInitiateViewModel
 @using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Initiate Payment";
+    ViewData["Title"] = L.T("Pay for your order", "ادفع لطلبك");
 }
-<section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
-    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+<section class="py-10 max-w-xl mx-auto px-4 space-y-6">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← @L.T("Back to My Orders", "العودة إلى طلباتي")</a>
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] text-sm font-semibold">@TempData["ErrorMessage"]</div>
     }
 
-    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
-        <h2 class="font-editorial text-2xl font-semibold mb-6">Initiate Online Payment</h2>
-        <p class="text-[var(--text-secondary)] mb-4">
-            Pay for order <strong>#@Model.ParentOrderId</strong> using Paymob hosted checkout.
-        </p>
+    <div class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-6">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-2">@L.T("Secure checkout", "دفع آمن")</p>
+            <h1 class="font-editorial text-3xl font-semibold">@L.T("Complete your payment", "أكمل الدفع")</h1>
+            <p class="text-sm text-[var(--text-secondary)] mt-2">@L.T("You will be redirected to Paymob's secure card checkout.", "سيتم تحويلك إلى صفحة الدفع الآمنة لبطاقتك عبر Paymob.")</p>
+        </div>
 
-        <form asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.ParentOrderId" method="post">
+        <div class="flex items-center justify-between p-5 rounded-2xl bg-[var(--bg-sand)] border border-[var(--border-sand)]">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">@L.T("Order", "الطلب")</p>
+                <p class="font-semibold text-[var(--text-primary)]">#@Model.ParentOrderId</p>
+            </div>
+            <div class="text-end">
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">@L.T("Total", "الإجمالي")</p>
+                <p class="font-editorial text-2xl font-bold text-[var(--accent-terracotta)]">@Model.Amount.ToString("0.00") EGP</p>
+            </div>
+        </div>
+
+        <form asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.ParentOrderId" method="post" class="space-y-4">
             @Html.AntiForgeryToken()
             <input type="hidden" name="ParentOrderId" value="@Model.ParentOrderId" />
+            <input type="hidden" name="PaymentMethod" value="@PaymentMethod.Online" />
+            <input type="hidden" name="Amount" value="@Model.Amount" />
 
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Payment Method</label>
-                    <select name="PaymentMethod" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
-                        <option value="Online">Online (Paymob)</option>
-                        <option value="COD">Cash on Delivery</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Amount (EGP)</label>
-                    <input type="number" name="Amount" step="0.01" min="0" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" required />
-                </div>
-            </div>
+            <div asp-validation-summary="All" class="text-[#66160a] text-xs font-semibold"></div>
 
-            <button type="submit" class="w-full px-6 py-3 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs hover:bg-[#4a1007]">Proceed to Payment</button>
+            <button type="submit" class="w-full px-6 py-3.5 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs hover:bg-[#821e0f] transition-colors">
+                @L.T("Pay with Paymob", "ادفع عبر Paymob")
+            </button>
+            <p class="text-[11px] text-[var(--text-muted)] text-center">@L.T("Card payments are processed securely by Paymob. Souqly never sees your card details.", "تُعالج دفعات البطاقة بأمان عبر Paymob. سوقلي لا يرى بيانات بطاقتك.")</p>
         </form>
     </div>
 </section>

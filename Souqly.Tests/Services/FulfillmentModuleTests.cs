@@ -148,9 +148,14 @@ public class FulfillmentModuleTests
         public bool RefundShouldFail;
         public string LastRefundTransactionId = string.Empty;
 
-        public Task<string> CreateCheckoutSessionAsync(int parentOrderId, decimal amount, string currency,
-            string callbackUrl, string cancelUrl, string? userId = null) =>
-            Task.FromResult($"https://acceptance.paymob.com/iframe/checkout?token=test-{parentOrderId}");
+        public bool IsConfigured => true;
+
+        public Task<PaymentCheckoutSessionDto> CreateCheckoutSessionAsync(PaymentCheckoutRequestDto request) =>
+            Task.FromResult(new PaymentCheckoutSessionDto
+            {
+                CheckoutUrl = $"https://acceptance.paymob.com/iframe/checkout?token=test-{request.ParentOrderId}",
+                PaymobOrderId = $"pm-{request.ParentOrderId}"
+            });
 
         public Task<PaymentCallbackDto> VerifyCallbackAsync(string rawBody, string signature)
         {
@@ -167,6 +172,28 @@ public class FulfillmentModuleTests
 
         public Task<string> GetPaymentStatusAsync(string transactionId) =>
             Task.FromResult("paid");
+    }
+
+    private sealed class FakeCartRepository : ICartRepository
+    {
+        public List<CartItem> Items { get; } = new();
+
+        public void Add(CartItem entity) => Items.Add(entity);
+        public void Update(CartItem entity) { }
+        public void Delete(CartItem entity) => Items.Remove(entity);
+        public Task<CartItem?> GetByIdAsync(int id) => Task.FromResult(Items.FirstOrDefault(i => i.Id == id));
+        public Task<IEnumerable<CartItem>> GetAllAsync() => Task.FromResult<IEnumerable<CartItem>>(Items);
+        public Task SaveAsync() => Task.CompletedTask;
+        public Task<CartItem?> GetCartItemAsync(Guid userId, int productId) =>
+            Task.FromResult(Items.FirstOrDefault(i => i.UserId == userId && i.ProductId == productId));
+        public Task DeleteCartItemsByUserIdAsync(Guid userId)
+        {
+            Items.RemoveAll(i => i.UserId == userId);
+            return Task.CompletedTask;
+        }
+        public Task<IEnumerable<CartItem>> GetCartItemsByUserIdAsync(Guid userId) =>
+            Task.FromResult<IEnumerable<CartItem>>(Items.Where(i => i.UserId == userId));
+        public Task<Product?> GetProductWithStorefrontAsync(int productId) => Task.FromResult<Product?>(null);
     }
 
     private readonly TestStore _store = new();
@@ -256,7 +283,7 @@ public class FulfillmentModuleTests
         var orderRepo = new FakeOrderRepository(_store);
         var gateway = new FakePaymentGateway();
 
-        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, gateway);
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, new FakeCartRepository(), gateway);
 
         var dto = new CreatePaymentDto
         {
@@ -283,7 +310,7 @@ public class FulfillmentModuleTests
         var orderRepo = new FakeOrderRepository(_store);
         var gateway = new FakePaymentGateway();
 
-        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, gateway);
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, new FakeCartRepository(), gateway);
 
         var dto = new CreatePaymentDto
         {
@@ -304,7 +331,7 @@ public class FulfillmentModuleTests
         var orderRepo = new FakeOrderRepository(_store);
         var gateway = new FakePaymentGateway();
 
-        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, gateway);
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, new FakeCartRepository(), gateway);
 
         var callback = new PaymentCallbackDto
         {
@@ -343,7 +370,7 @@ public class FulfillmentModuleTests
         var orderRepo = new FakeOrderRepository(_store);
         var gateway = new FakePaymentGateway();
 
-        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, gateway);
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, new FakeCartRepository(), gateway);
 
         var payment = new Payment
         {
@@ -944,11 +971,19 @@ public class FulfillmentModuleTests
     {
         var gateway = new FakePaymentGateway();
 
-        var url = await gateway.CreateCheckoutSessionAsync(1, 120m, "EGP",
-            "https://example.com/callback", "https://example.com/cancel", "user-1");
+        var session = await gateway.CreateCheckoutSessionAsync(new PaymentCheckoutRequestDto
+        {
+            ParentOrderId = 1,
+            Amount = 120m,
+            Currency = "EGP",
+            CallbackUrl = "https://example.com/callback",
+            CancelUrl = "https://example.com/cancel",
+            UserId = "user-1"
+        });
 
-        Assert.NotNull(url);
-        Assert.Contains("paymob.com", url);
+        Assert.NotNull(session.CheckoutUrl);
+        Assert.Contains("paymob.com", session.CheckoutUrl);
+        Assert.Equal("pm-1", session.PaymobOrderId);
     }
 
     [Fact]
