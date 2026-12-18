@@ -10,7 +10,7 @@
 {
     <div class="sq-card space-y-2">
         <p>@L.T("Create your storefront before choosing governorates.", "أنشئ متجرك قبل اختيار المحافظات.")</p>
-        <a href="/Storefront/Manage" class="sq-btn">@L.T("Go to storefront", "الذهاب للمتجر")</a>
+        <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="sq-btn">@L.T("Go to storefront", "الذهاب للمتجر")</a>
     </div>
 }
 else

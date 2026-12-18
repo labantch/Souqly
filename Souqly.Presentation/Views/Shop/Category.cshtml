@@ -14,9 +14,7 @@
 <section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
 
     <div class="rounded-[32px] bg-[var(--bg-rose)] p-8 sm:p-12">
-        <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">
-            Heritage Craft Collection
-        </span>
+        <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">@L.T("Heritage Craft Collection","مجموعة حرفية أصيلة")</span>
 
         <h1 class="font-editorial text-4xl sm:text-6xl font-semibold mt-2">
             @catName
@@ -27,10 +25,10 @@
     {
         @await Html.PartialAsync("_EmptyState", new
         {
-            Title = "No products in this category",
-            Message = "Artisans have not listed pieces here yet.",
-            CtaText = "Browse All",
-            CtaUrl = Url.Action("Index", "Catalog")
+            Title = L.T("No products in this category","لا توجد منتجات في هذا القسم"),
+            Message = L.T("Artisans have not listed pieces here yet.","لم يضف الصنّاع منتجات هنا بعد."),
+            CtaText = L.T("Browse all","تصفح الكل"),
+            CtaUrl = Url.Action("Index", "Shop")
         })
     }
     else
@@ -48,10 +46,10 @@
 
                 @if (currentPage > 1)
                 {
-                    <a asp-controller="Catalog" asp-action="Category"
+                    <a asp-controller="Shop" asp-action="Category"
                        asp-route-id="@categoryId" asp-route-page="@(currentPage - 1)"
                        class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
-                        ← Previous
+                        <span class="inline-block rtl:rotate-180">&larr;</span> @L.T("Previous","السابق")
                     </a>
                 }
 
@@ -63,7 +61,7 @@
                     }
                     else
                     {
-                        <a asp-controller="Catalog" asp-action="Category"
+                        <a asp-controller="Shop" asp-action="Category"
                            asp-route-id="@categoryId" asp-route-page="@p"
                            class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">
                             @p
@@ -73,10 +71,10 @@
 
                 @if (currentPage < totalPages)
                 {
-                    <a asp-controller="Catalog" asp-action="Category"
+                    <a asp-controller="Shop" asp-action="Category"
                        asp-route-id="@categoryId" asp-route-page="@(currentPage + 1)"
                        class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
-                        Next →
+                        @L.T("Next","التالي") <span class="inline-block rtl:rotate-180">&rarr;</span>
                     </a>
                 }
             </nav>

@@ -1,105 +1,234 @@
 @model Souqly.Business.DTOs.Storefronts.UpdateStorefrontDto
 
 @{
-    ViewData["Title"] = "Manage Storefront";
+    ViewData["Title"] = L.T("My Workshop", "ورشتَي");
     string? status = ViewBag.StorefrontStatus?.ToString();
     var errorMessage = ViewBag.ErrorMessage as string;
     var successMessage = TempData["SuccessMessage"] as string;
+
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var name = isArabic
+        ? (string.IsNullOrWhiteSpace(Model.NameAr) ? Model.NameEn : Model.NameAr)
+        : (string.IsNullOrWhiteSpace(Model.NameEn) ? Model.NameAr : Model.NameEn);
+    name ??= L.T("My Workshop", "ورشتَي");
+    var description = isArabic
+        ? (string.IsNullOrWhiteSpace(Model.DescriptionAr) ? Model.DescriptionEn : Model.DescriptionAr)
+        : (string.IsNullOrWhiteSpace(Model.DescriptionEn) ? Model.DescriptionAr : Model.DescriptionEn);
+    description ??= string.Empty;
+    var firstLetter = name.Length > 0 ? name.Substring(0, 1) : "S";
+
+    var options = new[]
+    {
+        new { Title = L.T("Products", "المنتجات"), Hint = L.T("Add and organize the pieces you sell.", "أضف منتجاتك ونظّمها."), Controller = "Products", Action = "Index", Icon = "◇" },
+        new { Title = L.T("Orders", "الطلبات"), Hint = L.T("Review new orders and track fulfillment.", "راجع الطلبات وتابع تجهيزها."), Controller = "Orders", Action = "Index", Icon = "↗" },
+        new { Title = L.T("Cancellations", "طلبات الإلغاء"), Hint = L.T("Review customer cancellation requests.", "راجع طلبات إلغاء العملاء."), Controller = "Cancels", Action = "Index", Icon = "↩" },
+        new { Title = L.T("Shipments", "الشحنات"), Hint = L.T("Track hand-offs and delivery progress.", "تابع تسليم الطلبات وحالة توصيلها."), Controller = "Shipments", Action = "Index", Icon = "⇢" },
+        new { Title = L.T("Special requests", "الطلبات الخاصة"), Hint = L.T("Review customer briefs, send a quote, or decline with a reason.", "راجع طلب العميل وأرسل عرض سعر أو اعتذر مع توضيح السبب."), Controller = "Customs", Action = "Index", Icon = "✳" },
+        new { Title = L.T("Earnings", "الأرباح"), Hint = L.T("Review your sales and payouts.", "راجع مبيعاتك ومستحقاتك."), Controller = "Earnings", Action = "Index", Icon = "₤" },
+        new { Title = L.T("Payouts", "المدفوعات"), Hint = L.T("Request and review your seller payouts.", "قدّم طلبات صرف أرباحك وتابعها."), Controller = "Payouts", Action = "Index", Icon = "$" },
+        new { Title = L.T("Delivery coverage", "مناطق التوصيل"), Hint = L.T("Choose where your workshop can deliver.", "اختر المناطق التي يمكنك التوصيل إليها."), Controller = "Coverage", Action = "Index", Icon = "⌖" },
+        new { Title = L.T("Seller profile", "حساب البائع"), Hint = L.T("Keep your seller account details up to date.", "حدّث بيانات حساب البائع."), Controller = "Profile", Action = "Index", Icon = "◎" }
+    };
 }
 
-<section class="py-10 max-w-2xl mx-auto px-4 space-y-4">
-
-    <div class="flex items-center justify-between gap-3">
-        <h1 class="font-editorial text-3xl font-semibold">Manage Storefront</h1>
-
-        @if (!string.IsNullOrWhiteSpace(status))
-        {
-            @await Html.PartialAsync("_StatusBadge", status)
-        }
-    </div>
-
+<main class="sq-workshop-page">
     @if (!string.IsNullOrWhiteSpace(successMessage))
     {
-        <div class="p-3 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-xs">
-            @successMessage
-        </div>
+        <div class="sq-workshop-alert sq-workshop-alert-success" role="status">@successMessage</div>
     }
-
     @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs">
-            @errorMessage
-        </div>
+        <div class="sq-workshop-alert sq-workshop-alert-error" role="alert">@errorMessage</div>
     }
-    else
-    {
-        <form asp-area="" asp-controller="Storefront" asp-action="Manage" method="post"
-              enctype="multipart/form-data"
-              class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
 
+    <header class="sq-workshop-heading">
+        <div>
+            <p class="sq-workshop-eyebrow">@L.T("SELLER STUDIO", "مساحة البائع")</p>
+            <h1>@L.T("Your workshop", "ورشتك")</h1>
+            <p>@L.T("Manage your storefront, products, and day-to-day selling from one place.", "أدر واجهة متجرك ومنتجاتك ومهام البيع اليومية من مكان واحد.")</p>
+        </div>
+        @if (Model.Id > 0)
+        {
+            <a asp-area="" asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.Id" target="_blank" rel="noopener noreferrer" class="sq-workshop-secondary-button">
+                @L.T("View public storefront", "عرض واجهة المتجر") <span aria-hidden="true">↗</span>
+            </a>
+        }
+    </header>
+
+    <section class="sq-workshop-hero" aria-label="@L.T("Storefront overview", "ملخص المتجر")">
+        <div class="sq-workshop-cover">
+            @if (!string.IsNullOrWhiteSpace(Model.BannerPath))
+            {
+                <img id="bannerPreview" src="@Model.BannerPath" alt="@L.T("Workshop cover", "غلاف الورشة")" />
+            }
+            else
+            {
+                <div id="bannerPlaceholder" class="sq-workshop-cover-placeholder"><span>Souqly</span></div>
+                <img id="bannerPreview" class="sq-workshop-hidden-preview" alt="@L.T("Workshop cover preview", "معاينة غلاف الورشة")" />
+            }
+            <div class="sq-workshop-cover-shade"></div>
+            <div class="sq-workshop-status">
+                @if (!string.IsNullOrWhiteSpace(status))
+                {
+                    @await Html.PartialAsync("_StatusBadge", status)
+                }
+            </div>
+            <span class="sq-workshop-cover-label">@L.T("STOREFRONT COVER", "غلاف المتجر")</span>
+        </div>
+        <div class="sq-workshop-profile">
+            <div class="sq-workshop-avatar" aria-hidden="true">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                {
+                    <img id="logoPreview" src="@Model.LogoPath" alt="" />
+                }
+                else
+                {
+                    <img id="logoPreview" class="sq-workshop-hidden-preview" alt="" />
+                    <span id="logoPlaceholder">@firstLetter</span>
+                }
+            </div>
+            <div class="sq-workshop-identity">
+                <p class="sq-workshop-eyebrow">@L.T("YOUR STORE", "متجرك")</p>
+                <h2 id="workshopNamePreview">@name</h2>
+                <p id="workshopDescriptionPreview">@(string.IsNullOrWhiteSpace(description) ? L.T("Add a short introduction to tell customers what you make.", "أضف نبذة قصيرة لتعرّف العملاء بما تصنعه.") : description)</p>
+            </div>
+            <div class="sq-workshop-profile-note"><span aria-hidden="true">✦</span> @L.T("Made by you, shared with everyone.", "من صنعك، ومتاح للجميع.")</div>
+        </div>
+    </section>
+
+    <section class="sq-workshop-section" aria-labelledby="workshop-shortcuts-title">
+        <div class="sq-workshop-section-heading">
+            <div><p class="sq-workshop-eyebrow">@L.T("QUICK ACCESS", "وصول سريع")</p><h2 id="workshop-shortcuts-title">@L.T("Run your workshop", "إدارة ورشتك")</h2></div>
+            <p>@L.T("Pick up where you left off.", "تابع إدارة متجرك من هنا.")</p>
+        </div>
+        <div class="sq-workshop-shortcuts">
+            @foreach (var option in options)
+            {
+                <a asp-area="Seller" asp-controller="@option.Controller" asp-action="@option.Action" class="sq-workshop-shortcut">
+                    <span class="sq-workshop-shortcut-icon" aria-hidden="true">@option.Icon</span>
+                    <span class="sq-workshop-shortcut-copy"><strong>@option.Title</strong><small>@option.Hint</small></span>
+                    <span class="sq-workshop-shortcut-arrow" aria-hidden="true">↗</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="sq-workshop-section" aria-labelledby="workshop-settings-title">
+        <div class="sq-workshop-section-heading">
+            <div><p class="sq-workshop-eyebrow">@L.T("STOREFRONT SETTINGS", "إعدادات المتجر")</p><h2 id="workshop-settings-title">@L.T("Tell your story", "عرّف العملاء بورشتك")</h2></div>
+            <p>@L.T("These details appear on your public storefront.", "تظهر هذه البيانات في واجهة متجرك العامة.")</p>
+        </div>
+
+        <form asp-area="Seller" asp-controller="Storefront" asp-action="Manage" method="post" enctype="multipart/form-data" class="sq-workshop-form">
             @Html.AntiForgeryToken()
-
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="LogoPath" />
             <input type="hidden" asp-for="BannerPath" />
 
-            <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
+            <div asp-validation-summary="All" class="sq-workshop-validation" role="alert"></div>
 
-            <div>
-                <label asp-for="NameEn" class="block font-bold mb-1">Studio Name (English)</label>
-                <input asp-for="NameEn" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-                <span asp-validation-for="NameEn" class="text-red-600"></span>
+            <div class="sq-workshop-form-section">
+                <div class="sq-workshop-form-intro"><span>01</span><div><h3>@L.T("Workshop identity", "هوية الورشة")</h3><p>@L.T("Choose a name customers will remember.", "اختر اسمًا يسهل على العملاء تذكّره.")</p></div></div>
+                <div class="sq-workshop-fields sq-workshop-fields-two">
+                    <div class="sq-workshop-field"><label asp-for="NameEn">@L.T("Name in English", "الاسم بالإنجليزية")</label><input asp-for="NameEn" autocomplete="organization" placeholder="e.g. Cedar & Clay" /><span asp-validation-for="NameEn"></span></div>
+                    <div class="sq-workshop-field"><label asp-for="NameAr">@L.T("Name in Arabic", "الاسم بالعربية")</label><input asp-for="NameAr" dir="rtl" autocomplete="organization" placeholder="مثال: خشب وطين" /><span asp-validation-for="NameAr"></span></div>
+                </div>
             </div>
 
-            <div>
-                <label asp-for="NameAr" class="block font-bold mb-1">Studio Name (Arabic)</label>
-                <input asp-for="NameAr" dir="rtl" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-                <span asp-validation-for="NameAr" class="text-red-600"></span>
+            <div class="sq-workshop-form-section">
+                <div class="sq-workshop-form-intro"><span>02</span><div><h3>@L.T("A little about your craft", "نبذة عن حرفتك")</h3><p>@L.T("A clear description helps customers find the right workshop.", "يساعد الوصف الواضح العملاء على اختيار الورشة المناسبة.")</p></div></div>
+                <div class="sq-workshop-fields">
+                    <div class="sq-workshop-field"><label asp-for="DescriptionEn">@L.T("Description in English", "الوصف بالإنجليزية")</label><textarea asp-for="DescriptionEn" rows="4" placeholder="@L.T("What do you make? What makes your work special?", "ماذا تصنع؟ وما الذي يميز عملك؟")"></textarea><span asp-validation-for="DescriptionEn"></span></div>
+                    <div class="sq-workshop-field"><label asp-for="DescriptionAr">@L.T("Description in Arabic", "الوصف بالعربية")</label><textarea asp-for="DescriptionAr" dir="rtl" rows="4" placeholder="@L.T("Write a short introduction to your workshop.", "اكتب نبذة قصيرة عن ورشتك ومنتجاتك.")"></textarea><span asp-validation-for="DescriptionAr"></span></div>
+                </div>
             </div>
 
-            <div>
-                <label asp-for="DescriptionEn" class="block font-bold mb-1">Description (English)</label>
-                <textarea asp-for="DescriptionEn" rows="3" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
-                <span asp-validation-for="DescriptionEn" class="text-red-600"></span>
+            <div class="sq-workshop-form-section">
+                <div class="sq-workshop-form-intro"><span>03</span><div><h3>@L.T("Make it yours", "أضف لمستك")</h3><p>@L.T("Use clear images that represent your workshop.", "استخدم صورًا واضحة تعبّر عن ورشتك.")</p></div></div>
+                <div class="sq-workshop-fields sq-workshop-fields-two">
+                    <div class="sq-workshop-field"><label asp-for="LogoFile">@L.T("Workshop logo", "شعار الورشة")</label><label class="sq-workshop-upload" for="LogoFile"><span class="sq-workshop-upload-icon">＋</span><span><strong>@L.T("Choose a logo image", "اختر صورة للشعار")</strong><small>@L.T("Square images work best", "يفضّل استخدام صورة مربعة")</small><span id="logoFileName" class="sq-workshop-file-name"></span></span></label><input asp-for="LogoFile" type="file" accept="image/*" class="sq-workshop-file-input" /><span asp-validation-for="LogoFile"></span></div>
+                    <div class="sq-workshop-field"><label asp-for="BannerFile">@L.T("Cover image", "صورة الغلاف")</label><label class="sq-workshop-upload" for="BannerFile"><span class="sq-workshop-upload-icon">＋</span><span><strong>@L.T("Choose a cover image", "اختر صورة للغلاف")</strong><small>@L.T("A wide image works best", "يفضّل استخدام صورة عريضة")</small><span id="bannerFileName" class="sq-workshop-file-name"></span></span></label><input asp-for="BannerFile" type="file" accept="image/*" class="sq-workshop-file-input" /><span asp-validation-for="BannerFile"></span></div>
+                </div>
             </div>
 
-            <div>
-                <label asp-for="DescriptionAr" class="block font-bold mb-1">Description (Arabic)</label>
-                <textarea asp-for="DescriptionAr" dir="rtl" rows="3" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
-                <span asp-validation-for="DescriptionAr" class="text-red-600"></span>
+            <div class="sq-workshop-custom-requests">
+                <div><strong>@L.T("Custom requests", "الطلبات الخاصة")</strong><p>@L.T("Let customers ask for a personalized or made-to-order item.", "اسمح للعملاء بطلب منتج مخصص أو مصنوع حسب رغبتهم.")</p></div>
+                <label class="sq-workshop-switch"><input asp-for="AcceptsCustomRequests" /><span aria-hidden="true"></span><span class="sq-workshop-switch-label">@L.T("Accept requests", "قبول الطلبات")</span></label>
             </div>
 
-            <div>
-                <label class="block font-bold mb-1">Logo</label>
-                @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
-                {
-                    <img src="@Model.LogoPath" alt="Current logo"
-                         class="w-20 h-20 object-cover rounded-2xl border border-[var(--border-sand)] mb-2" />
-                }
-                <input type="file" asp-for="LogoFile" accept="image/*"
-                       class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
-                <span asp-validation-for="LogoFile" class="text-red-600"></span>
-            </div>
-
-            <div>
-                <label class="block font-bold mb-1">Banner</label>
-                @if (!string.IsNullOrWhiteSpace(Model.BannerPath))
-                {
-                    <img src="@Model.BannerPath" alt="Current banner"
-                         class="w-full h-28 object-cover rounded-2xl border border-[var(--border-sand)] mb-2" />
-                }
-                <input type="file" asp-for="BannerFile" accept="image/*"
-                       class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
-                <span asp-validation-for="BannerFile" class="text-red-600"></span>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <input asp-for="AcceptsCustomRequests" type="checkbox" />
-                <label asp-for="AcceptsCustomRequests" class="font-bold">Accept custom requests</label>
-            </div>
-
-            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white font-bold">Save</button>
+            <footer class="sq-workshop-form-footer">
+                <span>@L.T("Your changes will be visible on your public storefront.", "ستظهر التغييرات على واجهة متجرك العامة.")</span>
+                <button type="submit" class="sq-workshop-primary-button"><span aria-hidden="true">✓</span> @L.T("Save workshop", "حفظ التغييرات")</button>
+            </footer>
         </form>
-    }
+    </section>
+</main>
 
-</section>
+@section Styles {
+<style>
+.sq-workshop-page{max-width:1120px;margin:0 auto;padding:2.4rem clamp(1rem,3vw,2rem) 4rem;display:grid;gap:2.5rem;color:var(--text-primary)}
+.sq-workshop-heading,.sq-workshop-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem}
+.sq-workshop-heading h1,.sq-workshop-section-heading h2{margin:0;font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-size:clamp(2rem,4vw,3rem);line-height:1.05;font-weight:600;letter-spacing:-.025em}
+.sq-workshop-heading>div>p:last-child,.sq-workshop-section-heading>p{max-width:38rem;margin:.55rem 0 0;color:var(--text-secondary);font-size:.88rem;line-height:1.65}
+.sq-workshop-eyebrow{margin:0 0 .4rem;color:var(--accent-terracotta);font-size:.65rem;font-weight:800;letter-spacing:.16em}
+.sq-workshop-primary-button,.sq-workshop-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:2.8rem;padding:.7rem 1.1rem;border-radius:999px;text-decoration:none;font-size:.77rem;font-weight:700;transition:transform .18s,background .18s,border-color .18s}
+.sq-workshop-primary-button{border:0;background:var(--accent-terracotta);color:#fff;cursor:pointer}.sq-workshop-primary-button:hover{background:#821e0f;transform:translateY(-1px)}
+.sq-workshop-secondary-button{flex:none;border:1px solid var(--border-sand);background:var(--bg-surface);color:var(--text-primary)}.sq-workshop-secondary-button:hover{border-color:var(--accent-terracotta);color:var(--accent-terracotta)}
+.sq-workshop-hero,.sq-workshop-form{overflow:hidden;border:1px solid var(--border-sand);border-radius:24px;background:var(--bg-surface);box-shadow:0 12px 35px rgba(58,42,37,.045)}
+.sq-workshop-cover{position:relative;height:clamp(150px,24vw,250px);overflow:hidden;background:linear-gradient(120deg,#d9c6ae,#eee4d6 52%,#b6a087)}
+.sq-workshop-cover>img:not(.sq-workshop-hidden-preview){width:100%;height:100%;object-fit:cover}.sq-workshop-cover-placeholder{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(ellipse at 75% 20%,rgba(255,255,255,.65),transparent 34%),linear-gradient(120deg,#e4d6c6,#c8b39b 50%,#e9e0d5)}.sq-workshop-cover-placeholder span{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(3rem,8vw,6rem);font-weight:600;color:rgba(102,22,10,.18);letter-spacing:.08em}
+.sq-workshop-cover-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.45));pointer-events:none}.sq-workshop-status{position:absolute;inset-block-start:1rem;inset-inline-end:1rem}.sq-workshop-cover-label{position:absolute;inset-block-end:1rem;inset-inline-start:1.25rem;color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.14em;text-shadow:0 1px 5px rgba(0,0,0,.3)}
+.sq-workshop-profile{display:flex;align-items:center;gap:1.15rem;padding:1.2rem clamp(1rem,3vw,2rem) 1.5rem}.sq-workshop-avatar{position:relative;display:grid;place-items:center;flex:none;width:5.25rem;height:5.25rem;margin-top:-3.3rem;border:4px solid var(--bg-surface);border-radius:20px;background:var(--bg-sand);box-shadow:0 5px 18px rgba(45,30,24,.12);overflow:hidden;color:var(--accent-terracotta);font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;font-weight:700}.sq-workshop-avatar img{width:100%;height:100%;object-fit:cover}.sq-workshop-identity{min-width:0;flex:1}.sq-workshop-identity .sq-workshop-eyebrow{margin-bottom:.12rem}.sq-workshop-identity h2{margin:0;font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-size:1.65rem;line-height:1.15}.sq-workshop-identity>p:last-child{margin:.25rem 0 0;color:var(--text-secondary);font-size:.78rem;line-height:1.5}.sq-workshop-profile-note{align-self:center;color:var(--text-muted);font-size:.72rem}.sq-workshop-profile-note span{color:var(--accent-terracotta)}.sq-workshop-hidden-preview{display:none!important}
+.sq-workshop-section{display:grid;gap:1.15rem}.sq-workshop-section-heading h2{font-size:clamp(1.65rem,3vw,2.2rem)}.sq-workshop-section-heading>p{margin:0;text-align:end;font-size:.76rem}
+.sq-workshop-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.sq-workshop-shortcut{display:flex;align-items:center;gap:.85rem;min-width:0;padding:1rem;border:1px solid var(--border-sand);border-radius:18px;background:var(--bg-surface);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}.sq-workshop-shortcut:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent-terracotta) 45%,var(--border-sand));box-shadow:0 9px 24px rgba(58,42,37,.07)}.sq-workshop-shortcut-icon{display:grid;place-items:center;flex:none;width:2.6rem;height:2.6rem;border-radius:13px;background:var(--bg-sand);color:var(--accent-terracotta);font-size:1.1rem}.sq-workshop-shortcut-copy{display:grid;gap:.2rem;min-width:0}.sq-workshop-shortcut-copy strong{font-size:.82rem}.sq-workshop-shortcut-copy small{color:var(--text-secondary);font-size:.68rem;line-height:1.4}.sq-workshop-shortcut-arrow{margin-inline-start:auto;color:var(--text-muted);font-size:.8rem}.sq-workshop-shortcut:focus-visible,.sq-workshop-primary-button:focus-visible,.sq-workshop-secondary-button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent-terracotta) 45%,transparent);outline-offset:3px}
+.sq-workshop-form{padding:0 clamp(1rem,3vw,2rem)}.sq-workshop-form-section{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.6fr);gap:2rem;padding:1.65rem 0;border-bottom:1px solid var(--border-sand)}.sq-workshop-form-intro{display:flex;align-items:flex-start;gap:.75rem}.sq-workshop-form-intro>span{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--bg-sand);color:var(--accent-terracotta);font-size:.67rem;font-weight:800}.sq-workshop-form-intro h3{margin:.1rem 0 .3rem;font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-size:1.25rem;line-height:1.15}.sq-workshop-form-intro p{margin:0;color:var(--text-muted);font-size:.7rem;line-height:1.5}.sq-workshop-fields{display:grid;gap:1rem}.sq-workshop-fields-two{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-workshop-field{display:grid;align-content:start;gap:.38rem;min-width:0}.sq-workshop-field>label:first-child{color:var(--text-secondary);font-size:.72rem;font-weight:700}.sq-workshop-field input:not([type=file]),.sq-workshop-field textarea{width:100%;box-sizing:border-box;padding:.75rem .85rem;border:1px solid var(--border-sand);border-radius:12px;background:var(--bg-main);color:var(--text-primary);font:inherit;font-size:.8rem;transition:border-color .18s,box-shadow .18s}.sq-workshop-field textarea{resize:vertical;min-height:6rem;line-height:1.6}.sq-workshop-field input:focus,.sq-workshop-field textarea:focus{outline:0;border-color:var(--accent-terracotta);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-terracotta) 12%,transparent)}.sq-workshop-field input::placeholder,.sq-workshop-field textarea::placeholder{color:var(--text-muted);opacity:.75}.sq-workshop-field>span[data-valmsg-for]{min-height:.65rem;color:var(--accent-terracotta);font-size:.68rem}.sq-workshop-upload{display:flex;align-items:center;gap:.75rem;min-height:5rem;padding:.75rem;border:1px dashed color-mix(in srgb,var(--text-muted) 45%,var(--border-sand));border-radius:14px;background:var(--bg-main);cursor:pointer;transition:border-color .18s,background .18s}.sq-workshop-upload:hover{border-color:var(--accent-terracotta);background:color-mix(in srgb,var(--bg-sand) 45%,var(--bg-main))}.sq-workshop-upload-icon{display:grid;place-items:center;flex:none;width:2.35rem;height:2.35rem;border-radius:12px;background:var(--bg-surface);color:var(--accent-terracotta);font-size:1.2rem}.sq-workshop-upload>span:last-child{display:grid;gap:.15rem}.sq-workshop-upload strong{font-size:.73rem}.sq-workshop-upload small,.sq-workshop-file-name{color:var(--text-muted);font-size:.65rem}.sq-workshop-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}.sq-workshop-file-input:focus-visible+span{outline:2px solid var(--accent-terracotta)}
+.sq-workshop-custom-requests{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--border-sand)}.sq-workshop-custom-requests strong{font-size:.82rem}.sq-workshop-custom-requests p{margin:.25rem 0 0;color:var(--text-secondary);font-size:.72rem;line-height:1.5}.sq-workshop-switch{display:flex;align-items:center;gap:.55rem;cursor:pointer}.sq-workshop-switch input{position:absolute;opacity:0;width:1px;height:1px}.sq-workshop-switch>span[aria-hidden]{position:relative;width:2.5rem;height:1.4rem;border-radius:99px;background:var(--border-sand);transition:background .2s}.sq-workshop-switch>span[aria-hidden]:after{content:"";position:absolute;top:.18rem;inset-inline-start:.18rem;width:1.04rem;height:1.04rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .2s}.sq-workshop-switch input:checked~span[aria-hidden]{background:var(--accent-terracotta)}.sq-workshop-switch input:checked~span[aria-hidden]:after{transform:translateX(1.1rem)}.sq-workshop-switch input:focus-visible~span[aria-hidden]{outline:3px solid color-mix(in srgb,var(--accent-terracotta) 35%,transparent);outline-offset:2px}.sq-workshop-switch-label{font-size:.7rem;font-weight:700;white-space:nowrap}
+.sq-workshop-form-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0}.sq-workshop-form-footer>span{color:var(--text-muted);font-size:.68rem}.sq-workshop-validation.validation-summary-valid{display:none}.sq-workshop-validation.validation-summary-errors{display:block}.sq-workshop-validation:not(:empty){margin-top:1rem;padding:.75rem 1rem;border:1px solid color-mix(in srgb,var(--accent-terracotta) 28%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bg-rose) 40%,var(--bg-surface));color:var(--accent-terracotta);font-size:.76rem}.sq-workshop-validation ul{margin:.2rem 0;padding-inline-start:1.2rem}.sq-workshop-alert{padding:.85rem 1rem;border:1px solid;border-radius:14px;font-size:.8rem}.sq-workshop-alert-success{border-color:#aac8a1;background:color-mix(in srgb,var(--bg-sage) 60%,var(--bg-surface));color:var(--text-sage)}.sq-workshop-alert-error{border-color:color-mix(in srgb,var(--accent-terracotta) 35%,transparent);background:color-mix(in srgb,var(--bg-rose) 45%,var(--bg-surface));color:var(--accent-terracotta)}
+[dir="rtl"] .sq-workshop-heading h1,[dir="rtl"] .sq-workshop-section-heading h2,[dir="rtl"] .sq-workshop-form-intro h3,[dir="rtl"] .sq-workshop-identity h2{font-family:'Amiri','Cormorant Garamond',serif}[dir="rtl"] .sq-workshop-profile-note{margin-inline-start:auto}
+@@media(max-width:850px){.sq-workshop-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-workshop-form-section{grid-template-columns:1fr;gap:1rem}.sq-workshop-section-heading{align-items:flex-start;flex-direction:column;gap:.3rem}.sq-workshop-section-heading>p{text-align:start}}
+@@media(max-width:600px){.sq-workshop-page{gap:1.8rem;padding-top:1.5rem}.sq-workshop-heading{align-items:flex-start;flex-direction:column}.sq-workshop-heading .sq-workshop-secondary-button{align-self:flex-start}.sq-workshop-profile{align-items:flex-start;flex-wrap:wrap}.sq-workshop-avatar{width:4.4rem;height:4.4rem;margin-top:-2.8rem}.sq-workshop-identity{padding-top:.15rem}.sq-workshop-profile-note{width:100%;margin:0!important}.sq-workshop-shortcuts,.sq-workshop-fields-two{grid-template-columns:1fr}.sq-workshop-shortcut{padding:.85rem}.sq-workshop-form-section{padding:1.25rem 0}.sq-workshop-custom-requests,.sq-workshop-form-footer{align-items:flex-start;flex-direction:column}.sq-workshop-form-footer .sq-workshop-primary-button{width:100%}.sq-workshop-switch{align-self:flex-start}}
+</style>
+}
+
+@section Scripts {
+<script>
+(() => {
+    const setPreview = (inputId, previewId, placeholderId, fileNameId) => {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        const placeholder = placeholderId ? document.getElementById(placeholderId) : null;
+        const fileName = document.getElementById(fileNameId);
+        if (!input || !preview) return;
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (fileName) fileName.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = event => {
+                preview.src = event.target.result;
+                preview.classList.remove('sq-workshop-hidden-preview');
+                if (placeholder) placeholder.hidden = true;
+            };
+            reader.readAsDataURL(file);
+        });
+    };
+    setPreview('LogoFile', 'logoPreview', 'logoPlaceholder', 'logoFileName');
+    setPreview('BannerFile', 'bannerPreview', 'bannerPlaceholder', 'bannerFileName');
+
+    const nameEn = document.getElementById('NameEn');
+    const nameAr = document.getElementById('NameAr');
+    const descriptionEn = document.getElementById('DescriptionEn');
+    const descriptionAr = document.getElementById('DescriptionAr');
+    const namePreview = document.getElementById('workshopNamePreview');
+    const descriptionPreview = document.getElementById('workshopDescriptionPreview');
+    const isArabic = document.documentElement.lang.toLowerCase().startsWith('ar');
+    const syncText = () => {
+        const name = isArabic ? (nameAr?.value || nameEn?.value) : (nameEn?.value || nameAr?.value);
+        const description = isArabic ? (descriptionAr?.value || descriptionEn?.value) : (descriptionEn?.value || descriptionAr?.value);
+        if (namePreview && name) namePreview.textContent = name;
+        if (descriptionPreview && description) descriptionPreview.textContent = description;
+    };
+    [nameEn, nameAr, descriptionEn, descriptionAr].forEach(input => input?.addEventListener('input', syncText));
+})();
+</script>
+}

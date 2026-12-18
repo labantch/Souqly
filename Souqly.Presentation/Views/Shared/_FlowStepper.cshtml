@@ -7,21 +7,22 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-1.5 text-[11px] flex items-center gap-1 overflow-x-auto">
 @if (area == "customer")
 {
-    <a asp-controller="Catalog" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">1. Browse</a><span class="text-[var(--text-muted)]/50">·</span>
-    <a asp-controller="Cart" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">2. Basket</a><span class="text-[var(--text-muted)]/50">·</span>
-    <a asp-controller="Checkout" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">3. Checkout</a><span class="text-[var(--text-muted)]/50">·</span>
-    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">4. Orders</a>
+    <a asp-controller="Catalog" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">1. @L.T("Browse", "تصفح")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-controller="Cart" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">2. @L.T("Basket", "سلة")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-controller="Checkout" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">3. @L.T("Checkout", "إتمام الشراء")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">4. @L.T("Orders", "الطلبات")</a>
 }
 else if (area == "seller")
 {
-    <a asp-area="" asp-controller="Products" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">1. Catalog</a><span class="text-[var(--text-muted)]/50">·</span>
-    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">2. Orders</a>
+    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">1. @L.T("My Workshop", "ورشتَي")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">2. @L.T("Products", "المنتجات")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]">3. @L.T("Orders", "الطلبات")</a>
 }
 else if (area == "hub")
 {
-    <a href="/hub/inbox" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">1. Expected</a><span class="text-[var(--text-muted)]/50">·</span>
-    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">2. Receive</span><span class="text-[var(--text-muted)]/50">·</span>
-    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">3. QC</span>
+    <a href="/hub/inbox" class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">1. @L.T("Expected", "الانتظار")</a><span class="text-[var(--text-muted)]/50">·</span>
+    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">2. @L.T("Receive", "التسليم")</span><span class="text-[var(--text-muted)]/50">·</span>
+    <span class="px-2.5 py-0.5 rounded-full text-[var(--text-muted)]">3. @L.T("QC", "الجودة")</span>
 }
 </div>
 }

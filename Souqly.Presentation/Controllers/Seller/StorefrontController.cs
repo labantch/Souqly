@@ -1,4 +1,4 @@
-﻿
+
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -9,8 +9,7 @@ using Souqly.Business.Interfaces.Services.Catalog;
 namespace Souqly.Presentation.Controllers.Seller;
 
 [Area("Seller")]
-
-//[Authorize(Roles = "Seller")]
+[Authorize(Roles = "Seller")]
 public class StorefrontController : Controller
 {
     private readonly IStorefrontService _storefrontService;
@@ -35,15 +34,11 @@ public class StorefrontController : Controller
         if (userId == Guid.Empty)
             return Challenge();
 
-        var storefront =
-            await _storefrontService.GetBySellerUserIdAsync(userId);
-
+        var storefront = await _storefrontService.GetBySellerUserIdAsync(userId);
         if (storefront == null)
         {
-            ViewBag.ErrorMessage =
-                "No storefront found for your account.";
-
-            return View(new UpdateStorefrontDto());
+            storefront = await _storefrontService.EnsureForSellerAsync(userId);
+            TempData["SuccessMessage"] = "Your workshop was created. Complete your store details below.";
         }
 
         ViewBag.StorefrontStatus = storefront.Status;
@@ -60,7 +55,7 @@ public class StorefrontController : Controller
             AcceptsCustomRequests = storefront.AcceptsCustomRequests
         };
 
-        return View(model);
+        return View("~/Views/Areas/Seller/Views/Storefront/Manage.cshtml", model);
     }
 
     [HttpPost]
@@ -76,7 +71,7 @@ public class StorefrontController : Controller
         if (!ModelState.IsValid)
         {
             await LoadCurrentStorefrontInfoAsync(model, userId);
-            return View(model);
+            return View("~/Views/Areas/Seller/Views/Storefront/Manage.cshtml", model);
         }
 
         try
@@ -117,7 +112,7 @@ public class StorefrontController : Controller
 
         await LoadCurrentStorefrontInfoAsync(model, userId);
 
-        return View(model);
+        return View("~/Views/Areas/Seller/Views/Storefront/Manage.cshtml", model);
     }
 
     private async Task LoadCurrentStorefrontInfoAsync(

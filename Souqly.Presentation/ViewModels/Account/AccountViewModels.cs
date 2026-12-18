@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Souqly.Business.DTOs.Identity;
 
 namespace Souqly.Presentation.ViewModels.Account;
@@ -52,6 +53,15 @@ public sealed class ProfileViewModel
     [RegularExpression(Msg.PhonePattern, ErrorMessage = Msg.Phone)] public string? Phone { get; set; }
     public string Email { get; set; } = "";
     public DateTime MemberSince { get; set; }
+    public string Role { get; set; } = "";
+    public bool EmailConfirmed { get; set; }
+    public string? ProfileImagePath { get; set; }
+}
+
+public sealed class ProfilePageViewModel
+{
+    public ProfileViewModel Profile { get; set; } = new();
+    public ChangePasswordViewModel Password { get; set; } = new();
 }
 
 public sealed class ChangePasswordViewModel
@@ -85,6 +95,10 @@ public sealed class SellerApplyViewModel
     [Required(ErrorMessage = Msg.Required), StringLength(200, ErrorMessage = Msg.TooLong)] public string BusinessName { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), StringLength(1000, ErrorMessage = Msg.TooLong)] public string Description { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PhonePattern, ErrorMessage = Msg.Phone)] public string Phone { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), StringLength(30, ErrorMessage = Msg.TooLong)] public string NationalId { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), StringLength(250, ErrorMessage = Msg.TooLong)] public string Location { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required)] public IFormFile? NationalIdFront { get; set; }
+    [Required(ErrorMessage = Msg.Required)] public IFormFile? NationalIdBack { get; set; }
 }
 
 public sealed class SellerApplyPageViewModel

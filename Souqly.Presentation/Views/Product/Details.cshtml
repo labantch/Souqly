@@ -10,200 +10,406 @@
     var reviews = ViewBag.Reviews as IEnumerable<Souqly.Business.DTOs.Reviews.ReviewDto>
                   ?? Enumerable.Empty<Souqly.Business.DTOs.Reviews.ReviewDto>();
     var sellerOrderId = ViewBag.SellerOrderId as int?;
+    var lowStock = Model != null && Model.Stock > 0 && Model.Stock <= 3;
     ViewData["Title"] = title;
 }
 
-<section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+<section class="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
 @if (Model == null)
 {
     @await Html.PartialAsync("_EmptyState", new
     {
-        Title = "Product not found",
-        Message = "This piece is unavailable or was removed.",
-        CtaText = "Back to Shop",
+        Title = L.T("Product not found", "المنتج غير موجود"),
+        Message = L.T("This piece is unavailable or was removed.", "هذه القطعة غير متاحة أو تمت إزالتها."),
+        CtaText = L.T("Back to Shop", "العودة للمتجر"),
         CtaUrl = Url.Action("Index", "Catalog")
     })
 }
 else
 {
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-        <div class="space-y-3">
-            <div class="rounded-[32px] overflow-hidden bg-[var(--bg-sand)] aspect-[4/5]">
-                @if (!string.IsNullOrEmpty(img))
-                {
-                    <img id="mainProductImage" src="@img" alt="@title" class="w-full h-full object-cover" />
-                }
-            </div>
+    <div class="space-y-14 sm:space-y-16">
 
-            @if (Model.ImagePaths is { Count: > 1 })
-            {
-                <div class="flex gap-2 overflow-x-auto pb-1">
-                    @foreach (var thumb in Model.ImagePaths)
+        <!-- Breadcrumb -->
+        <nav class="text-xs sm:text-sm text-[var(--text-muted)] flex flex-wrap items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-[var(--accent-terracotta)] transition-colors">@L.T("Home", "الرئيسية")</a>
+            <span class="text-[var(--border-sand)]">/</span>
+            <a asp-controller="Catalog" asp-action="Index" class="hover:text-[var(--accent-terracotta)] transition-colors">@L.T("Shop", "المتجر")</a>
+            <span class="text-[var(--border-sand)]">/</span>
+            <span class="text-[var(--text-primary)] font-semibold">@title</span>
+        </nav>
+
+        <!-- Product hero -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+
+            <!-- Gallery -->
+            <div class="space-y-4 lg:sticky lg:top-6">
+                <div class="group relative rounded-[32px] overflow-hidden bg-[var(--bg-sand)] border border-[var(--border-sand)] shadow-[0_20px_50px_rgba(58,42,37,.08)] aspect-[4/5]">
+                    @if (!string.IsNullOrEmpty(img))
                     {
-                        <img src="@thumb" alt="@title"
-                             onclick="document.getElementById('mainProductImage').src = this.src;"
-                             class="w-16 h-16 rounded-2xl object-cover cursor-pointer border border-[var(--border-sand)]" />
+                        <img id="mainProductImage" src="@img" alt="@title" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
                     }
-                </div>
-            }
-        </div>
-
-        <div class="space-y-4">
-            <nav class="text-xs text-[var(--text-muted)]">
-                <a asp-controller="Catalog" asp-action="Index" class="hover:underline">Shop</a>
-                <span> / </span>
-                <span class="text-[var(--text-primary)] font-semibold">@title</span>
-            </nav>
-
-            @if (!string.IsNullOrEmpty(storeName))
-            {
-                <p class="text-xs text-[var(--text-secondary)]">
-                    <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.StorefrontId" class="hover:underline font-semibold">
-                        @storeName
-                    </a>
-                    @if (Model.ReviewsCount > 0)
+                    else
                     {
-                        <span> · ★ @Model.AverageRating.ToString("0.0") (@Model.ReviewsCount)</span>
-                    }
-                </p>
-            }
-
-            <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">@title</h1>
-            <span class="font-editorial text-3xl font-bold text-[var(--accent-terracotta)]">@Model.Price.ToString("0.00") EGP</span>
-
-            <div class="flex flex-wrap gap-3 text-xs text-[var(--text-secondary)] pt-1">
-                <span class="px-3 py-1 rounded-full bg-[var(--bg-sand)]">
-                    @Model.FulfillmentType · Prep: @Model.PrepDays @(Model.PrepDays == 1 ? "day" : "days")
-                </span>
-                <span class="px-3 py-1 rounded-full bg-[var(--bg-sand)]">
-                    @(Model.Stock > 0 ? $"In Stock ({Model.Stock})" : "Out of Stock")
-                </span>
-            </div>
-
-            @if (!string.IsNullOrEmpty(desc))
-            {
-                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@desc</p>
-            }
-
-            @if (Model.Attributes is { Count: > 0 })
-            {
-                <div class="pt-2 space-y-1 text-xs">
-                    @foreach (var attr in Model.Attributes)
-                    {
-                        <div class="flex gap-2">
-                            <span class="font-semibold">@attr.Name:</span>
-                            <span class="text-[var(--text-secondary)]">@attr.Value</span>
+                        <div class="w-full h-full flex items-center justify-center bg-[linear-gradient(180deg,#F6F1EA,#EDE3D8)] text-[var(--text-muted)]">
+                            <span class="font-editorial text-4xl">Souqly</span>
                         </div>
                     }
+
+                    @if (lowStock)
+                    {
+                        <span class="absolute top-4 start-4 px-3 py-1.5 rounded-full bg-[var(--bg-surface)]/92 border border-[var(--border-sand)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent-terracotta)] shadow-sm">
+                            @L.T("Low stock", "كمية محدودة")
+                        </span>
+                    }
+                    else if (Model.Stock <= 0)
+                    {
+                        <span class="absolute top-4 start-4 px-3 py-1.5 rounded-full bg-[#2B1D19]/80 text-[#FFFDFA] text-[10px] font-bold uppercase tracking-[0.14em] shadow-sm">
+                            @L.T("Out of stock", "غير متوفر")
+                        </span>
+                    }
                 </div>
-            }
 
-            <div class="flex flex-wrap gap-3 pt-3">
-                <form asp-controller="Cart" asp-action="Add" method="post" class="inline">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="productId" value="@Model.Id" />
-                    <button type="submit" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3 text-sm"
-                            @(Model.Stock <= 0 ? "disabled" : "")>
-                        <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
-                        <span class="relative z-10">Add to Basket · @Model.Price.ToString("0.00") EGP</span>
-                    </button>
-                </form>
-
-                @if (acceptsCustom)
+                @if (Model.ImagePaths is { Count: > 1 })
                 {
-                    <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
-                       asp-route-storeId="@Model.StorefrontId" asp-route-productId="@Model.Id"
-                       class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)] inline-flex items-center">
-                        Request custom version
-                    </a>
+                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                        @for (var i = 0; i < Model.ImagePaths.Count; i++)
+                        {
+                            var thumb = Model.ImagePaths[i];
+                            var isMain = i == 0;
+                            <button type="button"
+                                    onclick="(function(btn){var main=document.getElementById('mainProductImage'); if(main){main.src='@thumb';} document.querySelectorAll('.product-thumb-btn').forEach(function(b){b.classList.remove('ring-2','ring-[#66160a]','border-[#66160a]'); b.classList.add('border-[var(--border-sand)]');}); btn.classList.add('ring-2','ring-[#66160a]','border-[#66160a]'); btn.classList.remove('border-[var(--border-sand)]');})(this)"
+                                    class="product-thumb-btn rounded-2xl overflow-hidden border bg-[var(--bg-sand)] aspect-square transition-all duration-200 hover:opacity-90 @(isMain ? "ring-2 ring-[#66160a] border-[#66160a]" : "border-[var(--border-sand)]")"
+                                    aria-label="@L.T("View image", "عرض الصورة") @(i + 1)">
+                                <img src="@thumb" alt="@title" class="w-full h-full object-cover" loading="lazy" />
+                            </button>
+                        }
+                    </div>
                 }
             </div>
-        </div>
-    </div>
 
-    <div class="pt-8 border-t border-[var(--border-sand)] space-y-4">
-            <h2 class="font-editorial text-2xl font-semibold">Reviews (@Model.ReviewsCount)</h2>
+            <!-- Info -->
+            <div class="space-y-6">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm">
+                        @if (!string.IsNullOrEmpty(storeName))
+                        {
+                            <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.StorefrontId"
+                               class="font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] underline decoration-[var(--border-sand)] underline-offset-4 transition-colors">
+                                @storeName
+                            </a>
+                        }
+                        @if (Model.ReviewsCount > 0)
+                        {
+                            <span class="text-[var(--text-muted)]">·</span>
+                            <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                                <span class="text-[var(--accent-terracotta)]">★</span>
+                                <span class="font-semibold text-[var(--text-primary)]">@Model.AverageRating.ToString("0.0")</span>
+                                <span>(@Model.ReviewsCount @L.T(Model.ReviewsCount == 1 ? "review" : "reviews", Model.ReviewsCount == 1 ? "مراجعة" : "مراجعات"))</span>
+                            </span>
+                        }
+                    </div>
+
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
+                        @L.T("Handmade piece", "قطعة يدوية")
+                    </p>
+
+                    <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[0.95] text-[var(--text-primary)]">
+                        @title
+                    </h1>
+
+                    <div class="flex flex-wrap items-end gap-3 pt-1">
+                        <span class="font-editorial text-3xl sm:text-4xl font-bold text-[var(--accent-terracotta)]">@Model.Price.ToString("0.00") EGP</span>
+                        @if (Model.Stock > 0)
+                        {
+                            <span class="text-xs text-[var(--text-muted)] pb-1.5">@L.T("VAT included where applicable", "شامل الضريبة عند التطبيق")</span>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(desc))
+                {
+                    <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">@desc</p>
+                }
+
+                <div class="flex flex-wrap gap-2.5">
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)] text-xs text-[var(--text-secondary)]">
+                        <span class="font-semibold text-[var(--text-primary)]">@L.T("Fulfillment", "التجهيز")</span>
+                        <span>@Model.FulfillmentType</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)] text-xs text-[var(--text-secondary)]">
+                        <span class="font-semibold text-[var(--text-primary)]">@L.T("Prep", "التحضير")</span>
+                        <span>@Model.PrepDays @(Model.PrepDays == 1 ? L.T("day", "يوم") : L.T("days", "أيام"))</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)] text-xs text-[var(--text-secondary)]">
+                        <span class="font-semibold text-[var(--text-primary)]">@L.T("Availability", "التوفر")</span>
+                        @if (Model.Stock > 0)
+                        {
+                            <span>@L.T("In stock", "متوفر") (@Model.Stock)</span>
+                            @if (lowStock)
+                            {
+                                <span class="text-[var(--accent-terracotta)] font-semibold">· @L.T("Low stock", "كمية محدودة")</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-[var(--accent-terracotta)] font-semibold">@L.T("Out of stock", "غير متوفر")</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="pt-2 space-y-4 border-t border-[var(--border-sand)]">
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Id" />
+
+                        <div class="flex flex-wrap items-end gap-4">
+                            <div class="w-28">
+                                <label for="quantity" class="block text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">@L.T("Quantity", "الكمية")</label>
+                                <input id="quantity" name="quantity" type="number" value="1" min="1" max="@(Model.Stock > 0 ? (Model.Stock < 99 ? Model.Stock : 99) : 99)"
+                                       class="w-full px-4 py-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[#66160a]/20 focus:border-[#66160a]"
+                                       disabled="@(Model.Stock <= 0)" />
+                            </div>
+
+                            <div class="flex-1 min-w-[220px]">
+                                <button type="submit" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3.5 text-sm w-full sm:w-auto min-w-[240px]"
+                                        disabled="@(Model.Stock <= 0)">
+                                    <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+                                    <span class="relative z-10 inline-flex items-center gap-2">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="M6 7h12l1 13H5L6 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                            <path d="M9 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                        </svg>
+                                        <span>@(Model.Stock > 0 ? L.T("Add to basket", "أضف إلى السلة") : L.T("Out of stock", "غير متوفر"))</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if (acceptsCustom)
+                    {
+                        <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
+                           asp-route-storeId="@Model.StorefrontId" asp-route-productId="@Model.Id"
+                           class="inline-flex items-center justify-center px-6 py-3 rounded-full border border-[var(--border-sand)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">
+                            @L.T("Request a custom version", "اطلب نسخة مخصصة")
+                        </a>
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-4">
+                        <p class="font-editorial text-lg font-semibold text-[var(--text-primary)]">@L.T("Handmade", "صناعة يدوية")</p>
+                        <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">@L.T("Crafted by an independent workshop.", "مصنوعة على يد ورشة مستقلة.")</p>
+                    </div>
+                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-4">
+                        <p class="font-editorial text-lg font-semibold text-[var(--text-primary)]">@L.T("Quality checked", "فحص جودة")</p>
+                        <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">@L.T("Reviewed before it reaches you.", "تُراجع قبل أن تصل إليك.")</p>
+                    </div>
+                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-4">
+                        <p class="font-editorial text-lg font-semibold text-[var(--text-primary)]">@L.T("Made to matter", "مصنوعة بعناية")</p>
+                        <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">@L.T("Every piece supports local makers.", "كل قطعة تدعم صناعًا محليين.")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details / attributes -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-10 border-t border-[var(--border-sand)]">
+            <div class="lg:col-span-4">
+                <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-3">@L.T("The details", "التفاصيل")</p>
+                <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] leading-tight">@L.T("Made with care, made for you.", "صُنعت بعناية، صُنعت لك.")</h2>
+            </div>
+            <div class="lg:col-span-8 space-y-6">
+                @if (!string.IsNullOrEmpty(desc))
+                {
+                    <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+                        <h3 class="font-editorial text-2xl font-semibold text-[var(--text-primary)] mb-3">@L.T("About this piece", "عن هذه القطعة")</h3>
+                        <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">@desc</p>
+                    </div>
+                }
+
+                <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+                    <h3 class="font-editorial text-2xl font-semibold text-[var(--text-primary)] mb-4">@L.T("Product details", "تفاصيل المنتج")</h3>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                        <div class="flex items-start justify-between gap-4 border-b border-[var(--border-sand)] pb-3">
+                            <dt class="text-[var(--text-muted)]">@L.T("Workshop", "الورشة")</dt>
+                            <dd class="font-semibold text-[var(--text-primary)] text-end">@(string.IsNullOrEmpty(storeName) ? "—" : storeName)</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 border-b border-[var(--border-sand)] pb-3">
+                            <dt class="text-[var(--text-muted)]">@L.T("Fulfillment", "التجهيز")</dt>
+                            <dd class="font-semibold text-[var(--text-primary)] text-end">@Model.FulfillmentType</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 border-b border-[var(--border-sand)] pb-3">
+                            <dt class="text-[var(--text-muted)]">@L.T("Preparation time", "وقت التحضير")</dt>
+                            <dd class="font-semibold text-[var(--text-primary)] text-end">@Model.PrepDays @(Model.PrepDays == 1 ? L.T("day", "يوم") : L.T("days", "أيام"))</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 border-b border-[var(--border-sand)] pb-3">
+                            <dt class="text-[var(--text-muted)]">@L.T("Availability", "التوفر")</dt>
+                            <dd class="font-semibold text-[var(--text-primary)] text-end">@(Model.Stock > 0 ? L.T("In stock", "متوفر") : L.T("Out of stock", "غير متوفر"))</dd>
+                        </div>
+                        @if (Model.Attributes is { Count: > 0 })
+                        {
+                            @foreach (var attr in Model.Attributes)
+                            {
+                                <div class="flex items-start justify-between gap-4 border-b border-[var(--border-sand)] pb-3">
+                                    <dt class="text-[var(--text-muted)]">@attr.Name</dt>
+                                    <dd class="font-semibold text-[var(--text-primary)] text-end">@attr.Value</dd>
+                                </div>
+                            }
+                        }
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="pt-10 border-t border-[var(--border-sand)] space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-2">@L.T("Reviews", "المراجعات")</p>
+                    <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">@L.T("What people say", "ماذا يقول الناس")</h2>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
+                    @if (Model.ReviewsCount > 0)
+                    {
+                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)]">
+                            <span class="text-[var(--accent-terracotta)]">★</span>
+                            <span class="font-semibold text-[var(--text-primary)]">@Model.AverageRating.ToString("0.0")</span>
+                            <span class="text-[var(--text-muted)]">/ 5</span>
+                        </span>
+                    }
+                    <span class="text-[var(--text-muted)]">@Model.ReviewsCount @(Model.ReviewsCount == 1 ? L.T("review", "مراجعة") : L.T("reviews", "مراجعات"))</span>
+                </div>
+            </div>
+
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs">@TempData["SuccessMessage"]</div>
+                <div class="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-800 text-sm">@TempData["SuccessMessage"]</div>
             }
 
             @if (TempData["ErrorMessage"] != null)
             {
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">@TempData["ErrorMessage"]</div>
+                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm">@TempData["ErrorMessage"]</div>
             }
 
             @if (User.Identity?.IsAuthenticated == true && sellerOrderId != null)
             {
                 <form asp-controller="Catalog" asp-action="AddReview" method="post" enctype="multipart/form-data"
-                      class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs">
-
+                      class="p-6 sm:p-7 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 max-w-3xl">
                     @Html.AntiForgeryToken()
-
                     <input type="hidden" name="ProductId" value="@Model.Id" />
                     <input type="hidden" name="SellerOrderId" value="@sellerOrderId" />
 
-                    <h3 class="font-bold text-sm">Write a review</h3>
-
                     <div>
-                        <label class="block font-semibold mb-1">Rating</label>
-                        <select name="Rating" required class="px-3 py-2 rounded-xl border border-[var(--border-sand)]">
-                            <option value="5">★★★★★ (5)</option>
-                            <option value="4">★★★★ (4)</option>
-                            <option value="3">★★★ (3)</option>
-                            <option value="2">★★ (2)</option>
-                            <option value="1">★ (1)</option>
-                        </select>
+                        <h3 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Write a review", "اكتب مراجعة")</h3>
+                        <p class="text-sm text-[var(--text-secondary)] mt-1">@L.T("Share your experience with this piece.", "شارك تجربتك مع هذه القطعة.")</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">@L.T("Rating", "التقييم")</label>
+                            <select name="Rating" required class="w-full px-4 py-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-[#66160a]/20 focus:border-[#66160a]">
+                                <option value="5">★★★★★ (5)</option>
+                                <option value="4">★★★★ (4)</option>
+                                <option value="3">★★★ (3)</option>
+                                <option value="2">★★ (2)</option>
+                                <option value="1">★ (1)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">@L.T("Photos (optional)", "صور (اختياري)")</label>
+                            <input type="file" name="Images" multiple accept=".jpg,.jpeg,.png,.webp" class="w-full text-sm text-[var(--text-secondary)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--bg-sand)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--text-primary)]" />
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block font-semibold mb-1">Comment (optional)</label>
-                        <textarea name="Comment" rows="3" maxlength="1000"
-                                  class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                        <label class="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">@L.T("Comment (optional)", "تعليق (اختياري)")</label>
+                        <textarea name="Comment" rows="4" maxlength="1000"
+                                  class="w-full px-4 py-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-[#66160a]/20 focus:border-[#66160a]"
+                                  placeholder="@L.T("What did you love about it?", "ما الذي أعجبك فيها؟")"></textarea>
                     </div>
 
-                    <div>
-                        <label class="block font-semibold mb-1">Photos (optional)</label>
-                        <input type="file" name="Images" multiple accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
-                    </div>
-
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white font-semibold">
-                        Submit Review
+                    <button type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-[#66160a] hover:bg-[#821e0f] text-white text-sm font-semibold transition-colors shadow-lg shadow-[#66160a]/10">
+                        @L.T("Submit review", "إرسال المراجعة")
                     </button>
                 </form>
             }
 
-        @if (!reviews.Any())
-        {
-            <p class="text-xs text-[var(--text-muted)]">No reviews yet for this product.</p>
-        }
-        else
-        {
-            <div class="space-y-3">
-                @foreach (var rev in reviews)
-                {
-                    <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="font-bold">★ @rev.Rating / 5</span>
-                            <span class="text-[var(--text-muted)]">@rev.CreatedAt.ToString("yyyy-MM-dd")</span>
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(rev.Comment))
-                        {
-                            <p class="text-[var(--text-secondary)]">@rev.Comment</p>
-                        }
-                        @if (rev.ImagePaths is { Count: > 0 })
-                        {
-                            <div class="flex gap-2 pt-1">
-                                @foreach (var rImg in rev.ImagePaths)
-                                {
-                                    <img src="@rImg" alt="Review photo" class="w-14 h-14 rounded-xl object-cover border border-[var(--border-sand)]" />
-                                }
+            @if (!reviews.Any())
+            {
+                <div class="rounded-[28px] bg-[var(--bg-sand)]/60 border border-[var(--border-sand)] p-8 sm:p-10 text-center max-w-3xl">
+                    <p class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("No reviews yet", "لا توجد مراجعات بعد")</p>
+                    <p class="text-sm text-[var(--text-secondary)] mt-2">@L.T("Be the first to share your experience with this handmade piece.", "كن أول من يشارك تجربته مع هذه القطعة اليدوية.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach (var rev in reviews)
+                    {
+                        <article class="p-5 sm:p-6 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-3">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-[var(--bg-sand)] border border-[var(--border-sand)] flex items-center justify-center text-[var(--accent-terracotta)] font-bold text-sm">
+                                        ★
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-[var(--text-primary)]">@L.T("Verified buyer", "مشتري موثّق")</p>
+                                        <p class="text-xs text-[var(--text-muted)]">@rev.CreatedAt.ToString("dd MMM yyyy")</p>
+                                    </div>
+                                </div>
+                                <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--bg-sand)] text-xs font-semibold text-[var(--text-primary)]">
+                                    <span class="text-[var(--accent-terracotta)]">★</span>
+                                    <span>@rev.Rating / 5</span>
+                                </div>
                             </div>
-                        }
-                    </div>
-                }
+
+                            @if (!string.IsNullOrWhiteSpace(rev.Comment))
+                            {
+                                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@rev.Comment</p>
+                            }
+
+                            @if (rev.ImagePaths is { Count: > 0 })
+                            {
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    @foreach (var rImg in rev.ImagePaths)
+                                    {
+                                        <a href="@rImg" target="_blank" class="block">
+                                            <img src="@rImg" alt="@L.T("Review photo", "صورة المراجعة")" class="w-16 h-16 rounded-xl object-cover border border-[var(--border-sand)] hover:opacity-90 transition-opacity" loading="lazy" />
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Continue exploring -->
+        <div class="pt-10 border-t border-[var(--border-sand)]">
+            <div class="rounded-[32px] bg-[var(--bg-sand)]/55 border border-[var(--border-sand)] p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-2">@L.T("Continue exploring", "تابع الاستكشاف")</p>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">@L.T("Discover more handmade pieces.", "اكتشف المزيد من القطع اليدوية.")</h2>
+                    <p class="text-sm text-[var(--text-secondary)] mt-2">@L.T("Find more unique work from local workshops across Souqly.", "اعثر على المزيد من أعمال الورش المحلية المميزة على سوقلي.")</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    @if (!string.IsNullOrEmpty(storeName))
+                    {
+                        <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.StorefrontId"
+                           class="inline-flex items-center justify-center px-6 py-3 rounded-full border border-[var(--border-sand)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-main)] transition-colors">
+                            @L.T("Visit workshop", "زيارة الورشة")
+                        </a>
+                    }
+                    <a asp-controller="Catalog" asp-action="Index"
+                       class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-white text-sm font-semibold transition-colors">
+                        @L.T("Back to shop", "العودة للمتجر")
+                    </a>
+                </div>
             </div>
-        }
+        </div>
+
     </div>
 }
 </section>

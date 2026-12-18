@@ -9,13 +9,12 @@ using Souqly.Business.Interfaces.Services.Catalog;
 namespace Souqly.Presentation.Controllers.Seller;
 
 [Area("Seller")]
-
-//[Authorize(Roles = "Seller")]
+[Authorize(Roles = "Seller")]
 public class ProductsController : Controller
 {
-    private const string IndexView = "~/Views/Product/Index.cshtml";
-    private const string CreateView = "~/Views/Product/Create.cshtml";
-    private const string EditView = "~/Views/Product/Edit.cshtml";
+    private const string IndexView = "~/Views/Areas/Seller/Views/Products/Index.cshtml";
+    private const string CreateView = "~/Views/Areas/Seller/Views/Products/Create.cshtml";
+    private const string EditView = "~/Views/Areas/Seller/Views/Products/Edit.cshtml";
 
     private readonly IProductService _productService;
     private readonly IStorefrontService _storefrontService;

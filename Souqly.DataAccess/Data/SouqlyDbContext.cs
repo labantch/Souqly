@@ -75,9 +75,9 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
         // Row-level isolation. Hub services also project to DTOs that contain no financial fields.
         builder.Entity<SellerOrder>().HasQueryFilter(order =>
             !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && order.HubId == _hubScope.HubId.Value));
+            (_hubScope.HubId.HasValue && order.HubId == _hubScope.HubId.GetValueOrDefault()));
         builder.Entity<HubReceipt>().HasQueryFilter(receipt =>
             !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && receipt.HubId == _hubScope.HubId.Value));
+            (_hubScope.HubId.HasValue && receipt.HubId == _hubScope.HubId.GetValueOrDefault()));
     }
 }

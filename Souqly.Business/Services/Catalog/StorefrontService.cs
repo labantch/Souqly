@@ -61,6 +61,37 @@ public class StorefrontService : IStorefrontService
         return storefront == null ? null : MapToDto(storefront);
     }
 
+    public async Task<StorefrontDto> EnsureForSellerAsync(Guid sellerUserId, string? preferredName = null)
+    {
+        if (sellerUserId == Guid.Empty)
+            throw new ArgumentException("Invalid seller ID.", nameof(sellerUserId));
+
+        var existing = (await _storefrontRepository.GetAllAsync())
+            .FirstOrDefault(s => !s.IsDeleted && s.SellerUserId == sellerUserId);
+        if (existing != null)
+            return MapToDto(existing);
+
+        var name = string.IsNullOrWhiteSpace(preferredName) ? "My Workshop" : preferredName.Trim();
+        if (name.Length > MaxNameLength) name = name[..MaxNameLength];
+
+        var storefront = new Storefront
+        {
+            SellerUserId = sellerUserId,
+            NameAr = name,
+            NameEn = name,
+            DescriptionAr = string.Empty,
+            DescriptionEn = string.Empty,
+            Status = "Approved",
+            AcceptsCustomRequests = false,
+            CreatedAt = DateTime.UtcNow,
+            IsDeleted = false
+        };
+
+        _storefrontRepository.Add(storefront);
+        await _storefrontRepository.SaveAsync();
+        return MapToDto(storefront);
+    }
+
     // Update storefront
     public async Task UpdateAsync(
         UpdateStorefrontDto dto,

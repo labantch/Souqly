@@ -59,6 +59,9 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 
 // Cart and order repositories
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
+builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();

@@ -101,3 +101,11 @@ textarea.sq-input{border-radius:18px;}
 .dark .sq-hero-title{color:#F5EDE6;}
 .sq-hero-sub{font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-style:italic;color:var(--accent-terracotta);line-height:1;}
 .sq-sticker{background:var(--bg-surface);border:1px solid var(--border-sand);box-shadow:0 10px 30px rgba(58,42,37,.08);}
+
+/* RTL tweaks */
+[dir="rtl"] .sq-hero-title{letter-spacing:0;line-height:1.08;font-family:'IBM Plex Sans Arabic','Amiri',serif;font-weight:700;font-size:clamp(3.2rem,9vw,7rem);}
+[dir="rtl"] .sq-hero-sub{line-height:1.2;letter-spacing:0;font-family:'Amiri','IBM Plex Sans Arabic',serif;font-style:normal;font-weight:600;font-size:clamp(2.2rem,6vw,4.8rem);}
+[dir="rtl"] .sq-brand-word{letter-spacing:0;}
+[dir="rtl"] .sq-brand-word::after{left:8px;right:2px;transform:scaleX(-1);}
+[dir="rtl"] .font-editorial{font-family:'Amiri','IBM Plex Sans Arabic',serif !important;letter-spacing:0;}
+[dir="rtl"] .sq-hero-word{display:inline-block;}

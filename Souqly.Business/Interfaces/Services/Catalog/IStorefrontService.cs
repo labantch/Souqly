@@ -8,5 +8,7 @@ public interface IStorefrontService
 
     Task<StorefrontDto?> GetBySellerUserIdAsync(Guid sellerUserId);
 
+    Task<StorefrontDto> EnsureForSellerAsync(Guid sellerUserId, string? preferredName = null);
+
     Task UpdateAsync(UpdateStorefrontDto dto, Guid sellerUserId, string webRootPath);
 }

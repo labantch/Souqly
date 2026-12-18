@@ -1,7 +1,7 @@
-@model Souqly.Business.DTOs.Catalog.PagedResultDto<Souqly.Business.DTOs.Catalog.ProductCardDto>
+﻿@model Souqly.Business.DTOs.Catalog.PagedResultDto<Souqly.Business.DTOs.Catalog.ProductCardDto>
 
 @{
-    ViewData["Title"] = "Shop";
+    ViewData["Title"] = L.T("Shop", "المتجر");
     var categories = ViewBag.Categories as IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
                      ?? Enumerable.Empty<Souqly.Business.DTOs.Categories.CategoryDto>();
     var filter = ViewBag.Filter as Souqly.Business.DTOs.Catalog.ProductFilterDto
@@ -12,80 +12,121 @@
     var currentPage = Model?.Page > 0 ? Model.Page : 1;
     var totalPages = Model?.TotalPages > 0 ? Model.TotalPages : 1;
     var totalCount = Model?.TotalCount ?? items.Count;
+    var activeFilters = 0;
+    if (filter.CategoryId.HasValue) activeFilters++;
+    if (filter.FulfillmentType.HasValue) activeFilters++;
+    if (filter.MinPrice.HasValue) activeFilters++;
+    if (filter.MaxPrice.HasValue) activeFilters++;
+    if (!string.IsNullOrWhiteSpace(filter.SortBy) && filter.SortBy != "newest") activeFilters++;
+    var filtersOpen = activeFilters > 0;
 }
 
-<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-    <div class="text-center max-w-2xl mx-auto">
-        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Explore Handcrafted Goods</h1>
-        <p class="text-sm text-[var(--text-secondary)] mt-2.5">Filter approved small-batch creations.</p>
+<section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+    <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("Handmade marketplace", "سوق الحرف اليدوية")</span>
+        <h1 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold text-[var(--text-primary)] mt-3 leading-[0.95]">@L.T("Shop handmade", "تسوق handmade")</h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] mt-3">@L.T("Discover unique pieces made by Egyptian makers.", "اكتشف قطعًا مميزة صنعها حرفيون مصريون.")</p>
     </div>
 
-    <form asp-controller="Catalog" asp-action="Index" method="get"
-          class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <input type="text" name="Keyword" value="@filter.Keyword" placeholder="Search..."
-                   class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
+    <form asp-controller="Catalog" asp-action="Index" method="get" id="shopFilterForm" class="space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div class="relative flex-1">
+                <span class="absolute inset-y-0 start-0 ps-4 flex items-center text-[var(--text-muted)] pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.1-5.4a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+                </span>
+                <input type="text" name="Keyword" value="@filter.Keyword" placeholder="@L.T("Search for a product, craft...", "ابحث عن منتج أو حرفة...")"
+                       class="w-full ps-11 pe-4 py-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15 shadow-sm" />
+            </div>
 
-            <select name="CategoryId" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                <option value="">All Categories</option>
-                @foreach (var cat in categories)
-                {
-                    <option value="@cat.Id" selected="@(filter.CategoryId == cat.Id)">
-                        @(isArabic ? (cat.NameAr ?? cat.NameEn) : (cat.NameEn ?? cat.NameAr))
-                    </option>
-                }
-            </select>
+            <div class="flex items-center gap-2">
+                <button type="button" id="shopFilterToggle" aria-expanded="@(filtersOpen ? "true" : "false")" aria-controls="shopFiltersPanel"
+                        class="relative inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[var(--accent-terracotta)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg>
+                    <span>@L.T("Filters", "تصفية")</span>
+                    @if (activeFilters > 0)
+                    {
+                        <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#66160a] text-white text-[10px] font-bold">@activeFilters</span>
+                    }
+                </button>
 
-            <select name="FulfillmentType" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                <option value="">All Types</option>
-                <option value="ReadyMade" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.ReadyMade)">ReadyMade</option>
-                <option value="MadeToOrder" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.MadeToOrder)">MadeToOrder</option>
-            </select>
-
-            <select name="SortBy" class="px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                <option value="newest" selected="@(string.IsNullOrEmpty(filter.SortBy) || filter.SortBy == "newest")">Featured</option>
-                <option value="rating" selected="@(filter.SortBy == "rating")">Top Rated</option>
-                <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price ↑</option>
-                <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price ↓</option>
-            </select>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs items-center">
-            <input type="number" step="0.01" name="MinPrice" value="@filter.MinPrice" placeholder="Min Price (EGP)"
-                   class="px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
-
-            <input type="number" step="0.01" name="MaxPrice" value="@filter.MaxPrice" placeholder="Max Price (EGP)"
-                   class="px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)] focus:outline-none focus:border-[#66160a]" />
-
-            <div class="col-span-2 flex justify-end gap-2">
-                <a asp-controller="Catalog" asp-action="Index"
-                   class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
-                    Reset
-                </a>
-                <button type="submit"
-                        class="px-6 py-2 rounded-full bg-[#66160a] text-white font-bold hover:opacity-95">
-                    Apply Filters
+                <button type="submit" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">
+                    @L.T("Search", "بحث")
                 </button>
             </div>
         </div>
+
+        <div id="shopFiltersPanel" class="@(filtersOpen ? "" : "hidden") rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-5 sm:p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <label class="block">
+                    <span class="block text-xs font-semibold text-[var(--text-secondary)] mb-2">@L.T("Category", "القسم")</span>
+                    <select name="CategoryId" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55]">
+                        <option value="">@L.T("All categories", "كل الأقسام")</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.Id" selected="@(filter.CategoryId == cat.Id)">
+                                @(isArabic ? (cat.NameAr ?? cat.NameEn) : (cat.NameEn ?? cat.NameAr))
+                            </option>
+                        }
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-[var(--text-secondary)] mb-2">@L.T("Type", "النوع")</span>
+                    <select name="FulfillmentType" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55]">
+                        <option value="">@L.T("All types", "كل الأنواع")</option>
+                        <option value="ReadyMade" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.ReadyMade)">@L.T("Ready made", "جاهز")</option>
+                        <option value="MadeToOrder" selected="@(filter.FulfillmentType == Souqly.Domain.Enums.FulfillmentType.MadeToOrder)">@L.T("Made to order", "حسب الطلب")</option>
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-[var(--text-secondary)] mb-2">@L.T("Sort by", "ترتيب حسب")</span>
+                    <select name="SortBy" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55]">
+                        <option value="newest" selected="@(string.IsNullOrEmpty(filter.SortBy) || filter.SortBy == "newest")">@L.T("Newest", "الأحدث")</option>
+                        <option value="rating" selected="@(filter.SortBy == "rating")">@L.T("Top rated", "الأعلى تقييمًا")</option>
+                        <option value="price_asc" selected="@(filter.SortBy == "price_asc")">@L.T("Price: low to high", "السعر: من الأقل للأعلى")</option>
+                        <option value="price_desc" selected="@(filter.SortBy == "price_desc")">@L.T("Price: high to low", "السعر: من الأعلى للأقل")</option>
+                    </select>
+                </label>
+
+                <div class="block">
+                    <span class="block text-xs font-semibold text-[var(--text-secondary)] mb-2">@L.T("Price (EGP)", "السعر (ج.م)")</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" step="0.01" name="MinPrice" value="@filter.MinPrice" placeholder="@L.T("Min", "من")"
+                               class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55]" />
+                        <input type="number" step="0.01" name="MaxPrice" value="@filter.MaxPrice" placeholder="@L.T("Max", "إلى")"
+                               class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55]" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-sand)] pt-4">
+                <a asp-controller="Catalog" asp-action="Index" class="text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)] transition-colors">@L.T("Clear all", "مسح الكل")</a>
+                <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold transition-colors">@L.T("Apply filters", "تطبيق")</button>
+            </div>
+        </div>
     </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-muted)]">
+        <span>@L.T("Showing", "عرض") <strong class="text-[var(--text-primary)]">@items.Count</strong> @L.T("of", "من") <strong class="text-[var(--text-primary)]">@totalCount</strong> @L.T("pieces", "قطعة")</span>
+        @if (!string.IsNullOrWhiteSpace(filter.Keyword) || activeFilters > 0)
+        {
+            <a asp-controller="Catalog" asp-action="Index" class="text-[var(--accent-terracotta)] font-semibold hover:underline">@L.T("Reset", "إعادة ضبط")</a>
+        }
+    </div>
 
     @if (!hasItems)
     {
         @await Html.PartialAsync("_EmptyState", new
         {
-            Title = "No pieces yet",
-            Message = "Products will appear here when the catalog has approved items.",
-            CtaText = "Home",
-            CtaUrl = Url.Action("Index", "Home")
+            Title = L.T("No pieces found", "لم يتم العثور على منتجات"),
+            Message = L.T("Try a different search or clear the filters.", "جرّب بحثًا مختلفًا أو امسح عوامل التصفية."),
+            CtaText = L.T("Clear filters", "مسح التصفية"),
+            CtaUrl = Url.Action("Index", "Catalog")
         })
     }
     else
     {
-        <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
-            <span>Showing <strong class="text-[var(--text-primary)]">@items.Count</strong> of <strong class="text-[var(--text-primary)]">@totalCount</strong> pieces</span>
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             @foreach (var item in items)
             {
@@ -95,20 +136,12 @@
 
         @if (totalPages > 1)
         {
-            <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Shop pagination">
+            <nav class="flex flex-wrap items-center justify-center gap-2 pt-6 text-sm" aria-label="Shop pagination">
                 @if (currentPage > 1)
                 {
-                    <a asp-controller="Catalog"
-                       asp-action="Index"
-                       asp-route-Keyword="@filter.Keyword"
-                       asp-route-CategoryId="@filter.CategoryId"
-                       asp-route-FulfillmentType="@filter.FulfillmentType"
-                       asp-route-MinPrice="@filter.MinPrice"
-                       asp-route-MaxPrice="@filter.MaxPrice"
-                       asp-route-SortBy="@filter.SortBy"
-                       asp-route-Page="@(currentPage - 1)"
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-Keyword="@filter.Keyword" asp-route-CategoryId="@filter.CategoryId" asp-route-FulfillmentType="@filter.FulfillmentType" asp-route-MinPrice="@filter.MinPrice" asp-route-MaxPrice="@filter.MaxPrice" asp-route-SortBy="@filter.SortBy" asp-route-Page="@(currentPage - 1)"
                        class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
-                        ← Previous
+                        <span class="inline-block rtl:rotate-180">&larr;</span> @L.T("Previous", "السابق")
                     </a>
                 }
 
@@ -116,20 +149,12 @@
                 {
                     if (p == currentPage)
                     {
-                        <span class="min-w-[36px] h-9 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@p</span>
+                        <span class="min-w-[38px] h-10 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@p</span>
                     }
                     else
                     {
-                        <a asp-controller="Catalog"
-                           asp-action="Index"
-                           asp-route-Keyword="@filter.Keyword"
-                           asp-route-CategoryId="@filter.CategoryId"
-                           asp-route-FulfillmentType="@filter.FulfillmentType"
-                           asp-route-MinPrice="@filter.MinPrice"
-                           asp-route-MaxPrice="@filter.MaxPrice"
-                           asp-route-SortBy="@filter.SortBy"
-                           asp-route-Page="@p"
-                           class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">
+                        <a asp-controller="Catalog" asp-action="Index" asp-route-Keyword="@filter.Keyword" asp-route-CategoryId="@filter.CategoryId" asp-route-FulfillmentType="@filter.FulfillmentType" asp-route-MinPrice="@filter.MinPrice" asp-route-MaxPrice="@filter.MaxPrice" asp-route-SortBy="@filter.SortBy" asp-route-Page="@p"
+                           class="min-w-[38px] h-10 px-3 rounded-full border border-[var(--border-sand)] font-semibold flex items-center justify-center hover:bg-[var(--bg-sand)]">
                             @p
                         </a>
                     }
@@ -137,20 +162,24 @@
 
                 @if (currentPage < totalPages)
                 {
-                    <a asp-controller="Catalog"
-                       asp-action="Index"
-                       asp-route-Keyword="@filter.Keyword"
-                       asp-route-CategoryId="@filter.CategoryId"
-                       asp-route-FulfillmentType="@filter.FulfillmentType"
-                       asp-route-MinPrice="@filter.MinPrice"
-                       asp-route-MaxPrice="@filter.MaxPrice"
-                       asp-route-SortBy="@filter.SortBy"
-                       asp-route-Page="@(currentPage + 1)"
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-Keyword="@filter.Keyword" asp-route-CategoryId="@filter.CategoryId" asp-route-FulfillmentType="@filter.FulfillmentType" asp-route-MinPrice="@filter.MinPrice" asp-route-MaxPrice="@filter.MaxPrice" asp-route-SortBy="@filter.SortBy" asp-route-Page="@(currentPage + 1)"
                        class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
-                        Next →
+                        @L.T("Next", "التالي") <span class="inline-block rtl:rotate-180">&rarr;</span>
                     </a>
                 }
             </nav>
         }
     }
 </section>
+
+<script>
+    (function () {
+        var btn = document.getElementById('shopFilterToggle');
+        var panel = document.getElementById('shopFiltersPanel');
+        if (!btn || !panel) return;
+        btn.addEventListener('click', function () {
+            var open = panel.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    })();
+</script>

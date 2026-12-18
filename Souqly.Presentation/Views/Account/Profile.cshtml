@@ -1,28 +1,147 @@
-@model ProfileViewModel
+@model ProfilePageViewModel
+@using System.Globalization
+@using Souqly.Domain.Constants
 @{
     Layout = "_WorkspaceLayout";
-    ViewData["Title"] = L.T("My Profile", "ملفي الشخصي");
+    ViewData["Title"] = L.T("My profile", "حسابي");
+    var p = Model.Profile;
+    var roleLabel = p.Role switch
+    {
+        AppRoles.Administrator => L.T("Administrator", "مدير"),
+        AppRoles.Seller => L.T("Seller", "بائع"),
+        AppRoles.HubStaff => L.T("Hub staff", "موظف مركز"),
+        AppRoles.DeliveryProvider => L.T("Courier", "مندوب توصيل"),
+        _ => L.T("Customer", "عميل")
+    };
+    var initials = string.Empty;
+    var nameParts = (p.FullName ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).ToList();
+    if (nameParts.Count > 0) initials = char.ToUpperInvariant(nameParts[0][0]).ToString();
+    if (nameParts.Count > 1) initials += char.ToUpperInvariant(nameParts[1][0]).ToString();
+    var avatar = string.Empty;
+    if (!string.IsNullOrWhiteSpace(p.ProfileImagePath))
+    {
+        avatar = p.ProfileImagePath!.StartsWith('/')
+            ? p.ProfileImagePath
+            : "/" + p.ProfileImagePath.TrimStart('~', '/');
+    }
 }
-<section class="sq-page">
-<h1 class="sq-title">@ViewData["Title"]</h1>
-<partial name="_Alerts" />
-<form method="post" action="@Context.Request.PathBase/@(ViewContext.RouteData.Values["area"]?.ToString()?.ToLowerInvariant())/profile" class="sq-card space-y-3">
-@Html.AntiForgeryToken()
-<p><bdi>@Model.Email</bdi> · @L.T("Member since", "عضو منذ") @Model.MemberSince.ToString("yyyy-MM-dd")</p>
-<label class="sq-label">@L.T("Full name", "الاسم الكامل")
-<input asp-for="FullName" type="text" class="sq-input" />
-<span asp-validation-for="FullName" class="sq-error"></span></label>
-<label class="sq-label">@L.T("Mobile", "رقم المحمول")
-<input asp-for="Phone" type="tel" class="sq-input" dir="ltr" />
-<span asp-validation-for="Phone" class="sq-error"></span></label>
-<button type="submit" class="sq-btn">@L.T("Save", "حفظ")</button>
-</form>
-<form method="post" action="@Context.Request.PathBase/@(ViewContext.RouteData.Values["area"]?.ToString()?.ToLowerInvariant())/profile/password" class="sq-card space-y-3">
-@Html.AntiForgeryToken()
-<h2 class="font-semibold">@L.T("Change password", "تغيير كلمة المرور")</h2>
-<label class="sq-label">@L.T("Current password", "كلمة المرور الحالية")<input name="CurrentPassword" type="password" required class="sq-input" /></label>
-<label class="sq-label">@L.T("New password", "كلمة المرور الجديدة")<input name="NewPassword" type="password" required minlength="8" class="sq-input" /></label>
-<label class="sq-label">@L.T("Confirm password", "تأكيد كلمة المرور")<input name="ConfirmPassword" type="password" required minlength="8" class="sq-input" /></label>
-<button type="submit" class="sq-btn">@L.T("Change", "تغيير")</button>
-</form>
+
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-6">
+    <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">
+            @L.T("Account settings", "إعدادات الحساب")
+        </span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mt-2">@ViewData["Title"]</h1>
+        <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-xl leading-relaxed">
+            @L.T("Keep your details up to date so we can reach you about your orders and workshop.", "حافظ على بياناتك محدثة لنتواصل معك بخصوص طلباتك وورشتك.")
+        </p>
+    </div>
+
+    <partial name="_Alerts" />
+
+    <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-7">
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="w-16 h-16 rounded-full overflow-hidden bg-[#66160a]/10 text-[#66160a] flex items-center justify-center font-editorial text-2xl font-semibold shrink-0">
+                @if (avatar.Length > 0)
+                {
+                    <img src="@avatar" alt="@p.FullName" class="w-full h-full object-cover" />
+                }
+                else
+                {
+                    @(string.IsNullOrEmpty(initials) ? "S" : initials)
+                }
+            </div>
+            <div class="min-w-0">
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@p.FullName</h2>
+                <p class="text-xs text-[var(--text-secondary)] mt-0.5" dir="ltr"><bdi>@p.Email</bdi></p>
+            </div>
+            <span class="ms-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7FB59A]/15 text-[#4f7f67] text-xs font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#7FB59A]"></span>@roleLabel
+            </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-[var(--border-sand)] text-xs">
+            <div>
+                <p class="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">@L.T("Member since", "عضو منذ")</p>
+                <p class="font-semibold text-[var(--text-primary)] mt-1">@p.MemberSince.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</p>
+            </div>
+            <div>
+                <p class="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">@L.T("Mobile", "رقم المحمول")</p>
+                <p class="font-semibold text-[var(--text-primary)] mt-1" dir="ltr">@(string.IsNullOrWhiteSpace(p.Phone) ? "—" : p.Phone)</p>
+            </div>
+            <div>
+                <p class="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">@L.T("Email", "البريد")</p>
+                <p class="font-semibold mt-1 @(p.EmailConfirmed ? "text-[#4f7f67]" : "text-[var(--accent-terracotta)]")">
+                    @(p.EmailConfirmed ? L.T("Verified", "مؤكد") : L.T("Not verified", "غير مؤكد"))
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form asp-action="Update" method="post" novalidate class="sq-auth-form rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-7 space-y-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Edit details", "تعديل البيانات")</h2>
+                <p class="text-xs text-[var(--text-secondary)] mt-1">@L.T("Your email address cannot be changed here.", "لا يمكن تغيير بريدك الإلكتروني من هنا.")</p>
+            </div>
+            <div asp-validation-summary="ModelOnly" class="sq-summary" role="alert" aria-live="polite" data-auth-summary></div>
+
+            <div class="sq-field">
+                <label asp-for="Profile.FullName" class="sq-label">@L.T("Full name", "الاسم الكامل") <span class="text-red-500">*</span></label>
+                <input asp-for="Profile.FullName" type="text" class="sq-input" autocomplete="name" />
+                <span asp-validation-for="Profile.FullName" class="sq-error"></span>
+            </div>
+            <div class="sq-field">
+                <label asp-for="Profile.Phone" class="sq-label">@L.T("Mobile", "رقم المحمول")</label>
+                <input asp-for="Profile.Phone" type="tel" class="sq-input" dir="ltr" autocomplete="tel" />
+                <span asp-validation-for="Profile.Phone" class="sq-error"></span>
+            </div>
+
+            <button type="submit" class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">@L.T("Save changes", "حفظ التغييرات")</button>
+        </form>
+
+        <form asp-action="Password" method="post" novalidate class="sq-auth-form rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-7 space-y-4">
+            @Html.AntiForgeryToken()
+            <div>
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Change password", "تغيير كلمة المرور")</h2>
+                <p class="text-xs text-[var(--text-secondary)] mt-1">@L.T("Use at least 8 characters, including a letter and a special character.", "استخدم ٨ أحرف على الأقل، بما في ذلك حرف ورمز خاص.")</p>
+            </div>
+            <div asp-validation-summary="ModelOnly" class="sq-summary" role="alert" aria-live="polite" data-auth-summary></div>
+
+            <div class="sq-field">
+                <label asp-for="Password.CurrentPassword" class="sq-label">@L.T("Current password", "كلمة المرور الحالية") <span class="text-red-500">*</span></label>
+                <div class="sq-password-wrap">
+                    <input asp-for="Password.CurrentPassword" type="password" class="sq-input sq-password-input" autocomplete="current-password" required />
+                    <button type="button" data-password-toggle="Password_CurrentPassword" class="sq-password-toggle">@L.T("Show", "إظهار")</button>
+                </div>
+                <span asp-validation-for="Password.CurrentPassword" class="sq-error"></span>
+            </div>
+            <div class="sq-field">
+                <label asp-for="Password.NewPassword" class="sq-label">@L.T("New password", "كلمة المرور الجديدة") <span class="text-red-500">*</span></label>
+                <div class="sq-password-wrap">
+                    <input asp-for="Password.NewPassword" type="password" class="sq-input sq-password-input" autocomplete="new-password" minlength="8" data-password-rule required />
+                    <button type="button" data-password-toggle="Password_NewPassword" class="sq-password-toggle">@L.T("Show", "إظهار")</button>
+                </div>
+                <div class="sq-rules" data-password-hint>
+                    <span class="sq-rule" data-rule="length">@L.T("At least 8 characters", "٨ أحرف على الأقل")</span>
+                    <span class="sq-rule" data-rule="letter">@L.T("One letter", "حرف واحد على الأقل")</span>
+                    <span class="sq-rule" data-rule="special">@L.T("One special character", "رمز خاص واحد على الأقل")</span>
+                </div>
+                <span asp-validation-for="Password.NewPassword" class="sq-error"></span>
+            </div>
+            <div class="sq-field">
+                <label asp-for="Password.ConfirmPassword" class="sq-label">@L.T("Confirm password", "تأكيد كلمة المرور") <span class="text-red-500">*</span></label>
+                <div class="sq-password-wrap">
+                    <input asp-for="Password.ConfirmPassword" type="password" class="sq-input sq-password-input" autocomplete="new-password" minlength="8" data-match-password="Password_NewPassword" required />
+                    <button type="button" data-password-toggle="Password_ConfirmPassword" class="sq-password-toggle">@L.T("Show", "إظهار")</button>
+                </div>
+                <span data-password-match-message class="sq-match"></span>
+                <span asp-validation-for="Password.ConfirmPassword" class="sq-error"></span>
+            </div>
+
+            <button type="submit" class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">@L.T("Change password", "تغيير كلمة المرور")</button>
+        </form>
+    </div>
 </section>
+
+<script src="~/js/auth.js"></script>

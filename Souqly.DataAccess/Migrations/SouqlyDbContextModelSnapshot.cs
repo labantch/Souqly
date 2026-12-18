@@ -202,6 +202,8 @@ namespace Souqly.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
@@ -265,18 +267,265 @@ namespace Souqly.DataAccess.Migrations
                         new
                         {
                             Id = 1,
+                            IsActive = true,
+                            Name = "Cairo",
+                            NameAr = "القاهرة"
                         },
                         new
                         {
                             Id = 2,
+                            IsActive = true,
+                            Name = "Giza",
+                            NameAr = "الجيزة"
                         },
                         new
                         {
                             Id = 3,
+                            IsActive = true,
+                            Name = "Qalyubia",
+                            NameAr = "القليوبية"
                         },
                         new
                         {
                             Id = 4,
+                            IsActive = true,
+                            Name = "Alexandria",
+                            NameAr = "الإسكندرية"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsActive = true,
+                            Name = "Beheira",
+                            NameAr = "البحيرة"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsActive = true,
+                            Name = "Matrouh",
+                            NameAr = "مطروح"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsActive = true,
+                            Name = "Kafr El Sheikh",
+                            NameAr = "كفر الشيخ"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            IsActive = true,
+                            Name = "Dakahlia",
+                            NameAr = "الدقهلية"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            IsActive = true,
+                            Name = "Damietta",
+                            NameAr = "دمياط"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            IsActive = true,
+                            Name = "Sharqia",
+                            NameAr = "الشرقية"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            IsActive = true,
+                            Name = "Gharbia",
+                            NameAr = "الغربية"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            IsActive = true,
+                            Name = "Monufia",
+                            NameAr = "المنوفية"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            IsActive = true,
+                            Name = "Ismailia",
+                            NameAr = "الإسماعيلية"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            IsActive = true,
+                            Name = "Port Said",
+                            NameAr = "بورسعيد"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            IsActive = true,
+                            Name = "Suez",
+                            NameAr = "السويس"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            IsActive = true,
+                            Name = "North Sinai",
+                            NameAr = "شمال سيناء"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            IsActive = true,
+                            Name = "South Sinai",
+                            NameAr = "جنوب سيناء"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            IsActive = true,
+                            Name = "Beni Suef",
+                            NameAr = "بني سويف"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            IsActive = true,
+                            Name = "Faiyum",
+                            NameAr = "الفيوم"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            IsActive = true,
+                            Name = "Minya",
+                            NameAr = "المنيا"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            IsActive = true,
+                            Name = "Asyut",
+                            NameAr = "أسيوط"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            IsActive = true,
+                            Name = "Sohag",
+                            NameAr = "سوهاج"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            IsActive = true,
+                            Name = "Qena",
+                            NameAr = "قنا"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            IsActive = true,
+                            Name = "Luxor",
+                            NameAr = "الأقصر"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            IsActive = true,
+                            Name = "Aswan",
+                            NameAr = "أسوان"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            IsActive = true,
+                            Name = "Red Sea",
+                            NameAr = "البحر الأحمر"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            IsActive = true,
+                            Name = "New Valley",
+                            NameAr = "الوادي الجديد"
+                        });
+                });
+
+            modelBuilder.Entity("Souqly.DataAccess.Entities.Identity.SellerApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BusinessName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("NationalId")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("NationalIdBackPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("NationalIdFrontPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 'Pending'");
+
+                    b.ToTable("SellerApplications", (string)null);
                 });
 
             modelBuilder.Entity("Souqly.DataAccess.Entities.Identity.SellerGovernorate", b =>
@@ -2879,12 +3128,12 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CheckedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("DecidedByAdminId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.Domain.Entities.Hubs.Hub", "Hub")
                         .WithMany("Receipts")
@@ -2895,7 +3144,7 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("ReceivedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.Domain.Entities.Orders.SellerOrder", "SellerOrder")
                         .WithOne()

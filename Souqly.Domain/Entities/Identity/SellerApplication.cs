@@ -9,6 +9,10 @@ public class SellerApplication
     public string BusinessName { get; set; } = null!;
     public string Description { get; set; } = null!;
     public string Phone { get; set; } = null!;
+    public string NationalId { get; set; } = null!;
+    public string Location { get; set; } = null!;
+    public string NationalIdFrontPath { get; set; } = null!;
+    public string NationalIdBackPath { get; set; } = null!;
     public SellerApplicationStatus Status { get; set; } = SellerApplicationStatus.Pending;
     public string? DecisionReason { get; set; }
     public Guid? ReviewedByAdminId { get; set; }

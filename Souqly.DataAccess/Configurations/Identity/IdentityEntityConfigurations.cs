@@ -23,6 +23,10 @@ internal sealed class SellerApplicationConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.BusinessName).HasMaxLength(200).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(1000).IsRequired();
         builder.Property(x => x.Phone).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.NationalId).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.Location).HasMaxLength(250).IsRequired();
+        builder.Property(x => x.NationalIdFrontPath).HasMaxLength(500).IsRequired();
+        builder.Property(x => x.NationalIdBackPath).HasMaxLength(500).IsRequired();
         builder.Property(x => x.DecisionReason).HasMaxLength(500);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         // At most one pending application per user.

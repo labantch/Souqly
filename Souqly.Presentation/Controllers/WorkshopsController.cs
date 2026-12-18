@@ -20,7 +20,7 @@ public class WorkshopsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? q = null)
     {
         if (page < 1) page = 1;
 
@@ -31,7 +31,19 @@ public class WorkshopsController : Controller
             .OrderByDescending(s => s.CreatedAt)
             .ToList();
 
-        var totalPages = Math.Max(1, (int)Math.Ceiling(approved.Count / (double)PageSize));
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            approved = approved
+                .Where(s => (s.NameEn ?? "").Contains(term, StringComparison.OrdinalIgnoreCase)
+                         || (s.NameAr ?? "").Contains(term, StringComparison.OrdinalIgnoreCase)
+                         || (s.DescriptionEn ?? "").Contains(term, StringComparison.OrdinalIgnoreCase)
+                         || (s.DescriptionAr ?? "").Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        var totalCount = approved.Count;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
         if (page > totalPages) page = totalPages;
 
         var items = approved
@@ -43,6 +55,7 @@ public class WorkshopsController : Controller
                 Name = (isArabic ? s.NameAr : s.NameEn) ?? s.NameEn ?? s.NameAr ?? "Workshop",
                 Bio = (isArabic ? s.DescriptionAr : s.DescriptionEn) ?? s.DescriptionEn ?? s.DescriptionAr ?? string.Empty,
                 Img = s.LogoPath ?? s.BannerPath ?? string.Empty,
+                Banner = s.BannerPath ?? s.LogoPath ?? string.Empty,
                 Cat = string.Empty,
                 City = string.Empty,
                 Rating = string.Empty
@@ -51,6 +64,8 @@ public class WorkshopsController : Controller
 
         ViewData["Page"] = page;
         ViewData["TotalPages"] = totalPages;
+        ViewData["TotalCount"] = totalCount;
+        ViewData["Query"] = q ?? string.Empty;
 
         return View("~/Views/Workshops/Index.cshtml", items);
     }

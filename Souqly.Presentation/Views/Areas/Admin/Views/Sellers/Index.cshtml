@@ -25,7 +25,13 @@
     <article class="sq-card space-y-2">
         <strong>@a.BusinessName</strong>
         <p>@a.ApplicantName · <bdi>@a.Email</bdi> · <bdi>@a.Phone</bdi> · @a.CreatedAt.ToString("yyyy-MM-dd")</p>
-        <p class="whitespace-pre-line">@a.Description</p>
+                <p>@a.ApplicantName - <bdi>@a.Email</bdi> - <bdi>@a.Phone</bdi> - @a.CreatedAt.ToString("yyyy-MM-dd")</p>
+        <p>@L.T("National ID:", "الرقم القومي:") <bdi>@a.NationalId</bdi>@(string.IsNullOrWhiteSpace(a.Location) ? "" : $" - {L.T("Location", "الموقع")}: {a.Location}")</p>
+        <p class="flex flex-wrap gap-3 text-sm">
+            <a class="underline" href="@a.NationalIdFrontPath" target="_blank" rel="noopener">@L.T("National ID (front)", "البطاقة (وجه)")</a>
+            <a class="underline" href="@a.NationalIdBackPath" target="_blank" rel="noopener">@L.T("National ID (back)", "البطاقة (ظهر)")</a>
+        </p>
+        <p class="whitespace-pre-line">@a.Description</p>\n        <p class="whitespace-pre-line">@a.Description</p>
         @if (a.DecisionReason is not null) { <p>@L.T("Reason:", "السبب:") @a.DecisionReason</p> }
         @if (a.Status == SellerApplicationStatus.Pending)
         {
