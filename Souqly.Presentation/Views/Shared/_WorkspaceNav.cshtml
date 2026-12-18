@@ -1,4 +1,4 @@
-@model string
+﻿@model string
 @{
     var area = (Model ?? "").ToLowerInvariant();
 }
@@ -28,14 +28,5 @@
     else if (area == "delivery")
     {
         <a asp-area="Delivery" asp-controller="Profile" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Profile", "حسابي")</a>
-    }
-    else if (area == "admin")
-    {
-        <a href="/admin/users" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Users", "المستخدمون")</a>
-        <a asp-area="Admin" asp-controller="Sellers" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Sellers", "البائعون")</a>
-        <a asp-area="Admin" asp-controller="ProductModeration" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Products", "المنتجات")</a>
-        <a href="/admin/hubs/exceptions" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Exceptions", "الاستثناءات")</a>
-        <a href="/admin/staff" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Staff", "الموظفون")</a>
-        <a href="/admin/profile" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Profile", "حسابي")</a>
     }
 </div>

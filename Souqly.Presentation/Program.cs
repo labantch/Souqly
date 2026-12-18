@@ -101,11 +101,12 @@ builder.Services.AddScoped<IPayoutService, PayoutService>();
 builder.Services.Configure<PaymobSettings>(
     builder.Configuration.GetSection("Paymob"));
 
-builder.Services.AddHttpClient<IPaymentGateway, PaymobGateway>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IPaymentGateway, PaymobGateway>();
 
 // Secure cookies are dropped by browsers on plain-HTTP localhost runs, which bounced
-    // signed-in users back to login. Keep Secure in production, allow it on the request in development.
-    var cookieSecurePolicy = builder.Environment.IsDevelopment()
+// signed-in users back to login. Keep Secure in production, allow it on the request in development.
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
         ? CookieSecurePolicy.SameAsRequest
         : CookieSecurePolicy.Always;
 

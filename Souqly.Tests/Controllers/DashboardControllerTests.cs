@@ -56,7 +56,7 @@ public class DashboardControllerTests
         }
 
         public Task<SellerApplicationDto?> GetLatestForUserAsync(Guid userId, CancellationToken ct = default) => throw new NotImplementedException();
-        public Task SubmitAsync(Guid userId, string businessName, string description, string phone, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task SubmitAsync(Guid userId, string businessName, string description, string phone, string nationalId, string location, string nationalIdFrontPath, string nationalIdBackPath, CancellationToken ct = default) => throw new NotImplementedException();
         public Task DecideAsync(Guid adminId, int applicationId, bool approve, string? reason, CancellationToken ct = default) => throw new NotImplementedException();
     }
 
@@ -129,6 +129,10 @@ public class DashboardControllerTests
         $"Atelier {id}",
         "Handmade goods",
         "01000000000",
+        "29001011234567",
+        "Cairo",
+        "uploads/seller-id/front.jpg",
+        "uploads/seller-id/back.jpg",
         SellerApplicationStatus.Pending,
         null,
         DateTime.UtcNow);

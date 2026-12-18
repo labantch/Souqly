@@ -1,0 +1,133 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string Nav(string controller, string? action = null)
+    {
+        var active = string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            && (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+
+        return active
+            ? "flex items-center gap-2 rounded-xl bg-[var(--bg-sand)] px-3 py-2 text-xs font-semibold text-[var(--accent-terracotta)] transition-colors"
+            : "flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-sand)]/60 hover:text-[var(--text-primary)]";
+    }
+
+    const string groupTitle = "px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]";
+    const string dot = "h-1.5 w-1.5 rounded-full bg-current opacity-70 shrink-0";
+}
+
+<aside id="admin-sidebar"
+       aria-label="@L.T("Admin navigation", "قائمة أدمن")"
+       class="fixed left-0 top-0 bottom-0 z-50 flex w-64 shrink-0 -translate-x-full flex-col overflow-hidden border-r border-[var(--border-sand)] bg-[var(--bg-surface)] shadow-2xl transition-transform duration-200 lg:sticky lg:top-14 lg:bottom-auto lg:z-30 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 lg:shadow-none">
+    <div class="flex h-full w-64 min-w-[16rem] flex-col">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border-sand)] px-4 py-4">
+            <a href="/admin" class="flex items-center gap-2">
+                <span class="font-editorial text-xl font-semibold leading-none text-[var(--text-primary)]">Souqly</span>
+                <span class="rounded-full border border-[var(--border-sand)] bg-[var(--bg-sand)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]">@L.T("Admin", "إدارة")</span>
+            </a>
+            <div class="flex items-center gap-1">
+                <button type="button" onclick="toggleAdminSidebar()"
+                        aria-label="@L.T("Collapse sidebar", "طي القائمة الجانبية")"
+                        title="@L.T("Collapse sidebar", "طي القائمة الجانبية")"
+                        class="hidden rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-sand)] lg:inline-flex">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6" />
+                    </svg>
+                </button>
+                <button type="button" onclick="closeAdminSidebar()" aria-label="@L.T("Close menu", "إغلاق القائمة")"
+                        class="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-sand)] lg:hidden">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-2.5 py-2">
+            <a href="/admin" class="@Nav("Dashboard")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Dashboard", "لوحة التحكم")
+            </a>
+
+            <div class="@groupTitle">@L.T("Manage", "إدارة")</div>
+            <a href="/admin/users" class="@Nav("Users")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Users", "المستخدمون")
+            </a>
+            <a href="/admin/sellers" class="@Nav("Sellers")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Sellers", "البائعون")
+            </a>
+            <a href="/admin/products" class="@Nav("ProductModeration")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Products", "المنتجات")
+            </a>
+            <a href="/admin/categories" class="@Nav("Categories")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Categories", "الأقسام")
+            </a>
+            <a href="/admin/reviews" class="@Nav("ReviewModeration")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Reviews", "التقييمات")
+            </a>
+
+            <div class="@groupTitle">@L.T("Orders & operations", "الطلبات والعمليات")</div>
+            <a href="/admin/orders" class="@Nav("Orders")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Orders", "الطلبات")
+            </a>
+            <a href="/admin/returns" class="@Nav("Returns")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Returns", "المرتجعات")
+            </a>
+            <a href="/admin/refunds" class="@Nav("Refunds")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Refunds", "الاستردادات")
+            </a>
+            <a href="/admin/disputes" class="@Nav("Disputes")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Disputes", "النزاعات")
+            </a>
+            <a href="/admin/shipments" class="@Nav("Shipments")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Shipments", "الشحنات")
+            </a>
+            <a href="/admin/hubs" class="@Nav("HubAdmin", "Index")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Hubs", "المراكز")
+            </a>
+            <a href="/admin/hubs/exceptions" class="@Nav("HubAdmin", "Exceptions")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Exceptions", "الاستثناءات")
+            </a>
+
+            <div class="@groupTitle">@L.T("Finance & system", "المالية والنظام")</div>
+            <a href="/admin/payments" class="@Nav("Payments")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Payments", "المدفوعات")
+            </a>
+            <a href="/admin/payouts" class="@Nav("Payouts")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Payouts", "طلبات الصرف")
+            </a>
+            <a href="/admin/staff" class="@Nav("CreateStaff")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Staff", "الموظفون")
+            </a>
+            <a href="/admin/platform/settings" class="@Nav("PlatformAdmin", "Settings")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Settings", "الإعدادات")
+            </a>
+            <a href="/admin/platform/audit-logs" class="@Nav("PlatformAdmin", "AuditLogs")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Audit Log", "سجل التدقيق")
+            </a>
+            <a href="/admin/profile" class="@Nav("Profile")">
+                <span class="@dot" aria-hidden="true"></span>
+                @L.T("Profile", "حسابي")
+            </a>
+        </nav>
+    </div>
+</aside>
+
+<div id="admin-sidebar-backdrop" onclick="closeAdminSidebar()" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden"></div>

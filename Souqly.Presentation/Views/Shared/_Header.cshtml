@@ -34,7 +34,7 @@
 {
     <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="hover:text-[var(--accent-terracotta)]">@L.T("My Workshop", "ورشتَي")</a>
 }
-else
+else if (!isAdmin)
 {
     <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
 }
@@ -42,35 +42,6 @@ else
 @if (isAdmin)
 {
     <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
-
-    <details data-nav-more class="relative shrink-0">
-        <summary class="list-none cursor-pointer flex items-center gap-1 hover:text-[var(--accent-terracotta)]">
-            <span>@L.T("More", "المزيد")</span>
-            <span class="text-[10px]">▾</span>
-        </summary>
-        <div class="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-xl py-2 z-50 text-xs">
-            <a asp-area="" asp-controller="Shop" asp-action="Category" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Categories", "الأقسام")</a>
-            <a asp-area="" asp-controller="Workshops" asp-action="Index" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Workshops", "الورش")</a>
-            <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Start Selling", "ابدأ البيع")</a>
-            <div class="my-1 border-t border-[var(--border-sand)]"></div>
-            <a href="/admin/users" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Users", "المستخدمون")</a>
-            <a href="/admin/sellers" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Sellers", "البائعون")</a>
-            <a href="/admin/staff" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Staff", "الموظفون")</a>
-            <a href="/admin/hubs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hubs", "المراكز")</a>
-            <a href="/admin/hubs/exceptions" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
-            <a href="/admin/platform/settings" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Settings", "الإعدادات")</a>
-            <a href="/admin/platform/audit-logs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Audit Log", "سجل التدقيق")</a>
-        </div>
-    </details>
-}
-else
-{
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Category" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Categories", "الأقسام")</a>
-    <a asp-area="" asp-controller="Workshops" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Workshops", "الورش")</a>
-    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
-    @if (isHub) { <a href="/hub/inbox" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
 }
 </nav>
 
@@ -141,7 +112,7 @@ else
 {
     <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("My Workshop", "ورشتَي")</a>
 }
-else
+else if (!isAdmin)
 {
     <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
 }
@@ -198,10 +169,3 @@ else
 
 
 
-<script>
-document.addEventListener('click', function (e) {
-    document.querySelectorAll('details[data-nav-more][open]').forEach(function (d) {
-        if (!d.contains(e.target)) d.removeAttribute('open');
-    });
-});
-</script>
