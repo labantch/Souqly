@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Catalog;
 using Souqly.Business.Interfaces.Services.Catalog;
@@ -32,6 +33,7 @@ public class ShopController : Controller
             .Where(c => c.IsActive)
             .OrderBy(c => c.SortOrder)
             .ToList();
+
         ViewBag.Filter = filter;
 
         return View("~/Views/Shop/Index.cshtml", result);
@@ -43,28 +45,36 @@ public class ShopController : Controller
         if (id is null or <= 0)
         {
             var allCategories = await _categoryService.GetAllAsync();
+
             var categories = allCategories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.SortOrder)
                 .ToList();
+
             return View("~/Views/Shop/Categories.cshtml", categories);
         }
 
         var category = await _categoryService.GetByIdAsync(id.Value);
+
         if (category == null || !category.IsActive)
             return NotFound();
 
-        var products = await _catalogDiscoveryService.SearchProductsAsync(new ProductFilterDto
-        {
-            CategoryId = id.Value,
-            Page = 1,
-            PageSize = 12
-        });
+        var products = await _catalogDiscoveryService.SearchProductsAsync(
+            new ProductFilterDto
+            {
+                CategoryId = id.Value,
+                Page = 1,
+                PageSize = 12
+            });
 
-        var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
-        ViewData["CategoryName"] = isArabic && !string.IsNullOrWhiteSpace(category.NameAr)
-            ? category.NameAr
-            : category.NameEn;
+        var isArabic =
+            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+        ViewData["CategoryName"] =
+            isArabic && !string.IsNullOrWhiteSpace(category.NameAr)
+                ? category.NameAr
+                : category.NameEn;
+
         ViewBag.CategoryId = id.Value;
 
         return View("~/Views/Shop/Category.cshtml", products);

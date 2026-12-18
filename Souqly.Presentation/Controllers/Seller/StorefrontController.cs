@@ -35,10 +35,12 @@ public class StorefrontController : Controller
             return Challenge();
 
         var storefront = await _storefrontService.GetBySellerUserIdAsync(userId);
+
         if (storefront == null)
         {
             storefront = await _storefrontService.EnsureForSellerAsync(userId);
-            TempData["SuccessMessage"] = "Your workshop was created. Complete your store details below.";
+            TempData["SuccessMessage"] =
+                "Your workshop was created. Complete your store details below.";
         }
 
         ViewBag.StorefrontStatus = storefront.Status;
@@ -67,7 +69,7 @@ public class StorefrontController : Controller
         if (userId == Guid.Empty)
             return Challenge();
 
-        // Check model validation before updating
+        // Check model validation before updating.
         if (!ModelState.IsValid)
         {
             await LoadCurrentStorefrontInfoAsync(model, userId);
@@ -119,8 +121,7 @@ public class StorefrontController : Controller
         UpdateStorefrontDto model,
         Guid userId)
     {
-        var current =
-            await _storefrontService.GetBySellerUserIdAsync(userId);
+        var current = await _storefrontService.GetBySellerUserIdAsync(userId);
 
         if (current == null)
         {
