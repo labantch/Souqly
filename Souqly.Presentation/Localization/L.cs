@@ -39,6 +39,8 @@ public sealed class BilingualIdentityErrorDescriber : IdentityErrorDescriber
     public override IdentityError PasswordTooShort(int length) => E(nameof(PasswordTooShort), $"Password needs at least {length} characters.", $"كلمة المرور {length} أحرف على الأقل.");
     public override IdentityError PasswordRequiresDigit() => E(nameof(PasswordRequiresDigit), "Password needs a number.", "كلمة المرور تحتاج رقماً.");
     public override IdentityError PasswordRequiresLower() => E(nameof(PasswordRequiresLower), "Password needs a lowercase letter.", "كلمة المرور تحتاج حرفاً صغيراً.");
+    public override IdentityError PasswordRequiresUpper() => E(nameof(PasswordRequiresUpper), "Password needs an uppercase letter.", "كلمة المرور تحتاج حرفاً كبيراً.");
+    public override IdentityError PasswordRequiresNonAlphanumeric() => E(nameof(PasswordRequiresNonAlphanumeric), "Password needs a special character.", "كلمة المرور تحتاج رمزاً خاصاً.");
     public override IdentityError PasswordMismatch() => E(nameof(PasswordMismatch), "Current password is wrong.", "كلمة المرور الحالية غير صحيحة.");
     public override IdentityError InvalidToken() => E(nameof(InvalidToken), "This link is invalid or expired.", "الرابط غير صالح أو منتهي.");
 }

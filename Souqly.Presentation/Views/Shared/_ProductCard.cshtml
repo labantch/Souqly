@@ -1,5 +1,4 @@
-
-@model Souqly.Business.DTOs.Catalog.ProductCardDto
+﻿@model Souqly.Business.DTOs.Catalog.ProductCardDto
 
 @if (Model != null)
 {
@@ -8,81 +7,55 @@
         ? Model.NameEn
         : Model.NameAr ?? "Product";
 
-    var store = Model.StorefrontNameEn;
     var price = Model.Price;
     var img = Model.MainImagePath;
-    var prep = Model.PrepDays;
 
-    <article class="product-card w-full h-full rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
-
-        <div class="relative h-52 bg-[var(--bg-sand)] overflow-hidden shrink-0">
-
+    <article class="product-card group w-full h-full flex flex-col rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+        <div class="relative aspect-[4/5] overflow-hidden bg-[var(--bg-sand)]">
             <a asp-controller="Catalog"
                asp-action="ProductDetails"
-               asp-route-id="@id">
-
-                @if (!string.IsNullOrEmpty(img))
+               asp-route-id="@id"
+               class="block w-full h-full"
+               aria-label="@title">
+                @if (!string.IsNullOrWhiteSpace(img))
                 {
                     <img src="@img"
                          alt="@title"
-                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                         loading="lazy"
+                         class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                 }
-
-            </a>
-
-            <span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-[#2B1D19]/75 text-[#FFFDFA] text-[10px]">
-                @prep d prep
-            </span>
-
-        </div>
-
-        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-
-            <div class="space-y-1">
-
-                @if (!string.IsNullOrEmpty(store))
+                else
                 {
-                    <div class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                        @store
+                    <div class="w-full h-full flex items-center justify-center bg-[linear-gradient(180deg,#F6F1EA,#EDE3D8)] text-[var(--text-muted)]">
+                        <span class="font-editorial text-3xl">Souqly</span>
                     </div>
                 }
+            </a>
 
-                <a asp-controller="Catalog"
-                   asp-action="ProductDetails"
-                   asp-route-id="@id"
-                   class="font-editorial text-lg font-semibold leading-snug hover:text-[var(--accent-terracotta)] line-clamp-1">
-
-                    @title
-
-                </a>
-
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-[var(--border-sand)]/70">
-
-                <span class="text-xs font-bold text-[var(--accent-terracotta)]">
-                    @price EGP
-                </span>
-
-                <form asp-controller="Cart"
-                      asp-action="Add"
-                      method="post"
-                      class="inline">
-
+            <div class="absolute inset-x-4 bottom-4 opacity-100 sm:opacity-0 sm:translate-y-3 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300">
+                <form asp-controller="Cart" asp-action="Add" method="post">
                     @Html.AntiForgeryToken()
-
                     <input type="hidden" name="productId" value="@id" />
-
                     <button type="submit"
-                            class="px-4 py-1.5 rounded-full bg-[#66160a] text-white text-[11px] font-bold">
-                        + Add
+                            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#66160a] hover:bg-[#821e0f] text-white text-sm font-semibold shadow-lg shadow-[#66160a]/20 transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <span>Add to cart</span>
                     </button>
-
                 </form>
-
             </div>
-
         </div>
 
+        <div class="p-5 flex flex-col items-center text-center gap-2">
+            <a asp-controller="Catalog"
+               asp-action="ProductDetails"
+               asp-route-id="@id"
+               class="font-editorial text-[1.8rem] leading-[1.1] font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] transition-colors">
+                <span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">@title</span>
+            </a>
+
+            <p class="text-base font-semibold text-[var(--accent-terracotta)]">
+                @price.ToString("0.00") EGP
+            </p>
+        </div>
     </article>
 }

@@ -2,12 +2,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Domain.Constants;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
-[Authorize(Roles = "Administrator")]
+[Area("Admin")]
+[Authorize(Roles = AppRoles.Administrator)]
+[Route("admin/products")]
 public class ProductModerationController : Controller
 {
+    private const string IndexView = "~/Views/Areas/Admin/Views/Products/Index.cshtml";
+    private const string DetailsView = "~/Views/Areas/Admin/Views/Products/Details.cshtml";
     private readonly IProductService _productService;
     private readonly IReviewService _reviewService;
 
@@ -19,14 +24,14 @@ public class ProductModerationController : Controller
         _reviewService = reviewService;
     }
 
-    [HttpGet]
+    [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var pendingProducts = await _productService.GetPendingApprovalAsync();
-        return View(pendingProducts);
+        return View(IndexView, pendingProducts);
     }
 
-    [HttpGet]
+    [HttpGet("details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
         var product = await _productService.GetByIdAsync(id);
@@ -34,10 +39,10 @@ public class ProductModerationController : Controller
             return NotFound();
 
         ViewBag.Reviews = await _reviewService.GetProductReviewsAsync(id, includeHidden: true);
-        return View(product);
+        return View(DetailsView, product);
     }
 
-    [HttpPost]
+    [HttpPost("approve/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Approve(int id)
     {
@@ -58,7 +63,7 @@ public class ProductModerationController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
+    [HttpPost("reject/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reject(int id, string rejectReason)
     {
@@ -79,7 +84,7 @@ public class ProductModerationController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
+    [HttpPost("hidden/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetHidden(int id, bool isHidden)
     {
@@ -100,7 +105,7 @@ public class ProductModerationController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [HttpPost]
+    [HttpPost("review-hidden")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetReviewHidden(int reviewId, int productId, bool isHidden)
     {

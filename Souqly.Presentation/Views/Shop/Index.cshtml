@@ -84,26 +84,12 @@
     {
         <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
             <span>Showing <strong class="text-[var(--text-primary)]">@items.Count</strong> of <strong class="text-[var(--text-primary)]">@totalCount</strong> pieces</span>
-            <a asp-area="Customer" asp-controller="Ai" asp-action="Index" class="text-[var(--accent-terracotta)] font-bold hover:underline">✦ Ask Souqly AI →</a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             @foreach (var item in items)
             {
-                var cardModel = new
-                {
-                    Id = item.Id,
-                    Title = (isArabic ? item.NameAr : item.NameEn) ?? item.NameEn ?? item.NameAr ?? $"Product #{item.Id}",
-                    StoreName = (isArabic ? item.StorefrontNameAr : item.StorefrontNameEn) ?? item.StorefrontNameEn ?? item.StorefrontNameAr ?? "",
-                    StoreId = item.StorefrontId,
-                    Price = item.Price,
-                    Image = item.MainImagePath ?? "/images/placeholder.png",
-                    Rating = item.AverageRating,
-                    ReviewsCount = item.ReviewsCount,
-                    Url = Url.Action("ProductDetails", "Catalog", new { id = item.Id })
-                };
-
-                @await Html.PartialAsync("_ProductCard", cardModel)
+                @await Html.PartialAsync("_ProductCard", item)
             }
         </div>
 

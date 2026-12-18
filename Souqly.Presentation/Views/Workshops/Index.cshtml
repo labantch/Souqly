@@ -1,4 +1,4 @@
-@model IEnumerable<dynamic>
+﻿@model IEnumerable<dynamic>
 @{
     ViewData["Title"] = "Workshops";
     var list = Model ?? Enumerable.Empty<dynamic>();
@@ -32,7 +32,7 @@ else
         var rating = (string)(store.Rating?.ToString() ?? "");
         var bio = (string)(store.Bio ?? "");
         var img = (string)(store.Img ?? store.Image ?? "");
-        <a asp-controller="Storefront" asp-action="Index" asp-route-id="@id" class="group rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 text-center shadow-sm hover:shadow-lg transition-all flex flex-col items-center">
+        <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@id" class="group rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 text-center shadow-sm hover:shadow-lg transition-all flex flex-col items-center">
             @if (!string.IsNullOrEmpty(img))
             {
                 <div class="w-36 h-48 arch-pill overflow-hidden border-4 border-[var(--bg-sand)] mb-5 shadow-md">
@@ -43,7 +43,7 @@ else
             <h3 class="font-editorial text-2xl font-semibold group-hover:text-[var(--accent-terracotta)] mb-2">@name</h3>
             @if (!string.IsNullOrEmpty(bio)) { <p class="text-xs text-[var(--text-secondary)] leading-relaxed mb-5 line-clamp-3">@bio</p> }
             <div class="mt-auto pt-3 border-t border-[var(--border-sand)] w-full flex items-center justify-between text-xs">
-                <span class="text-[var(--text-muted)]">📍 @city</span>
+                <span class="text-[var(--text-muted)]">@((!string.IsNullOrWhiteSpace(city)) ? city : "Egypt")</span>
                 @if (!string.IsNullOrEmpty(rating)) { <span class="text-[#C99A2E] font-bold">★ @rating</span> }
             </div>
         </a>
@@ -53,14 +53,15 @@ else
     @if (totalPages > 1)
     {
     <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Workshops pagination">
-        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page > 1 ? page - 1 : 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">← Previous</a>
+        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page > 1 ? page - 1 : 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">&larr; Previous</a>
         @for (var i = 1; i <= totalPages; i++)
         {
             <a asp-controller="Workshops" asp-action="Index" asp-route-page="@i"
                class="min-w-[36px] h-9 px-3 rounded-full font-bold flex items-center justify-center @(i == page ? "bg-[#66160a] text-white" : "border border-[var(--border-sand)] hover:bg-[var(--bg-sand)]")">@i</a>
         }
-        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page < totalPages ? page + 1 : totalPages)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next →</a>
+        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page < totalPages ? page + 1 : totalPages)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next &rarr;</a>
     </nav>
     }
 }
 </section>
+

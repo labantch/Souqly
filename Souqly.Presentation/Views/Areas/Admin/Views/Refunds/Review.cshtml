@@ -1,0 +1,58 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.ReviewRefundViewModel
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Review Refund";
+}
+<section class="py-10 max-w-md mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Admin" asp-controller="Refunds" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Refunds</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Review Refund #@Model.RefundId</h2>
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+                <strong class="font-editorial">Current Status</strong>
+                <span class="block text-[11px] text-[var(--text-muted)]">@Model.Status.ToString()</span>
+            </div>
+            <div class="text-right">
+                @await Html.PartialAsync("_StatusBadge", Model.Status.ToString())
+            </div>
+        </div>
+
+        <form asp-area="Admin" asp-controller="Refunds" asp-action="Review" asp-route-refundId="@Model.RefundId" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="RefundId" value="@Model.RefundId" />
+
+            <div>
+                <label class="block text-[10px] uppercase text-[var(--text-muted)] font-bold mb-1">New Status</label>
+                <select name="Status" class="w-full px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
+                    <option value="Approved" selected="@(Model.Status == RefundStatus.Approved)">Approved</option>
+                    <option value="Rejected" selected="@(Model.Status == RefundStatus.Rejected)">Rejected</option>
+                </select>
+                <span asp-validation-for="Status" class="text-red-600 text-[10px]"></span>
+            </div>
+
+            <div>
+                <label class="block text-[10px] uppercase text-[var(--text-muted)] font-bold mb-1">Admin Note</label>
+                <textarea name="AdminNote" rows="3" class="w-full px-3 py-1.5 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]"></textarea>
+                <span asp-validation-for="AdminNote" class="text-red-600 text-[10px]"></span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewData["ErrorMessage"] as string))
+            {
+                <div class="p-3 rounded-xl bg-red-50 border border-red-100 text-[11px] text-red-700">
+                    @ViewData["ErrorMessage"]
+                </div>
+            }
+
+            <button type="submit" class="w-full px-4 py-1.5 rounded-full bg-[#66160a] text-white font-bold text-xs">Submit Review</button>
+        </form>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="p-3 rounded-xl bg-red-50 border border-red-100 text-[11px] text-red-700">
+                Please correct the errors and try again.
+            </div>
+        }
+    </div>
+</section>

@@ -1,15 +1,20 @@
-﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Categories;
 using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Domain.Constants;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
-
-[Authorize(Roles = "Administrator")]
+[Area("Admin")]
+[Authorize(Roles = AppRoles.Administrator)]
+[Route("admin/categories")]
 public class CategoriesController : Controller
 {
+    private const string IndexView = "~/Views/Areas/Admin/Views/Categories/Index.cshtml";
+    private const string CreateView = "~/Views/Areas/Admin/Views/Categories/Create.cshtml";
+    private const string EditView = "~/Views/Areas/Admin/Views/Categories/Edit.cshtml";
+
     private readonly ICategoryService _categoryService;
 
     public CategoriesController(ICategoryService categoryService)
@@ -17,34 +22,35 @@ public class CategoriesController : Controller
         _categoryService = categoryService;
     }
 
+    [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var categories = await _categoryService.GetAllAsync();
-        return View(categories);
+        return View(IndexView, categories);
     }
 
-    [HttpGet]
+    [HttpGet("create")]
     public async Task<IActionResult> Create()
     {
         await LoadParentsAsync();
-        return View(new CreateCategoryDto());
+        return View(CreateView, new CreateCategoryDto());
     }
 
-    [HttpPost]
+    [HttpPost("create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateCategoryDto dto)
     {
         if (!ModelState.IsValid)
         {
             await LoadParentsAsync();
-            return View(dto);
+            return View(CreateView, dto);
         }
 
         await _categoryService.CreateAsync(dto);
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet]
+    [HttpGet("edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
         var category = await _categoryService.GetByIdAsync(id);
@@ -64,24 +70,24 @@ public class CategoriesController : Controller
         };
 
         await LoadParentsAsync(id);
-        return View(dto);
+        return View(EditView, dto);
     }
 
-    [HttpPost]
+    [HttpPost("edit")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(UpdateCategoryDto dto)
     {
         if (!ModelState.IsValid)
         {
             await LoadParentsAsync(dto.Id);
-            return View(dto);
+            return View(EditView, dto);
         }
 
         await _categoryService.UpdateAsync(dto);
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
+    [HttpPost("deactivate/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Deactivate(int id)
     {
