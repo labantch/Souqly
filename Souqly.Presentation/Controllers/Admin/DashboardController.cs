@@ -18,9 +18,6 @@ public class DashboardController : Controller
 {
     private const string IndexView = "~/Views/Areas/Admin/Views/Dashboard/Index.cshtml";
 
-    // Placeholder only: no settlements service exists in the solution yet.
-    private const int SampleSettlementsDue = 4;
-
     private readonly IProductService _productService;
     private readonly ISellerApplicationService _sellerApplications;
     private readonly IHubAdminService _hubAdmin;
@@ -74,7 +71,6 @@ public class DashboardController : Controller
         ViewBag.PendingProductsCount = pendingProducts?.Count() ?? 0;
         ViewBag.PendingSellersCount = pendingSellersCount;
         ViewBag.OpenExceptionsCount = openExceptionsCount;
-        ViewBag.SampleSettlementsDue = SampleSettlementsDue;
         ViewBag.AdminDisplayName = await ResolveDisplayNameAsync();
 
         return View(IndexView);

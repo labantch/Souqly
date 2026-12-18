@@ -15,7 +15,24 @@ public class ShipmentsController(
     IShipmentService shipmentService,
     ISellerOrderService sellerOrderService) : Controller
 {
+    private const string IndexView = "~/Views/Areas/Seller/Views/Shipments/Index.cshtml";
     private const string UpdateStatusView = "~/Views/Areas/Seller/Views/Shipments/UpdateStatus.cshtml";
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var userId = GetUserId();
+        var sellerOrders = await sellerOrderService.GetSellerOrdersAsync(userId);
+        var byId = sellerOrders.ToDictionary(o => o.Id);
+
+        var rows = (await shipmentService.GetAllShipmentsAsync())
+            .Where(s => byId.ContainsKey(s.SellerOrderId))
+            .OrderByDescending(s => s.CreatedAt)
+            .Select(s => (Shipment: s, OrderReference: byId[s.SellerOrderId].Reference))
+            .ToList();
+
+        return View(IndexView, rows);
+    }
 
     [HttpGet("{shipmentId:int}/update-status")]
     public async Task<IActionResult> UpdateStatus(int shipmentId)

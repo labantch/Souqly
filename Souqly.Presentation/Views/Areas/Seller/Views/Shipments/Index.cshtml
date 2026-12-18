@@ -1,0 +1,65 @@
+@model IReadOnlyList<(Souqly.Business.DTOs.Fulfillment.ShipmentDto Shipment, string OrderReference)>
+@{
+    ViewData["Title"] = L.T("Shipments", "الشحنات");
+    var rows = Model ?? Array.Empty<(Souqly.Business.DTOs.Fulfillment.ShipmentDto, string)>();
+}
+<section class="py-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6 text-xs">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-1">@L.T("Seller studio", "استوديو البائع")</p>
+            <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">@L.T("Shipments", "الشحنات")</h1>
+            <p class="text-sm text-[var(--text-secondary)] mt-1">@L.T("Track hand-offs and delivery progress for your orders.", "تابع تسليم الطلبات وحالة توصيلها.")</p>
+        </div>
+        <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">@L.T("Seller orders", "طلبات البائع")</a>
+    </div>
+
+    @if (!rows.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new
+        {
+            Title = L.T("No shipments yet", "لا توجد شحنات بعد"),
+            Message = L.T("When a delivery provider is assigned to one of your orders, it appears here.", "عند تعيين شركة توصيل لأحد طلباتك ستظهر هنا."),
+            CtaText = L.T("Open orders", "فتح الطلبات"),
+            CtaUrl = Url.Action("Index", "Orders", new { area = "Seller" })
+        })
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var row in rows)
+            {
+                <article class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex flex-wrap items-center gap-4 justify-between">
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <strong class="text-sm">@row.OrderReference</strong>
+                            @await Html.PartialAsync("_StatusBadge", row.Shipment.Status.ToString())
+                        </div>
+                        <p class="text-[var(--text-secondary)]">
+                            @L.T("Tracking", "تتبع"): <strong dir="ltr">@row.Shipment.TrackingNumber</strong>
+                            @if (!string.IsNullOrWhiteSpace(row.Shipment.Carrier))
+                            {
+                                <span> · @L.T("Carrier", "شركة التوصيل"): <strong>@row.Shipment.Carrier</strong></span>
+                            }
+                        </p>
+                        <p class="text-[var(--text-muted)]">
+                            @if (row.Shipment.ShippedAt.HasValue)
+                            {
+                                <span>@L.T("Shipped", "تم الشحن"): @row.Shipment.ShippedAt.Value.ToString("yyyy-MM-dd")</span>
+                            }
+                            @if (row.Shipment.EstimatedDeliveryAt.HasValue)
+                            {
+                                <span> · @L.T("Est. delivery", "التسليم المتوقع"): @row.Shipment.EstimatedDeliveryAt.Value.ToString("yyyy-MM-dd")</span>
+                            }
+                            @if (row.Shipment.DeliveredAt.HasValue)
+                            {
+                                <span> · @L.T("Delivered", "تم التسليم"): @row.Shipment.DeliveredAt.Value.ToString("yyyy-MM-dd")</span>
+                            }
+                        </p>
+                    </div>
+                    <a asp-area="Seller" asp-controller="Shipments" asp-action="UpdateStatus" asp-route-shipmentId="@row.Shipment.Id"
+                       class="px-4 py-2 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-white font-semibold">@L.T("Update status", "تحديث الحالة")</a>
+                </article>
+            }
+        </div>
+    }
+</section>

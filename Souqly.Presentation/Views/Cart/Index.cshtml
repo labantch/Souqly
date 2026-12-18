@@ -1,17 +1,17 @@
 @model Souqly.Presentation.ViewModels.Cart.CartViewModel
 @{
-    ViewData["Title"] = "Basket";
+    ViewData["Title"] = L.T("Basket", "السلة");
     var items = Model?.Items ?? new List<Souqly.Presentation.ViewModels.Cart.CartItemViewModel>();
     var hasItems = items.Any();
 }
 <section class="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">Your Basket</h1>
+        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">@L.T("Your Basket", "سلتك")</h1>
         @if (hasItems)
         {
             <form asp-controller="Cart" asp-action="ClearCart" method="post">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="px-4 py-2 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">Clear Basket</button>
+                <button type="submit" class="px-4 py-2 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">@L.T("Clear Basket", "إفراغ السلة")</button>
             </form>
         }
     </div>
@@ -27,7 +27,7 @@
 
     @if (!hasItems)
     {
-        @await Html.PartialAsync("_EmptyState", new { Title = "Your basket is empty", Message = "Browse crafts and add pieces you love.", CtaText = "Browse Crafts", CtaUrl = Url.Action("Index", "Catalog") })
+        @await Html.PartialAsync("_EmptyState", new { Title = L.T("Your basket is empty", "سلتك فارغة"), Message = L.T("Browse crafts and add pieces you love.", "تصفح الحرف وأضف القطع التي تحبها."), CtaText = L.T("Browse Crafts", "تصفح الحرف"), CtaUrl = Url.Action("Index", "Catalog") })
     }
     else
     {
@@ -48,8 +48,8 @@
                             <a asp-controller="Catalog" asp-action="ProductDetails" asp-route-id="@item.ProductId" class="font-editorial text-xl font-semibold hover:text-[var(--accent-terracotta)] block truncate">@item.ProductName</a>
                             <div class="flex flex-wrap gap-3 text-[11px] text-[var(--text-secondary)]">
                                 <span class="font-bold text-[var(--accent-terracotta)]">@item.UnitPrice.ToString("0.00") EGP</span>
-                                <span>Subtotal: <strong>@item.Subtotal.ToString("0.00") EGP</strong></span>
-                                <span>Stock: @item.AvailableStock</span>
+                                <span>@L.T("Subtotal", "الإجمالي"): <strong>@item.Subtotal.ToString("0.00") EGP</strong></span>
+                                <span>@L.T("Stock", "المخزون"): @item.AvailableStock</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -63,20 +63,20 @@
                             <form asp-controller="Cart" asp-action="RemoveItem" method="post">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="productId" value="@item.ProductId" />
-                                <button type="submit" class="px-3 py-1.5 rounded-full border border-[#66160a]/30 text-[#66160a] font-bold hover:bg-[#66160a]/10">Remove</button>
+                                <button type="submit" class="px-3 py-1.5 rounded-full border border-[#66160a]/30 text-[#66160a] font-bold hover:bg-[#66160a]/10">@L.T("Remove", "إزالة")</button>
                             </form>
                         </div>
                     </div>
                 }
             </div>
             <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs">
-                <h3 class="font-editorial text-2xl font-semibold">Order Summary</h3>
+                <h3 class="font-editorial text-2xl font-semibold">@L.T("Order Summary", "ملخص الطلب")</h3>
                 <div class="flex justify-between text-[var(--text-secondary)]">
-                    <span>Items (@items.Sum(i => i.Quantity))</span>
+                    <span>@L.T("Items", "القطع") (@items.Sum(i => i.Quantity))</span>
                     <strong>@Model!.TotalPrice.ToString("0.00") EGP</strong>
                 </div>
-                <p class="text-[11px] text-[var(--text-muted)]">Delivery fees and COD deposit (if selected) are calculated per seller shipment at checkout.</p>
-                <a asp-controller="Checkout" asp-action="Index" class="block w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2 text-center hover:bg-[#821e0f]">Proceed to Checkout</a>
+                <p class="text-[11px] text-[var(--text-muted)]">@L.T("Delivery fees and COD deposit (if selected) are calculated per seller shipment at checkout.", "تُحسب رسوم التوصيل وعربون الدفع عند الاستلام (إن اخترته) لكل شحنة بائع عند إتمام الطلب.")</p>
+                <a asp-controller="Checkout" asp-action="Index" class="block w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold mt-2 text-center hover:bg-[#821e0f]">@L.T("Proceed to Checkout", "إتمام الطلب")</a>
             </div>
         </div>
     }

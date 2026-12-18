@@ -229,16 +229,6 @@ public class DashboardControllerTests
     }
 
     [Fact]
-    public async Task Index_keeps_settlements_due_as_a_marked_sample()
-    {
-        var (controller, _, _, _) = CreateController(Admin("Dina El-Sharkawy"));
-
-        await controller.Index();
-
-        Assert.Equal(4, (int)controller.ViewBag.SampleSettlementsDue);
-    }
-
-    [Fact]
     public async Task Index_zeroes_counts_when_services_return_empty_collections()
     {
         var (controller, _, _, _) = CreateController(Admin("Dina El-Sharkawy"));

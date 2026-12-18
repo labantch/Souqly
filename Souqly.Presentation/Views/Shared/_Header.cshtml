@@ -17,10 +17,10 @@
 <header class="sticky top-0 z-40 border-b border-[var(--border-sand)] bg-[var(--bg-main)]/95 backdrop-blur-md">
 <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between gap-3">
 <div class="flex items-center gap-2 shrink-0">
-<button type="button" onclick="toggleMobileMenu()" aria-label="Menu" class="md:hidden p-2 rounded-full hover:bg-[var(--bg-sand)]">
+<button type="button" onclick="toggleMobileMenu()" aria-label="@L.T("Menu", "القائمة")" class="md:hidden p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h12"/></svg>
 </button>
-<a asp-area="" asp-controller="Home" asp-action="Index" class="sq-brand shrink-0" aria-label="Souqly home">
+<a asp-area="" asp-controller="Home" asp-action="Index" class="sq-brand shrink-0" aria-label="@L.T("Souqly home", "الصفحة الرئيسية لسوقلي")">
 <span class="sq-brand-word">Souqly</span>
 <span class="sq-brand-mark" aria-hidden="true">
 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.6 7.7 15.8l.8-4.8L5 7.6l4.8-.7L12 2.5Z" fill="currentColor" opacity=".22"/><path d="M7 19.5c3.2 1.6 6.8 1.6 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -51,20 +51,20 @@ else if (!isHub && !isDelivery && !isAdmin)
 </nav>
 
 <div class="flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap">
-<a asp-area="" asp-controller="Shop" asp-action="Index" title="Search" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--bg-sand)]">
+<a asp-area="" asp-controller="Shop" asp-action="Index" title="@L.T("Search", "بحث")" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
 </a>
 @if (isAuth)
 {
 <div class="relative">
-<button type="button" data-notif-toggle onclick="toggleNotifDropdown()" title="Notifications" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
+<button type="button" data-notif-toggle onclick="toggleNotifDropdown()" title="@L.T("Notifications", "الإشعارات")" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
 <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold flex items-center justify-center"></span>
 </button>
 <div id="notif-dropdown" data-notif-endpoint="/notifications" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-72 sm:w-80 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-2xl p-4 z-50 text-xs space-y-2">
 <div class="flex items-center justify-between pb-2 border-b border-[var(--border-sand)]"><strong class="font-editorial text-lg">@L.T("Notifications", "الإشعارات")</strong></div>
 <div class="hidden">@Html.AntiForgeryToken()</div>
-<div id="notif-items" class="max-h-80 overflow-y-auto space-y-2"><div class="p-3 text-center text-[var(--text-muted)]">Loading notifications…</div></div>
+<div id="notif-items" class="max-h-80 overflow-y-auto space-y-2"><div class="p-3 text-center text-[var(--text-muted)]">@L.T("Loading notifications…", "جارٍ تحميل الإشعارات…")</div></div>
 </div>
 </div>
 }
@@ -85,7 +85,7 @@ else
         <span class="hidden sm:inline text-[11px] font-semibold">@L.T("Sign In", "دخول")</span>
     </a>
 }
-<button type="button" onclick="openMiniCart()" title="Basket" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
+<button type="button" onclick="openMiniCart()" title="@L.T("Basket", "السلة")" class="relative p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7z"/><path stroke-linecap="round" d="M9 7V5a3 3 0 016 0v2"/></svg>
 <span id="mini-cart-badge" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#66160a] text-white text-[10px] font-bold flex items-center justify-center">0</span>
 </button>
@@ -96,7 +96,7 @@ else
 <button type="submit" class="px-2.5 py-1 rounded-full text-[11px] font-bold hover:bg-[var(--bg-sand)]">@L.T("Sign out", "خروج")</button>
 </form>
 }
-<button type="button" onclick="toggleTheme()" title="Theme" class="hidden sm:inline-flex p-2 rounded-full border border-[var(--border-sand)] hover:bg-[var(--bg-sand)]">
+<button type="button" onclick="toggleTheme()" title="@L.T("Theme", "المظهر")" class="hidden sm:inline-flex p-2 rounded-full border border-[var(--border-sand)] hover:bg-[var(--bg-sand)]">
 <svg class="w-3.5 h-3.5 hidden dark:block text-[#E4B3A8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
 <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
 </button>

@@ -1,7 +1,7 @@
 @model Souqly.Presentation.ViewModels.Orders.OrderDetailViewModel
 @using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Payment Result";
+    ViewData["Title"] = L.T("Payment Result", "نتيجة الدفع");
     var isPendingPayment = ViewBag.IsPendingPayment as bool? ?? Model?.HasAwaitingPayment == true;
     var expiresAt = Model?.SellerOrders.FirstOrDefault(so => so.PaymentExpiresAt.HasValue)?.PaymentExpiresAt;
 }
@@ -18,12 +18,12 @@
     @if (isPendingPayment && Model != null)
     {
         <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-3xl bg-[var(--bg-rose)] text-[#66160a]">⏳</div>
-        <h1 class="font-editorial text-3xl font-semibold">Awaiting Online Payment</h1>
+        <h1 class="font-editorial text-3xl font-semibold">@L.T("Awaiting Online Payment", "في انتظار الدفع الإلكتروني")</h1>
         <p class="text-sm text-[var(--text-secondary)]">
-            Order <strong>@Model.Reference</strong> total: <strong>@Model.GrandTotal.ToString("0.00") EGP</strong>.
+            @L.T("Order", "الطلب") <strong>@Model.Reference</strong> @L.T("total", "الإجمالي"): <strong>@Model.GrandTotal.ToString("0.00") EGP</strong>.
             @if (expiresAt.HasValue)
             {
-                <span>Please confirm payment before @expiresAt.Value.ToString("HH:mm 'UTC'").</span>
+                <span>@L.T("Please confirm payment before", "من فضلك أكد الدفع قبل") @expiresAt.Value.ToString("HH:mm 'UTC'").</span>
             }
         </p>
         @if (ViewBag.PaymentGatewayNotice != null)
@@ -39,14 +39,14 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="orderId" value="@Model.Id" />
                     <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
-                        Confirm Online Payment (Sandbox)
+                        @L.T("Confirm Online Payment (Sandbox)", "تأكيد الدفع الإلكتروني (تجريبي)")
                     </button>
                 </form>
                 <form asp-controller="Checkout" asp-action="FailPayment" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="orderId" value="@Model.Id" />
                     <button type="submit" class="px-6 py-3 rounded-full border border-[var(--border-sand)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-sand)]">
-                        Simulate Failed Payment
+                        @L.T("Simulate Failed Payment", "محاكاة فشل الدفع")
                     </button>
                 </form>
             </div>
@@ -54,27 +54,34 @@
         else
         {
             <a asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.Id" class="inline-block px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
-                Continue to Payment
+                @L.T("Continue to Payment", "الاستمرار إلى الدفع")
             </a>
         }
         <div>
-            <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">View Order Details</a>
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">@L.T("View Order Details", "عرض تفاصيل الطلب")</a>
         </div>
     }
     else
     {
         <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-3xl bg-[var(--bg-sage)] text-[var(--text-sage)]">✓</div>
-        <h1 class="font-editorial text-3xl font-semibold">Order Placed Successfully</h1>
+        <h1 class="font-editorial text-3xl font-semibold">@L.T("Order Placed Successfully", "تم إتمام الطلب بنجاح")</h1>
         <p class="text-sm text-[var(--text-secondary)]">
-            @(Model != null ? $"Order {Model.Reference} ({Model.GrandTotal:0.00} EGP) has been sent to the seller(s) for acceptance." : "Your order has been sent to the seller for preparation.")
+            @if (Model != null)
+            {
+                <span>@L.T("Order", "الطلب") @Model.Reference (@Model.GrandTotal.ToString("0.00") EGP) @L.T("has been sent to the seller(s) for acceptance.", "تم إرساله إلى البائع لقبوله.")</span>
+            }
+            else
+            {
+                <span>@L.T("Your order has been sent to the seller for preparation.", "تم إرسال طلبك إلى البائع للتحضير.")</span>
+            }
         </p>
         <div class="flex justify-center gap-2 pt-2">
             @if (Model != null)
             {
-                <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">View Order</a>
+                <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">@L.T("View Order", "عرض الطلب")</a>
             }
-            <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">All Orders</a>
-            <a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">Home</a>
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">@L.T("All Orders", "كل الطلبات")</a>
+            <a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold">@L.T("Home", "الرئيسية")</a>
         </div>
     }
 </section>

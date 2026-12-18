@@ -1,13 +1,13 @@
 @model Souqly.Presentation.ViewModels.Orders.CheckoutViewModel
 @using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Checkout";
+    ViewData["Title"] = L.T("Checkout", "إتمام الطلب");
 }
 <section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
-    <h1 class="font-editorial text-4xl font-semibold">Checkout</h1>
+    <h1 class="font-editorial text-4xl font-semibold">@L.T("Checkout", "إتمام الطلب")</h1>
     @if (Model == null || !Model.CartItems.Any())
     {
-        @await Html.PartialAsync("_EmptyState", new { Title = "Nothing to checkout", Message = "Your basket is empty.", CtaText = "Browse Crafts", CtaUrl = Url.Action("Index", "Catalog") })
+        @await Html.PartialAsync("_EmptyState", new { Title = L.T("Nothing to checkout", "لا يوجد ما يمكن إتمامه"), Message = L.T("Your basket is empty.", "سلتك فارغة."), CtaText = L.T("Browse Crafts", "تصفح الحرف"), CtaUrl = Url.Action("Index", "Catalog") })
     }
     else
     {
@@ -19,46 +19,46 @@
                 <div asp-validation-summary="All" class="text-[#66160a] font-semibold space-y-1"></div>
 
                 <div>
-                    <label asp-for="FullName" class="block font-bold mb-1">Full Name</label>
-                    <input asp-for="FullName" autocomplete="name" placeholder="e.g. Mohamed Ahmed"
+                    <label asp-for="FullName" class="block font-bold mb-1">@L.T("Full Name", "الاسم الكامل")</label>
+                    <input asp-for="FullName" autocomplete="name" placeholder="@L.T("e.g. Mohamed Ahmed", "مثال: محمد أحمد")"
                            class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
                     <span asp-validation-for="FullName" class="text-[#66160a] text-[11px]"></span>
                 </div>
                 <div>
-                    <label asp-for="Phone" class="block font-bold mb-1">Phone</label>
+                    <label asp-for="Phone" class="block font-bold mb-1">@L.T("Phone", "رقم الموبايل")</label>
                     <input asp-for="Phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01XXXXXXXXX"
                            class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-                    <p class="text-[11px] text-[var(--text-muted)] mt-1">Egyptian mobile: 01XXXXXXXXX or +20XXXXXXXXXX</p>
+                    <p class="text-[11px] text-[var(--text-muted)] mt-1">@L.T("Egyptian mobile: 01XXXXXXXXX or +20XXXXXXXXXX", "محمول مصري: 01XXXXXXXXX أو +20XXXXXXXXXX")</p>
                     <span asp-validation-for="Phone" class="text-[#66160a] text-[11px]"></span>
                 </div>
                 <div>
-                    <label asp-for="Address" class="block font-bold mb-1">Address</label>
-                    <textarea asp-for="Address" rows="2" autocomplete="street-address" placeholder="Street, building, area, city"
+                    <label asp-for="Address" class="block font-bold mb-1">@L.T("Address", "العنوان")</label>
+                    <textarea asp-for="Address" rows="2" autocomplete="street-address" placeholder="@L.T("Street, building, area, city", "الشارع، المبنى، المنطقة، المدينة")"
                               class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
                     <span asp-validation-for="Address" class="text-[#66160a] text-[11px]"></span>
                 </div>
                 <input type="hidden" asp-for="HubId" />
                 <div class="space-y-2 pt-1">
-                    <label class="block font-bold">Payment Method</label>
+                    <label class="block font-bold">@L.T("Payment Method", "طريقة الدفع")</label>
                     <label class="flex items-start gap-3 p-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] cursor-pointer">
                         <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.Online" class="mt-0.5" />
                         <div>
-                            <strong class="block">Online Payment (Full)</strong>
-                            <span class="text-[var(--text-muted)]">Order starts in AwaitingPayment with a 30-minute confirmation window. Cart is preserved until payment succeeds.</span>
+                            <strong class="block">@L.T("Online Payment (Full)", "دفع أونلاين (كامل)")</strong>
+                            <span class="text-[var(--text-muted)]">@L.T("Order starts in AwaitingPayment with a 30-minute confirmation window. Cart is preserved until payment succeeds.", "يبدأ الطلب في انتظار الدفع مع مهلة تأكيد ٣٠ دقيقة. تبقى سلتك حتى ينجح الدفع.")</span>
                         </div>
                     </label>
                     <label class="flex items-start gap-3 p-3 rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-main)] cursor-pointer">
                         <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.COD" class="mt-0.5" />
                         <div>
-                            <strong class="block">Cash on Delivery</strong>
-                            <span class="text-[var(--text-muted)]">Pay the full amount in cash when your order arrives. No deposit required.</span>
+                            <strong class="block">@L.T("Cash on Delivery", "الدفع عند الاستلام")</strong>
+                            <span class="text-[var(--text-muted)]">@L.T("Pay the full amount in cash when your order arrives. No deposit required.", "ادفع المبلغ كاملًا نقدًا عند وصول طلبك. بدون عربون.")</span>
                         </div>
                     </label>
                 </div>
             </div>
 
             <div class="lg:col-span-5 p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4">
-                <h2 class="font-editorial text-2xl font-semibold">Shipments (@Model.StorefrontGroups.Count)</h2>
+                <h2 class="font-editorial text-2xl font-semibold">@L.T("Shipments", "الشحنات") (@Model.StorefrontGroups.Count)</h2>
                 <div class="space-y-3">
                     @foreach (var grp in Model.StorefrontGroups)
                     {
@@ -68,7 +68,7 @@
                                 <span>@((grp.Subtotal + grp.DeliveryFee).ToString("0.00")) EGP</span>
                             </div>
                             <p class="text-[10px] text-[var(--text-muted)]">
-                                Est. delivery: @grp.EstimatedDeliveryStart.ToString("MMM dd") – @grp.EstimatedDeliveryEnd.ToString("MMM dd")
+                                @L.T("Est. delivery", "التسليم المتوقع"): @grp.EstimatedDeliveryStart.ToString("MMM dd") – @grp.EstimatedDeliveryEnd.ToString("MMM dd")
                             </p>
                             @foreach (var item in grp.Items)
                             {
@@ -78,7 +78,7 @@
                                 </div>
                             }
                             <div class="flex justify-between text-[11px] text-[var(--text-muted)] pt-1 border-t border-[var(--border-sand)]">
-                                <span>Delivery fee</span>
+                                <span>@L.T("Delivery fee", "رسوم التوصيل")</span>
                                 <span>@grp.DeliveryFee.ToString("0.00") EGP</span>
                             </div>
                         </div>
@@ -86,17 +86,17 @@
                 </div>
 
                 <div class="space-y-1.5 pt-2 border-t border-[var(--border-sand)]">
-                    <div class="flex justify-between"><span>Subtotal</span><strong>@Model.Subtotal.ToString("0.00") EGP</strong></div>
-                    <div class="flex justify-between"><span>Delivery Fees</span><strong>@Model.DeliveryFee.ToString("0.00") EGP</strong></div>
+                    <div class="flex justify-between"><span>@L.T("Subtotal", "الإجمالي الفرعي")</span><strong>@Model.Subtotal.ToString("0.00") EGP</strong></div>
+                    <div class="flex justify-between"><span>@L.T("Delivery Fees", "رسوم التوصيل")</span><strong>@Model.DeliveryFee.ToString("0.00") EGP</strong></div>
                     <div class="flex justify-between border-t border-[var(--border-sand)] pt-2 text-sm">
-                        <strong>Total</strong>
+                        <strong>@L.T("Total", "الإجمالي")</strong>
                         <strong>@Model.Total.ToString("0.00") EGP</strong>
                     </div>
                     <div id="cod-summary" class="hidden pt-1 text-[11px] text-[var(--text-secondary)]">
-                        <div class="flex justify-between"><span>Due on delivery (cash)</span><strong id="cod-due">0.00 EGP</strong></div>
+                        <div class="flex justify-between"><span>@L.T("Due on delivery (cash)", "المستحق عند الاستلام (نقدًا)")</span><strong id="cod-due">0.00 EGP</strong></div>
                     </div>
                 </div>
-                <button id="place-order-btn" type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f]">Place Order</button>
+                <button id="place-order-btn" type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f]">@L.T("Place Order", "تأكيد الطلب")</button>
             </div>
         </form>
 
@@ -112,7 +112,7 @@
 
                     document.getElementById('cod-summary').classList.toggle('hidden', !isCod);
                     document.getElementById('cod-due').textContent = fmt(total);
-                    document.getElementById('place-order-btn').textContent = isCod ? 'Place COD Order' : 'Place Order';
+                    document.getElementById('place-order-btn').textContent = isCod ? '@L.T("Place COD Order", "تأكيد طلب الدفع عند الاستلام")' : '@L.T("Place Order", "تأكيد الطلب")';
                 }
 
                 document.querySelectorAll('input[name="PaymentMethod"]').forEach(function (radio) {

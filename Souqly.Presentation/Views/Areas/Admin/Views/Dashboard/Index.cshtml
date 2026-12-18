@@ -11,7 +11,6 @@
     int pendingProductsCount = ViewBag.PendingProductsCount ?? 0;
     int pendingSellersCount = ViewBag.PendingSellersCount ?? 0;
     int openExceptionsCount = ViewBag.OpenExceptionsCount ?? 0;
-    int settlementsDueSample = ViewBag.SampleSettlementsDue ?? 4;
 
     const string kpiCard = "group relative flex flex-col rounded-3xl border border-[var(--border-sand)] bg-[var(--bg-surface)] p-5 sm:p-6 transition-all duration-200";
     const string kpiInteractive = " hover:-translate-y-0.5 hover:border-[var(--accent-terracotta)] hover:shadow-[0_18px_40px_-24px_rgba(102,22,10,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-terracotta)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]";
@@ -42,8 +41,8 @@
         </div>
     </div>
 
-    @* KPIs: three live counts, one clearly marked sample *@
-    <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4 sm:gap-4" aria-label="@L.T("Key metrics", "المؤشرات الرئيسية")">
+    @* KPIs: live counts only *@
+    <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 sm:gap-4" aria-label="@L.T("Key metrics", "المؤشرات الرئيسية")">
 
         <a asp-area="Admin" asp-controller="Sellers" asp-action="Index"
            class="@(kpiCard + kpiInteractive)">
@@ -99,20 +98,6 @@
             </span>
         </a>
 
-        <div class="@kpiCard border-dashed">
-            <div class="flex items-start justify-between gap-3">
-                <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                    @L.T("Settlements Due", "التسويات المستحقة")
-                </span>
-                <span class="inline-flex shrink-0 items-center rounded-full border border-[var(--border-sand)] bg-[var(--bg-sand)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
-                    @L.T("Sample", "عيّنة")
-                </span>
-            </div>
-            <div class="font-editorial mt-4 text-4xl font-semibold leading-none text-[var(--text-secondary)]">@settlementsDueSample</div>
-            <span class="mt-4 text-[11px] text-[var(--text-muted)]">
-                @L.T("Placeholder until a settlements service is wired.", "قيمة مؤقتة حتى يتم ربط خدمة التسويات.")
-            </span>
-        </div>
     </div>
 
     @* Catalog shortcuts *@
