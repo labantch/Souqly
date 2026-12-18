@@ -8,6 +8,7 @@ using Souqly.Business.Interfaces.Services.Hubs;
 
 namespace Souqly.Presentation.Controllers;
 
+[Area("Admin")]
 [Authorize(Roles = "Admin,Administrator")]
 [Route("admin/hubs")]
 public sealed class HubAdminController(IHubConfigurationService hubs, IHubAdminService hubAdmin, IWebHostEnvironment environment) : Controller

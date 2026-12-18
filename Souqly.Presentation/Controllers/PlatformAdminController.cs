@@ -6,6 +6,7 @@ using Souqly.Business.Interfaces.Services.Platform;
 
 namespace Souqly.Presentation.Controllers;
 
+[Area("Admin")]
 [Authorize(Roles = "Admin,Administrator")]
 [Route("admin/platform")]
 public sealed class PlatformAdminController(IPlatformAdminService settings, IAuditLogService audit) : Controller

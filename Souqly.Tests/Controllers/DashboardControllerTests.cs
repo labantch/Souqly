@@ -129,10 +129,10 @@ public class DashboardControllerTests
         $"Atelier {id}",
         "Handmade goods",
         "01000000000",
-        "29001010000000",
+        "29001011234567",
         "Cairo",
-        "/uploads/id-front.jpg",
-        "/uploads/id-back.jpg",
+        "uploads/seller-id/front.jpg",
+        "uploads/seller-id/back.jpg",
         SellerApplicationStatus.Pending,
         null,
         DateTime.UtcNow);

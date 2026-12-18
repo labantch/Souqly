@@ -33,29 +33,15 @@
     <a href="/hub/inbox" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a>
     <a href="/hub/profile" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Profile", "حسابي")</a>
 }
-else if (isDelivery)
+else if (!isAdmin)
 {
     <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
     <a href="/delivery/profile" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Profile", "حسابي")</a>
 }
-else
+@if (isHub) { <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
+@if (isAdmin)
 {
-    @if (isAdmin)
-    {
-        <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
-    }
-    <a asp-area="" asp-controller="Home" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Home", "الرئيسية")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Category" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Categories", "الأقسام")</a>
-    <a asp-area="" asp-controller="Workshops" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Workshops", "الورش")</a>
-    @if (isSeller)
-    {
-        <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("My Workshop", "ورشتَي")</a>
-    }
-    else
-    {
-        <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
-    }
+    <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
 }
 </nav>
 
@@ -113,36 +99,20 @@ else
 
 <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-[var(--border-sand)] bg-[var(--bg-surface)] px-4 py-4 space-y-3 text-xs">
 <div class="grid grid-cols-2 gap-2">
-@if (isHub)
+<a asp-area="" asp-controller="Home" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Home", "الرئيسية")</a>
+@if (isAdmin)
 {
-    <a href="/hub/inbox" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Hub Inbox", "وارد المركز")</a>
+    <a href="/admin" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Dashboard", "لوحة التحكم")</a>
 }
-else if (isDelivery)
+<a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Browse", "تصفح")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Collections", "المجموعات")</a>
+@if (isSeller)
 {
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Shop", "المتجر")</a>
+    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("My Workshop", "ورشتَي")</a>
 }
-else
+else if (!isAdmin)
 {
-    <a asp-area="" asp-controller="Home" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Home", "الرئيسية")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Shop", "المتجر")</a>
-    <a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Categories", "الأقسام")</a>
-    <a asp-area="" asp-controller="Workshops" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Workshops", "الورش")</a>
-    @if (isAdmin)
-    {
-        <a href="/admin" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Dashboard", "لوحة التحكم")</a>
-    }
-    @if (isSeller)
-    {
-        <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("My Workshop", "ورشتَي")</a>
-    }
-    else
-    {
-        <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
-    }
-}
-@if (isAuth)
-{
-    <a href="@profileHref" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Profile", "حسابي")</a>
+    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
 }
 </div>
 @if (isAuth)
@@ -154,10 +124,46 @@ else
 </div>
 </header>
 
-<script>
-document.addEventListener('click', function (e) {
-    document.querySelectorAll('details[data-nav-more][open]').forEach(function (d) {
-        if (!d.contains(e.target)) d.removeAttribute('open');
-    });
-});
-</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
