@@ -47,21 +47,6 @@ else if (!isHub && !isDelivery && !isAdmin)
 @if (isAdmin)
 {
     <a href="/admin" class="hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
-    <details data-nav-more class="relative">
-        <summary class="list-none cursor-pointer flex items-center gap-1 hover:text-[var(--accent-terracotta)]">
-            <span>@L.T("More", "المزيد")</span>
-            <span class="text-[10px]">▾</span>
-        </summary>
-        <div class="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-xl py-2 z-50 text-xs">
-            <a href="/admin/users" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Users", "المستخدمون")</a>
-            <a href="/admin/sellers" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Sellers", "البائعون")</a>
-            <a href="/admin/staff" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Staff", "الموظفون")</a>
-            <a href="/admin/hubs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hubs", "المراكز")</a>
-            <a href="/admin/hubs/exceptions" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
-            <a href="/admin/platform/settings" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Settings", "الإعدادات")</a>
-            <a href="/admin/platform/audit-logs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Audit Log", "سجل التدقيق")</a>
-        </div>
-    </details>
 }
 </nav>
 
