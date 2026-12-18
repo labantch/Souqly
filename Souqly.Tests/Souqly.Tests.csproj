@@ -15,8 +15,12 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Souqly.Business\Souqly.Business.csproj" />
     <ProjectReference Include="..\Souqly.DataAccess\Souqly.DataAccess.csproj" />
     <ProjectReference Include="..\Souqly.Domain\Souqly.Domain.csproj" />
+    <ProjectReference Include="..\Souqly.Presentation\Souqly.Presentation.csproj" />
   </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ namespace Souqly.Presentation.Controllers.Admin;
 [Route("admin/reviews")]
 public class ReviewModerationController : Controller
 {
-    private const string IndexView = "~/Views/Areas/Admin/Views/Reviews/Index.cshtml";
+    private const string IndexView = "~/Views/Areas/Admin/Views/ReviewModeration/Index.cshtml";
 
     private readonly IReviewService _reviewService;
 

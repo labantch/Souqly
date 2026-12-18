@@ -12,8 +12,8 @@ namespace Souqly.Presentation.Controllers.Admin;
 [Route("admin/products")]
 public class ProductModerationController : Controller
 {
-    private const string IndexView = "~/Views/Areas/Admin/Views/Products/Index.cshtml";
-    private const string DetailsView = "~/Views/Areas/Admin/Views/Products/Details.cshtml";
+    private const string IndexView = "~/Views/Areas/Admin/Views/ProductModeration/Index.cshtml";
+    private const string DetailsView = "~/Views/Areas/Admin/Views/ProductModeration/Details.cshtml";
 
     private readonly IProductService _productService;
     private readonly IReviewService _reviewService;
