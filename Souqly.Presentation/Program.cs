@@ -1,4 +1,3 @@
-
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Localization;
@@ -24,7 +23,6 @@ using Souqly.DataAccess.Repositories;
 using Souqly.DataAccess.Services;
 using Souqly.DataAccess.Services.Hubs;
 using Souqly.DataAccess.Services.Platform;
-using Souqly.DataAccess.Services;
 
 using Souqly.Presentation.Localization;
 using Souqly.DataAccess.Services.Payments;
@@ -57,6 +55,11 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 
 // Cart and order repositories
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
+builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
+
+// Cart and order services
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
@@ -65,19 +68,19 @@ builder.Services.AddScoped<ICustomRequestService, CustomRequestService>();
 
 // Member 1: Identity & Access
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
+{
+    options.User.RequireUniqueEmail = true;
 
-        options.Password.RequiredLength = 8;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
 
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        options.SignIn.RequireConfirmedEmail =
-            builder.Configuration.GetValue("Identity:RequireConfirmedEmail", false);
-    })
+    options.SignIn.RequireConfirmedEmail =
+        builder.Configuration.GetValue("Identity:RequireConfirmedEmail", false);
+})
     .AddEntityFrameworkStores<SouqlyDbContext>()
     .AddSignInManager<SouqlySignInManager>()
     .AddErrorDescriber<BilingualIdentityErrorDescriber>()
