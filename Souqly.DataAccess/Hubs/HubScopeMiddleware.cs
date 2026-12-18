@@ -35,6 +35,7 @@ public sealed class HubScopeMiddleware(RequestDelegate next)
         {
             var path = context.Request.Path;
             var allowed = path.StartsWithSegments("/hub") ||
+                          path.StartsWithSegments("/error") ||
                           path.StartsWithSegments("/notifications") ||
                           path.StartsWithSegments("/account/logout") ||
                           path.StartsWithSegments("/identity/account/logout") ||

@@ -13,6 +13,10 @@ namespace Souqly.Presentation.Controllers.Seller;
 //[Authorize(Roles = "Seller")]
 public class ProductsController : Controller
 {
+    private const string IndexView = "~/Views/Product/Index.cshtml";
+    private const string CreateView = "~/Views/Product/Create.cshtml";
+    private const string EditView = "~/Views/Product/Edit.cshtml";
+
     private readonly IProductService _productService;
     private readonly IStorefrontService _storefrontService;
     private readonly ICategoryService _categoryService;
@@ -42,7 +46,7 @@ public class ProductsController : Controller
         }
 
         var products = await _productService.GetByStorefrontAsync(storefront.Id);
-        return View(products);
+        return View(IndexView, products);
     }
 
     [HttpGet]
@@ -55,7 +59,7 @@ public class ProductsController : Controller
 
         await LoadCategoriesAsync();
 
-        return View(new CreateProductDto
+        return View(CreateView, new CreateProductDto
         {
             StorefrontId = storefront.Id,
             PrepDays = 1
@@ -76,7 +80,7 @@ public class ProductsController : Controller
         if (!ModelState.IsValid)
         {
             await LoadCategoriesAsync();
-            return View(dto);
+            return View(CreateView, dto);
         }
 
         try
@@ -93,7 +97,7 @@ public class ProductsController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await LoadCategoriesAsync();
-            return View(dto);
+            return View(CreateView, dto);
         }
     }
 
@@ -132,7 +136,7 @@ public class ProductsController : Controller
 
         await LoadCategoriesAsync();
 
-        return View(dto);
+        return View(EditView, dto);
     }
 
     [HttpPost]
@@ -156,7 +160,7 @@ public class ProductsController : Controller
             ViewBag.RejectReason = existing.RejectReason;
 
             await LoadCategoriesAsync();
-            return View(dto);
+            return View(EditView, dto);
         }
 
         try
@@ -177,7 +181,7 @@ public class ProductsController : Controller
 
             await LoadCategoriesAsync();
 
-            return View(dto);
+            return View(EditView, dto);
         }
     }
 

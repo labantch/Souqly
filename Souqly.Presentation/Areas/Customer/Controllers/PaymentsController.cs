@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Fulfillment;
 using Souqly.Business.Interfaces.Gateways;
+using Souqly.Business.Interfaces.Services.Cart___Orders;
 using Souqly.Business.Interfaces.Services.Fulfillment;
 using Souqly.Presentation.ViewModels;
 using Souqly.Presentation.ViewModels.Fulfillment;
@@ -14,7 +15,8 @@ namespace Souqly.Presentation.Areas.Customer.Controllers;
 [Route("customer/payments")]
 public class PaymentsController(
     IPaymentService paymentService,
-    IPaymentGateway paymentGateway) : Controller
+    IPaymentGateway paymentGateway,
+    IOrderService orderService) : Controller
 {
     private const string InitiateView = "~/Views/Areas/Customer/Views/Payments/Initiate.cshtml";
     private const string ResultView = "~/Views/Areas/Customer/Views/Payments/Result.cshtml";
@@ -23,6 +25,11 @@ public class PaymentsController(
     public async Task<IActionResult> Initiate(int parentOrderId)
     {
         var userId = GetUserId();
+        // Only the customer who owns the order may initiate a payment for it.
+        var order = await orderService.GetOrderByIdAsync(parentOrderId, userId);
+        if (order == null)
+            return NotFound();
+
         var payment = await paymentService.GetPaymentByParentOrderAsync(parentOrderId);
 
         if (payment != null && (payment.Status == Souqly.Domain.Enums.PaymentStatus.Paid ||
@@ -88,6 +95,12 @@ public class PaymentsController(
     [HttpGet("result")]
     public async Task<IActionResult> Result(int parentOrderId)
     {
+        var userId = GetUserId();
+        // Only the customer who owns the order may view its payment result.
+        var order = await orderService.GetOrderByIdAsync(parentOrderId, userId);
+        if (order == null)
+            return NotFound();
+
         var payment = await paymentService.GetPaymentByParentOrderAsync(parentOrderId);
         if (payment == null)
             return NotFound();
@@ -106,6 +119,7 @@ public class PaymentsController(
         return View(ResultView, viewModel);
     }
 
+    [AllowAnonymous]
     [HttpPost("paymob-callback")]
     public async Task<IActionResult> PaymobCallback()
     {

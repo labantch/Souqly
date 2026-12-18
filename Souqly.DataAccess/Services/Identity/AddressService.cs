@@ -22,7 +22,7 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
             .Select(a => new AddressDto
             {
                 Id = a.Id, GovernorateId = 0, GovernorateNameEn = a.Governorate ?? "",
-                GovernorateNameAr = "", City = a.City, Street = a.Street,
+                GovernorateNameAr = "", City = a.City ?? "", Street = a.Street ?? "",
                 Building = a.BuildingNumber ?? "", Notes = null, Phone = a.PhoneNumber, IsDefault = a.IsDefault
             });
 

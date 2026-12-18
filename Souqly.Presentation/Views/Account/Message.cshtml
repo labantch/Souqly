@@ -6,5 +6,8 @@
 {
     <p class="text-xs">Development only (SMTP not configured): <a href="@link" class="sq-link">open the link</a></p>
 }
-<a asp-controller="Account" asp-action="Login" class="sq-btn">@L.T("Sign in", "تسجيل الدخول")</a>
+<div class="flex flex-wrap justify-center gap-2">
+<a asp-action="Login" class="sq-btn">@L.T("Sign in", "تسجيل الدخول")</a>
+<a asp-controller="Home" asp-action="Index" class="sq-btn sq-btn-ghost">@L.T("Back to home", "العودة للرئيسية")</a>
+</div>
 </div>

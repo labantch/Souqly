@@ -20,13 +20,19 @@ public class AccountController(
     IWebHostEnvironment environment) : Controller
 {
     [HttpGet, AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null) => View(new LoginViewModel { ReturnUrl = returnUrl });
+    public IActionResult Login(string? returnUrl = null)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
+        return View(new LoginViewModel { ReturnUrl = returnUrl });
+    }
 
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken, EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        var user = await users.FindByEmailAsync(model.Email.Trim());
+        model.Email = model.Email.Trim();
+        var user = await users.FindByEmailAsync(model.Email);
         if (user is not null)
         {
             var result = await signIn.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
@@ -43,16 +49,23 @@ public class AccountController(
     }
 
     [HttpGet, AllowAnonymous]
-    public IActionResult Register(string? returnUrl = null) => View(new RegisterViewModel { ReturnUrl = returnUrl });
+    public IActionResult Register(string? returnUrl = null)
+    {
+        if (User.Identity?.IsAuthenticated == true) return LocalRedirect("/");
+        return View(new RegisterViewModel { ReturnUrl = returnUrl });
+    }
 
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken, EnableRateLimiting("auth")]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
+        model.Email = model.Email.Trim();
+        model.FullName = model.FullName.Trim();
+        model.Phone = model.Phone.Trim();
         var user = new ApplicationUser
         {
-            Id = Guid.NewGuid(), UserName = model.Email.Trim(), Email = model.Email.Trim(),
-            FullName = model.FullName.Trim(), PhoneNumber = model.Phone
+            Id = Guid.NewGuid(), UserName = model.Email, Email = model.Email,
+            FullName = model.FullName, PhoneNumber = model.Phone
         };
         var result = await users.CreateAsync(user, model.Password);
         if (result.Succeeded) result = await users.AddToRoleAsync(user, AppRoles.Customer);
@@ -86,7 +99,8 @@ public class AccountController(
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        var user = await users.FindByEmailAsync(model.Email.Trim());
+        model.Email = model.Email.Trim();
+        var user = await users.FindByEmailAsync(model.Email);
         string? devLink = null;
         if (user is not null)
         {
@@ -153,7 +167,15 @@ public class AccountController(
     private void AddErrors(IdentityResult result)
     {
         foreach (var error in result.Errors.DistinctBy(e => e.Description))
-            ModelState.AddModelError(string.Empty, error.Description);
+        {
+            // Put field-specific errors next to the relevant input instead of the summary.
+            var field = error.Code.StartsWith("Password", StringComparison.Ordinal)
+                ? nameof(RegisterViewModel.Password)
+                : error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)
+                    ? nameof(RegisterViewModel.Email)
+                    : string.Empty;
+            ModelState.AddModelError(field, error.Description);
+        }
     }
 
     // Set "App:PublicBaseUrl" in production so links never depend on the Host header.

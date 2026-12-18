@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Orders;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
@@ -15,8 +16,13 @@ namespace Souqly.Presentation.Controllers;
 public class CheckoutController(
     ICartService cartService,
     IOrderService orderService,
-    IHubConfigurationService hubConfigurationService) : Controller
+    IHubConfigurationService hubConfigurationService,
+    IWebHostEnvironment environment) : Controller
 {
+    // Sandbox (card-less) confirmation is only available in Development so a customer
+    // can never mark an online order as paid in Production.
+    private bool IsSandboxPaymentEnabled => environment.IsDevelopment();
+
     private const decimal DefaultDeliveryFeePerSeller = 50m;
     private const decimal DefaultCommissionRate = 0.10m;
     private const decimal DefaultCodDepositRate = 0.20m;
@@ -101,7 +107,16 @@ public class CheckoutController(
 
         var viewModel = OrderViewModelMapper.ToOrderDetailViewModel(order);
         ViewBag.IsPendingPayment = viewModel.HasAwaitingPayment;
-        ViewBag.PaymentGatewayNotice = "Sandbox payment confirmation is active because external gateway credentials are not configured.";
+        if (viewModel.HasAwaitingPayment && !IsSandboxPaymentEnabled)
+        {
+            // Production: continue with the verified Paymob checkout session.
+            return RedirectToAction("Initiate", "Payments", new { area = "Customer", parentOrderId = orderId });
+        }
+
+        ViewBag.PaymentGatewayNotice = IsSandboxPaymentEnabled
+            ? "Sandbox payment confirmation is active because external gateway credentials are not configured."
+            : null;
+        ViewBag.IsSandboxPaymentEnabled = IsSandboxPaymentEnabled;
         return View("PaymentResult", viewModel);
     }
 
@@ -109,6 +124,10 @@ public class CheckoutController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmPayment([FromForm] ConfirmOnlinePaymentViewModel model)
     {
+        // Never allow a customer to self-confirm a payment outside Development.
+        if (!IsSandboxPaymentEnabled)
+            return NotFound();
+
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Invalid order reference.";
