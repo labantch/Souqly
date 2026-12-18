@@ -1,18 +1,54 @@
-@model dynamic
-@{ ViewData["Title"] = "Saved Addresses"; }
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Customer</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Saved Addresses</h1>
-</div>
-
-<a asp-area="Customer" asp-controller="Dashboard" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back</a>
-<div class="space-y-3 max-w-3xl">
-<div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs">
-<div class="flex items-center justify-between mb-1"><strong>Home (Zamalek)</strong>@await Html.PartialAsync("_StatusBadge", "Default")</div>
-<p class="text-[var(--text-secondary)]">14 Brazil St, Bldg 8, Apt 4, Zamalek, Cairo</p>
-<p class="text-[var(--text-muted)]">+20 100 555 0192</p>
-</div>
-</div>
-
+@model AddressPageViewModel
+@{ ViewData["Title"] = L.T("My Addresses", "عناويني"); }
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+@if (!Model.Addresses.Any())
+{
+    <p>@L.T("No addresses yet. Add your first one below.", "لا توجد عناوين بعد. أضف أول عنوان بالأسفل.")</p>
+}
+@foreach (var a in Model.Addresses)
+{
+    <article class="sq-card space-y-2">
+        <strong>@L.T(a.GovernorateNameEn, a.GovernorateNameAr) — @a.City</strong>
+        @if (a.IsDefault) { <span class="px-3 py-0.5 rounded-full bg-[var(--bg-rose)] font-bold">@L.T("Default", "الافتراضي")</span> }
+        <p>@a.Street, @a.Building @a.Notes <bdi>@a.Phone</bdi></p>
+        <div class="flex flex-wrap gap-2">
+            <a asp-area="Customer" asp-controller="Addresses" asp-action="Index" asp-route-edit="@a.Id" class="sq-btn sq-btn-ghost">@L.T("Edit", "تعديل")</a>
+            @if (!a.IsDefault)
+            {
+                <form asp-area="Customer" asp-controller="Addresses" asp-action="SetDefault" asp-route-id="@a.Id" method="post"><button type="submit" class="sq-btn sq-btn-ghost">@L.T("Make default", "اجعله الافتراضي")</button></form>
+            }
+            <form asp-area="Customer" asp-controller="Addresses" asp-action="Delete" asp-route-id="@a.Id" method="post"><button type="submit" class="sq-btn sq-btn-ghost">@L.T("Delete", "حذف")</button></form>
+        </div>
+    </article>
+}
+<form asp-area="Customer" asp-controller="Addresses" asp-action="Save" method="post" class="sq-card space-y-3">
+<h2 class="font-semibold">@(Model.Form.Id == 0 ? L.T("Add address", "إضافة عنوان") : L.T("Edit address", "تعديل العنوان"))</h2>
+<div asp-validation-summary="ModelOnly" class="sq-error" role="alert"></div>
+<input asp-for="Form.Id" type="hidden" />
+<label class="sq-label">@L.T("Governorate", "المحافظة")
+<select asp-for="Form.GovernorateId" class="sq-input">
+<option value="0">@L.T("Choose…", "اختر…")</option>
+@foreach (var g in Model.Governorates) { <option value="@g.Id">@L.T(g.NameEn, g.NameAr)</option> }
+</select>
+<span asp-validation-for="Form.GovernorateId" class="sq-error"></span></label>
+<label class="sq-label">@L.T("City / district", "المدينة / الحي")
+<input asp-for="Form.City" type="text" class="sq-input" />
+<span asp-validation-for="Form.City" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Street", "الشارع")
+<input asp-for="Form.Street" type="text" class="sq-input" />
+<span asp-validation-for="Form.Street" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Building, floor, apartment", "المبنى، الدور، الشقة")
+<input asp-for="Form.Building" type="text" class="sq-input" />
+<span asp-validation-for="Form.Building" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Notes (optional)", "ملاحظات (اختياري)")
+<input asp-for="Form.Notes" type="text" class="sq-input" />
+<span asp-validation-for="Form.Notes" class="sq-error"></span></label>
+<label class="sq-label">@L.T("Contact mobile (optional)", "محمول للتواصل (اختياري)")
+<input asp-for="Form.Phone" type="tel" class="sq-input" dir="ltr" />
+<span asp-validation-for="Form.Phone" class="sq-error"></span></label>
+<label class="flex items-center gap-2"><input asp-for="Form.IsDefault" /> @L.T("Default address", "العنوان الافتراضي")</label>
+<button type="submit" class="sq-btn">@L.T("Save address", "حفظ العنوان")</button>
+</form>
 </section>

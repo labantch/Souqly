@@ -1,14 +1,42 @@
-@model dynamic
-@{ ViewData["Title"] = "Users"; }
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Admin Console</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Users</h1>
-</div>
-
-<div class="space-y-2 max-w-4xl">
-<div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex items-center justify-between text-xs"><div><span class="text-[10px] text-[var(--text-muted)] uppercase">Customer</span><strong class="block">Nadia Mansour</strong></div>@await Html.PartialAsync("_StatusBadge", "Active")</div>
-<div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] flex items-center justify-between text-xs"><div><span class="text-[10px] text-[var(--text-muted)] uppercase">Seller</span><strong class="block">Mariam El-Sawy</strong></div>@await Html.PartialAsync("_StatusBadge", "Active")</div>
-</div>
-
+@model Souqly.Business.DTOs.Identity.UserPageDto
+@using Souqly.Domain.Constants
+@{
+    ViewData["Title"] = L.T("Users", "المستخدمون");
+    var query = ViewData["Query"] as string;
+    var role = ViewData["Role"] as string;
+}
+<section class="sq-page">
+<h1 class="sq-title">@ViewData["Title"]</h1>
+<partial name="_Alerts" />
+<form method="get" class="flex flex-wrap gap-2 items-end">
+<input name="q" value="@query" class="sq-input !w-auto" placeholder="@L.T("Name or email", "الاسم أو البريد")" />
+<select name="role" class="sq-input !w-auto">
+<option value="">@L.T("All roles", "كل الأدوار")</option>
+@foreach (var r in AppRoles.All) { <option value="@r" selected="@(r == role)">@r</option> }
+</select>
+<button type="submit" class="sq-btn">@L.T("Search", "بحث")</button>
+</form>
+@foreach (var u in Model.Users)
+{
+    <article class="sq-card space-y-2">
+        <strong>@u.FullName</strong>
+        <p><bdi>@u.Email</bdi> · <bdi>@u.Phone</bdi> · @string.Join(", ", u.Roles) · @(u.IsSuspended ? L.T("Suspended", "موقوف") : L.T("Active", "نشط"))</p>
+        <form asp-area="Admin" asp-controller="Users" asp-action="Suspension" asp-route-id="@u.Id" method="post" class="flex flex-wrap gap-2">
+            @if (u.IsSuspended)
+            {
+                <button type="submit" name="suspend" value="false" class="sq-btn sq-btn-ghost">@L.T("Reactivate", "إعادة تفعيل")</button>
+            }
+            else
+            {
+                <input name="reason" required maxlength="500" class="sq-input !w-auto" placeholder="@L.T("Reason", "السبب")" />
+                <button type="submit" name="suspend" value="true" class="sq-btn">@L.T("Suspend", "إيقاف")</button>
+            }
+        </form>
+    </article>
+}
+<nav class="flex gap-3 items-center">
+@if (Model.Page > 1) { <a asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-q="@query" asp-route-role="@role" asp-route-page="@(Model.Page - 1)" class="sq-link">@L.T("Previous", "السابق")</a> }
+<span>@Model.Page / @Model.TotalPages</span>
+@if (Model.Page < Model.TotalPages) { <a asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-q="@query" asp-route-role="@role" asp-route-page="@(Model.Page + 1)" class="sq-link">@L.T("Next", "التالي")</a> }
+</nav>
 </section>

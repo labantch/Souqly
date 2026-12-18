@@ -1,0 +1,47 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.ReturnRequestViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "My Return Requests";
+}
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Return Requests</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No return requests found.</p>
+            <a asp-area="Customer" asp-controller="Returns" asp-action="Create" class="px-6 py-3 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Submit Return Request</a>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var r in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Return #@r.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Seller Order: @r.SellerOrderId · Item: @r.OrderItemId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", r.Status.ToString())
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Reason))
+                    {
+                        <p class="text-[var(--text-secondary)] mb-4">@r.Reason</p>
+                    }
+                    <div class="flex justify-between text-sm border-t border-[var(--border-sand)] pt-3">
+                        <span>Requested: @r.RequestedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                        <span class="font-bold">Refund: @r.RefundAmount.ToString("0.00") EGP</span>
+                    </div>
+                    <a asp-area="Customer" asp-controller="Returns" asp-action="Details" asp-route-id="@r.Id"
+                       class="mt-3 inline-block text-[var(--accent-terracotta)] font-bold text-xs hover:underline">View Details</a>
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,41 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.CreatePayoutViewModel
+@{
+    ViewData["Title"] = "Request Payout";
+}
+<section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Seller" asp-controller="Earnings" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Earnings</a>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+        <h2 class="font-editorial text-2xl font-semibold mb-6">Request Payout</h2>
+
+        <p class="text-[var(--text-secondary)] mb-4">
+            Available Balance: <strong>@ViewData["AvailableBalance"]?.ToString() ?? "0.00" EGP</strong>
+        </p>
+
+        <form asp-area="Seller" asp-controller="Payouts" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Amount (EGP)</label>
+                    <input type="number" name="Amount" step="0.01" min="0" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" required />
+                </div>
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Method</label>
+                    <input type="text" name="Method" placeholder="e.g. Bank Transfer" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" />
+                </div>
+            </div>
+
+            <button type="submit" class="w-full px-6 py-3 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs hover:bg-[#4a1007]">Request Payout</button>
+        </form>
+    </div>
+</section>

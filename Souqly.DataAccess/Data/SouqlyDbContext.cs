@@ -5,7 +5,9 @@ using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.Domain.Entities.Catalog;
 using Souqly.Domain.Entities.CustomRequests;
+using Souqly.Domain.Entities.Fulfillment;
 using Souqly.Domain.Entities.Hubs;
+using Souqly.Domain.Entities.Identity;
 using Souqly.Domain.Entities.Orders;
 using Souqly.Domain.Entities.Platform;
 
@@ -34,6 +36,10 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<ReviewImage> ReviewImages => Set<ReviewImage>();
     public DbSet<Storefront> Storefronts => Set<Storefront>();
     public DbSet<Governorate> Governorates => Set<Governorate>();
+    public DbSet<Address> Addresses => Set<Address>();
+    public DbSet<SellerApplication> SellerApplications => Set<SellerApplication>();
+    public DbSet<SellerGovernorate> SellerGovernorates => Set<SellerGovernorate>();
+    public DbSet<DeliveryProvider> DeliveryProviders => Set<DeliveryProvider>();
     public DbSet<Hub> Hubs => Set<Hub>();
     public DbSet<HubStaff> HubStaff => Set<HubStaff>();
     public DbSet<HubTransit> HubTransits => Set<HubTransit>();
@@ -47,6 +53,19 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<AIUsage> AIUsages => Set<AIUsage>();
     public DbSet<HubExceptionRefundRequest> HubExceptionRefundRequests => Set<HubExceptionRefundRequest>();
+
+    // Fulfillment entities
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+    public DbSet<ShipmentStatusHistory> ShipmentStatusHistories => Set<ShipmentStatusHistory>();
+    public DbSet<Refund> Refunds => Set<Refund>();
+    public DbSet<ReturnRequest> ReturnRequests => Set<ReturnRequest>();
+    public DbSet<Dispute> Disputes => Set<Dispute>();
+    public DbSet<ReturnPhoto> ReturnPhotos => Set<ReturnPhoto>();
+    public DbSet<SellerEarning> SellerEarnings => Set<SellerEarning>();
+    public DbSet<Payout> Payouts => Set<Payout>();
+    public DbSet<PayoutItem> PayoutItems => Set<PayoutItem>();
+    public DbSet<EarningAdjustment> EarningAdjustments => Set<EarningAdjustment>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

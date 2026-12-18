@@ -1,0 +1,60 @@
+@model List<Souqly.Presentation.ViewModels.Fulfillment.PayoutViewModel>
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Payout History";
+}
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Seller" asp-controller="Earnings" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Earnings</a>
+
+    <h2 class="font-editorial text-2xl font-semibold">Payout History</h2>
+
+    <a asp-area="Seller" asp-controller="Payouts" asp-action="Create" class="px-6 py-3 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs inline-block mb-6 hover:bg-[#4a1007]">Request Payout</a>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No payouts found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var p in Model)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Payout #@p.Id</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Storefront: @p.StorefrontId</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", p.Status.ToString())
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Amount</span>
+                            <span class="text-sm font-bold">@p.Amount.ToString("0.00") EGP</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Method</span>
+                            <span class="text-sm">@p.Method ?? "N/A"</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Requested</span>
+                            <span class="text-sm">@p.RequestedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                        </div>
+                    </div>
+                    @if (p.ProcessedAt.HasValue)
+                    {
+                        <div class="text-sm text-[var(--text-muted)] mt-2">Processed: @p.ProcessedAt.Value.ToString("yyyy-MM-dd HH:mm")</div>
+                    }
+                    @if (!string.IsNullOrEmpty(p.Notes))
+                    {
+                        <div class="text-sm text-[var(--text-secondary)] mt-1">@p.Notes</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>

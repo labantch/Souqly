@@ -1,15 +1,66 @@
-@model dynamic
-@{ ViewData["Title"] = "Earnings & Balances"; }
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Earnings & Balances</h1>
-</div>
+@model Souqly.Presentation.ViewModels.Fulfillment.EarningsDashboardViewModel
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Seller Earnings";
+}
+<section class="py-10 max-w-4xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
 
-<div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs max-w-3xl">
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Gross</span><div class="font-editorial text-2xl font-semibold mt-1">1760 EGP</div></div>
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Hub Fees</span><div class="font-editorial text-2xl font-semibold mt-1">130 EGP</div></div>
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Net</span><div class="font-editorial text-2xl font-semibold mt-1">1630 EGP</div></div>
-</div>
+    <h2 class="font-editorial text-2xl font-semibold">Earnings Dashboard</h2>
 
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Available Balance</span>
+            <span class="text-2xl font-editorial font-bold">@Model.AvailableBalance.ToString("0.00") EGP</span>
+        </div>
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Pending Balance</span>
+            <span class="text-2xl font-editorial font-bold text-[var(--accent-terracotta)]">@Model.PendingBalance.ToString("0.00") EGP</span>
+        </div>
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Paid Balance</span>
+            <span class="text-2xl font-editorial font-bold text-[var(--text-sage)]">@Model.PaidBalance.ToString("0.00") EGP</span>
+        </div>
+    </div>
+
+    <h3 class="font-bold text-[var(--text-muted)] uppercase tracking-wider text-[10px] mb-3">Recent Earnings</h3>
+    @if (Model.Earnings == null || Model.Earnings.Count == 0)
+    {
+        <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+            <p class="text-[var(--text-secondary)]">No earnings found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var e in Model.Earnings)
+            {
+                <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <strong class="font-editorial">Seller Order #@e.SellerOrderId</strong>
+                            <span class="block text-[11px] text-[var(--text-muted)]">Earning #@e.Id</span>
+                        </div>
+                        <div class="text-right">
+                            @await Html.PartialAsync("_StatusBadge", e.Status.ToString())
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Gross</span>
+                            <span class="text-sm">@e.GrossAmount.ToString("0.00") EGP</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Commission</span>
+                            <span class="text-sm">@e.CommissionAmount.ToString("0.00") EGP</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">Net</span>
+                            <span class="text-sm font-bold">@e.NetAmount.ToString("0.00") EGP</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </section>

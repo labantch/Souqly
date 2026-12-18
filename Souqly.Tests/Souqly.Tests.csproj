@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Souqly.Business\Souqly.Business.csproj" />
+    <ProjectReference Include="..\Souqly.DataAccess\Souqly.DataAccess.csproj" />
     <ProjectReference Include="..\Souqly.Domain\Souqly.Domain.csproj" />
   </ItemGroup>
 </Project>

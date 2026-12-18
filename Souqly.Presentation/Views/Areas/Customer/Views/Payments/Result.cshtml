@@ -1,0 +1,39 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.PaymentResultViewModel
+@{
+    ViewData["Title"] = "Payment Result";
+}
+<section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Order</a>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
+        <h2 class="font-editorial text-2xl font-semibold mb-4">Payment @(Model.Success ? "Completed" : "Not Completed")</h2>
+
+        @if (Model.Success)
+        {
+            <div class="p-4 rounded-2xl bg-[var(--bg-sage)]/20 border border-[var(--border-sand)] mb-6">
+                <span class="text-xs font-bold text-[var(--text-sage)] uppercase">Success</span>
+                <p class="mt-2 text-[var(--text-secondary)]">
+                    Transaction: <strong>@Model.TransactionId ?? "N/A"</strong><br />
+                    Amount: <strong>@Model.Amount.ToString("0.00") EGP</strong>
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 mb-6">
+                <span class="text-xs font-bold text-[#66160a] uppercase">Payment Pending or Failed</span>
+                <p class="mt-2 text-[var(--text-secondary)]">
+                    @Model.Message
+                </p>
+            </div>
+        }
+
+        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId"
+           class="px-6 py-3 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Return to Order</a>
+    </div>
+</section>

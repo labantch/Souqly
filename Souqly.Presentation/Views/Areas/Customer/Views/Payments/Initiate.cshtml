@@ -1,0 +1,41 @@
+@model Souqly.Presentation.ViewModels.Fulfillment.PaymentInitiateViewModel
+@using Souqly.Domain.Enums
+@{
+    ViewData["Title"] = "Initiate Payment";
+}
+<section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to My Orders</a>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 text-[#66160a] font-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)]">
+        <h2 class="font-editorial text-2xl font-semibold mb-6">Initiate Online Payment</h2>
+        <p class="text-[var(--text-secondary)] mb-4">
+            Pay for order <strong>#@Model.ParentOrderId</strong> using Paymob hosted checkout.
+        </p>
+
+        <form asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.ParentOrderId" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ParentOrderId" value="@Model.ParentOrderId" />
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Payment Method</label>
+                    <select name="PaymentMethod" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]">
+                        <option value="Online">Online (Paymob)</option>
+                        <option value="COD">Cash on Delivery</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold mb-2">Amount (EGP)</label>
+                    <input type="number" name="Amount" step="0.01" min="0" class="w-full px-4 py-2 rounded-xl border border-[var(--border-sand)] bg-[var(--bg-main)]" required />
+                </div>
+            </div>
+
+            <button type="submit" class="w-full px-6 py-3 rounded-full bg-[#66160a] text-white font-bold uppercase tracking-wider text-xs hover:bg-[#4a1007]">Proceed to Payment</button>
+        </form>
+    </div>
+</section>
