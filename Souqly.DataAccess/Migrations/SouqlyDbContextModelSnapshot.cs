@@ -480,6 +480,26 @@ namespace Souqly.DataAccess.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("NationalId")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("NationalIdBackPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("NationalIdFrontPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -3108,12 +3128,12 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CheckedByUserId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("DecidedByAdminId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.Domain.Entities.Hubs.Hub", "Hub")
                         .WithMany("Receipts")
@@ -3124,7 +3144,7 @@ namespace Souqly.DataAccess.Migrations
                     b.HasOne("Souqly.DataAccess.Entities.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("ReceivedByUserId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Souqly.Domain.Entities.Orders.SellerOrder", "SellerOrder")
                         .WithOne()

@@ -30,7 +30,7 @@ public interface ISellerCoverageService
 public interface ISellerApplicationService
 {
     Task<SellerApplicationDto?> GetLatestForUserAsync(Guid userId, CancellationToken ct = default);
-    Task SubmitAsync(Guid userId, string businessName, string description, string phone, CancellationToken ct = default);
+    Task SubmitAsync(Guid userId, string businessName, string description, string phone, string nationalId, string location, string nationalIdFrontPath, string nationalIdBackPath, CancellationToken ct = default);
     Task<IReadOnlyList<SellerApplicationDto>> GetByStatusAsync(SellerApplicationStatus status, CancellationToken ct = default);
     Task DecideAsync(Guid adminId, int applicationId, bool approve, string? reason, CancellationToken ct = default);
 }

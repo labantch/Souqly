@@ -25,10 +25,20 @@
 </span>
 </a>
 </div>
-
-<nav class="hidden md:flex items-center gap-5 text-xs font-medium tracking-wide text-[var(--text-secondary)] whitespace-nowrap">
-<a asp-area="" asp-controller="Home" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Home", "الرئيسية")</a>
-
+<nav class="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-[var(--text-secondary)]">
+<a asp-area="" asp-controller="Home" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Home", "الرئيسية")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Category" class="hover:text-[var(--accent-terracotta)]">@L.T("Categories", "الأقسام")</a>
+<a asp-area="" asp-controller="Workshops" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Workshops", "الورش")</a>
+@if (isSeller)
+{
+    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="hover:text-[var(--accent-terracotta)]">@L.T("My Workshop", "ورشتَي")</a>
+}
+else
+{
+    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
+}
+@if (isHub) { <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
 @if (isAdmin)
 {
     <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
@@ -84,8 +94,8 @@ else
 }
 @if (isAuth)
 {
-    var profileHref = isHub ? "/hub/inbox" : isAdmin ? "/admin/profile" : isDelivery ? "/delivery/profile"
-        : isSeller ? "/Storefront/Manage" : "/customer/profile";
+    var profileHref = isHub ? "/hub/profile" : isAdmin ? "/admin/profile" : isDelivery ? "/delivery/profile"
+        : isSeller ? "/seller/profile" : "/customer/profile";
     <a href="@profileHref" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full hover:bg-[var(--bg-sand)]">
         <span class="w-5 h-5 rounded-full bg-[var(--bg-sand)] flex items-center justify-center text-[var(--text-secondary)] text-[11px] font-bold">@L.T("Me", "أنا")</span>
         <span class="hidden sm:inline text-[11px] font-semibold">@L.T("Profile", "حسابي")</span>
@@ -127,16 +137,13 @@ else
 }
 <a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Browse", "تصفح")</a>
 <a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Collections", "المجموعات")</a>
-<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
-@if (isAdmin)
+@if (isSeller)
 {
-    <a href="/admin/users" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Users", "المستخدمون")</a>
-    <a href="/admin/sellers" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Sellers", "البائعون")</a>
-    <a href="/admin/staff" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Staff", "الموظفون")</a>
-    <a href="/admin/hubs" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Hubs", "المراكز")</a>
-    <a href="/admin/hubs/exceptions" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
-    <a href="/admin/platform/settings" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Settings", "الإعدادات")</a>
-    <a href="/admin/platform/audit-logs" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Audit Log", "سجل التدقيق")</a>
+    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("My Workshop", "ورشتَي")</a>
+}
+else
+{
+    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
 }
 </div>
 @if (isAuth)

@@ -74,7 +74,7 @@
         row.classList.toggle('sq-rule-ok', ok);
         row.classList.toggle('sq-rule-bad', value.length > 0 && !ok);
       });
-      setError(input, value.length > 0 && !(result.length && result.letter && result.digit)
+      setError(input, value.length > 0 && !(result.length && result.letter && result.special)
         ? messages.password
         : '');
     };

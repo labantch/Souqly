@@ -1,67 +1,136 @@
 ﻿@model IEnumerable<dynamic>
 @{
-    ViewData["Title"] = "Workshops";
+    ViewData["Title"] = L.T("Workshops", "الورش");
+    var isAr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     var list = Model ?? Enumerable.Empty<dynamic>();
     var hasItems = list.Any();
     var page = 1;
     var totalPages = 1;
+    var totalCount = 0;
     if (ViewData["Page"] != null) int.TryParse(ViewData["Page"]?.ToString(), out page);
     if (ViewData["TotalPages"] != null) int.TryParse(ViewData["TotalPages"]?.ToString(), out totalPages);
+    if (ViewData["TotalCount"] != null) int.TryParse(ViewData["TotalCount"]?.ToString(), out totalCount);
     if (page < 1) page = 1;
+    var query = (ViewData["Query"] as string) ?? string.Empty;
 }
-<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-<div class="text-center max-w-2xl mx-auto space-y-2">
-<span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">Egyptian Workshops</span>
-<h1 class="font-editorial text-4xl sm:text-5xl font-semibold">All Studios & Makers</h1>
-<p class="text-sm text-[var(--text-secondary)]">Browse every verified workshop on Souqly.</p>
-</div>
-
-@if (!hasItems)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "No workshops yet", Message = "Studios will appear here once approved.", CtaText = "Start Selling", CtaUrl = Url.Action("Apply", "Onboarding", new { area = "Seller" }) })
-}
-else
-{
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    @foreach (dynamic store in list)
-    {
-        var id = (string)(store.Id ?? "");
-        var name = (string)(store.Name ?? "Studio");
-        var cat = (string)(store.Cat ?? store.Category ?? "");
-        var city = (string)(store.City ?? "");
-        var rating = (string)(store.Rating?.ToString() ?? "");
-        var bio = (string)(store.Bio ?? "");
-        var img = (string)(store.Img ?? store.Image ?? "");
-        <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@id" class="group rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] p-6 text-center shadow-sm hover:shadow-lg transition-all flex flex-col items-center">
-            @if (!string.IsNullOrEmpty(img))
-            {
-                <div class="w-36 h-48 arch-pill overflow-hidden border-4 border-[var(--bg-sand)] mb-5 shadow-md">
-                    <img src="@img" alt="@name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(cat)) { <span class="px-3.5 py-1 rounded-full bg-[var(--bg-rose)] text-xs font-semibold mb-2">@cat</span> }
-            <h3 class="font-editorial text-2xl font-semibold group-hover:text-[var(--accent-terracotta)] mb-2">@name</h3>
-            @if (!string.IsNullOrEmpty(bio)) { <p class="text-xs text-[var(--text-secondary)] leading-relaxed mb-5 line-clamp-3">@bio</p> }
-            <div class="mt-auto pt-3 border-t border-[var(--border-sand)] w-full flex items-center justify-between text-xs">
-                <span class="text-[var(--text-muted)]">@((!string.IsNullOrWhiteSpace(city)) ? city : "Egypt")</span>
-                @if (!string.IsNullOrEmpty(rating)) { <span class="text-[#C99A2E] font-bold">★ @rating</span> }
-            </div>
-        </a>
-    }
+<section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+    <div class="max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("Meet the makers", "تعرّف على الصنّاع")</span>
+        <h1 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold text-[var(--text-primary)] mt-3 leading-[0.95]">@L.T("Workshops & makers", "ورش وصنّاع")</h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] mt-3">@L.T("Discover independent Egyptian workshops and shop handmade pieces directly from the people who make them.", "اكتشف ورشًا مصرية مستقلة وتسوق قطعًا يدوية مباشرة من صُنّاعها.")</p>
     </div>
 
-    @if (totalPages > 1)
-    {
-    <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Workshops pagination">
-        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page > 1 ? page - 1 : 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">&larr; Previous</a>
-        @for (var i = 1; i <= totalPages; i++)
-        {
-            <a asp-controller="Workshops" asp-action="Index" asp-route-page="@i"
-               class="min-w-[36px] h-9 px-3 rounded-full font-bold flex items-center justify-center @(i == page ? "bg-[#66160a] text-white" : "border border-[var(--border-sand)] hover:bg-[var(--bg-sand)]")">@i</a>
-        }
-        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page < totalPages ? page + 1 : totalPages)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">Next &rarr;</a>
-    </nav>
-    }
-}
-</section>
+    <form asp-controller="Workshops" asp-action="Index" method="get" class="space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div class="relative flex-1">
+                <span class="absolute inset-y-0 start-0 ps-4 flex items-center text-[var(--text-muted)] pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.1-5.4a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+                </span>
+                <input type="text" name="q" value="@query" placeholder="@L.T("Search for a workshop...", "ابحث عن ورشة...")"
+                       class="w-full ps-11 pe-4 py-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15 shadow-sm" />
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">
+                    @L.T("Search", "بحث")
+                </button>
+                @if (!string.IsNullOrWhiteSpace(query))
+                {
+                    <a asp-controller="Workshops" asp-action="Index" class="inline-flex items-center justify-center px-4 py-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">
+                        @L.T("Clear", "مسح")
+                    </a>
+                }
+            </div>
+        </div>
+    </form>
 
+    <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-muted)]">
+        <span>@L.T("Showing", "عرض") <strong class="text-[var(--text-primary)]">@list.Count()</strong> @L.T("of", "من") <strong class="text-[var(--text-primary)]">@totalCount</strong> @L.T("workshops", "ورشة")</span>
+    </div>
+
+    @if (!hasItems)
+    {
+        @await Html.PartialAsync("_EmptyState", new { Title = L.T("No workshops found", "لم يتم العثور على ورش"), Message = string.IsNullOrWhiteSpace(query) ? L.T("Approved workshops will appear here soon.", "ستظهر الورش المعتمدة هنا قريبًا.") : L.T("Try a different name or clear the search.", "جرّب اسمًا مختلفًا أو امسح البحث."), CtaText = string.IsNullOrWhiteSpace(query) ? L.T("Back to home", "العودة للرئيسية") : L.T("Clear search", "مسح البحث"), CtaUrl = string.IsNullOrWhiteSpace(query) ? Url.Action("Index", "Home") : Url.Action("Index", "Workshops") })
+    }
+    else
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach (dynamic store in list)
+            {
+                var id = (string)(store.Id ?? "");
+                var name = (string)(store.Name ?? "Workshop");
+                var bio = (string)(store.Bio ?? "");
+                var img = (string)(store.Img ?? "");
+                var banner = (string)(store.Banner ?? img ?? "");
+                <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@id" class="group rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                    <div class="relative h-44 bg-[var(--bg-sand)] overflow-hidden">
+                        @if (!string.IsNullOrWhiteSpace(banner))
+                        {
+                            <img src="@banner" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="w-full h-full flex items-center justify-center text-[var(--accent-terracotta)]/30">
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9l1-5h16l1 5M4 9h16v10H4V9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 19v-5h6v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            </div>
+                        }
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"></div>
+                        <div class="absolute -bottom-7 start-5 w-16 h-16 rounded-2xl overflow-hidden border-4 border-[var(--bg-surface)] bg-[var(--bg-sand)] shadow-md">
+                            @if (!string.IsNullOrWhiteSpace(img))
+                            {
+                                <img src="@img" alt="@name" class="w-full h-full object-cover" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="w-full h-full flex items-center justify-center font-editorial text-xl font-bold text-[var(--accent-terracotta)]">@(!string.IsNullOrWhiteSpace(name) ? name.Substring(0,1) : "S")</div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="pt-10 px-5 pb-5 flex flex-col flex-1">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-terracotta)] mb-1.5">@L.T("Handmade workshop", "ورشة يدوية")</p>
+                        <h3 class="font-editorial text-2xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-terracotta)] transition-colors leading-tight">@name</h3>
+                        @if (!string.IsNullOrWhiteSpace(bio))
+                        {
+                            <p class="text-sm text-[var(--text-secondary)] leading-relaxed mt-2 line-clamp-2">@bio</p>
+                        }
+                        <div class="mt-auto pt-4 flex items-center justify-between gap-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                                @L.T("Egypt", "مصر")
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-terracotta)]">
+                                @L.T("Visit workshop", "زيارة الورشة")
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav class="flex flex-wrap items-center justify-center gap-2 pt-6 text-sm" aria-label="Workshops pagination">
+                @if (page > 1)
+                {
+                    <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page - 1)" asp-route-q="@query" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]"><span class="inline-block rtl:rotate-180">&larr;</span> @L.T("Previous", "السابق")</a>
+                }
+                @for (var i = 1; i <= totalPages; i++)
+                {
+                    if (i == page)
+                    {
+                        <span class="min-w-[38px] h-10 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Workshops" asp-action="Index" asp-route-page="@i" asp-route-q="@query" class="min-w-[38px] h-10 px-3 rounded-full border border-[var(--border-sand)] font-semibold flex items-center justify-center hover:bg-[var(--bg-sand)]">@i</a>
+                    }
+                }
+                @if (page < totalPages)
+                {
+                    <a asp-controller="Workshops" asp-action="Index" asp-route-page="@(page + 1)" asp-route-q="@query" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">@L.T("Next", "التالي") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
+                }
+            </nav>
+        }
+    }
+</section>

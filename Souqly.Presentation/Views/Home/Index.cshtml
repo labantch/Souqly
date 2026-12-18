@@ -8,86 +8,74 @@
 @* ===== HERO ===== *@
 <section class="relative overflow-hidden pt-8 pb-14 sm:pt-10 sm:pb-20">
     <div class="absolute inset-0 pointer-events-none">
-        <div class="absolute -top-20 -left-16 w-72 h-72 rounded-full bg-[var(--bg-rose)]/55 blur-3xl"></div>
-        <div class="absolute top-10 right-[-4rem] w-80 h-80 rounded-full bg-[var(--bg-sand)] blur-3xl"></div>
-    </div>
-
-    <div class="sq-hero-scribble left-3 top-24 hidden lg:block sq-float-a opacity-80">
-        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 72c18-26 46-42 78-48" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M84 18l14 6-8 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 90c12-8 24-12 40-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </div>
-    <div class="sq-hero-scribble right-8 top-16 hidden md:block sq-float-b opacity-70">
-        <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M45 8v10M45 72v10M8 45h10M72 45h10M18 18l7 7M65 65l7 7M72 18l-7 7M25 65l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="45" cy="45" r="10" stroke="currentColor" stroke-width="1.8"/></svg>
+        <div class="absolute -top-20 start-[-4rem] w-72 h-72 rounded-full bg-[var(--bg-rose)]/55 blur-3xl"></div>
+        <div class="absolute top-10 end-[-4rem] w-80 h-80 rounded-full bg-[var(--bg-sand)] blur-3xl"></div>
     </div>
 
     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14 relative z-10">
-        <div class="relative min-h-[560px] sm:min-h-[640px] lg:min-h-[700px]">
-            <div class="max-w-[860px] pt-4 sm:pt-8 lg:pt-6">
-                <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] mb-5 shadow-sm">
-                    Handmade marketplace in Egypt
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <div class="lg:col-span-6 space-y-6">
+                <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)] shadow-sm">
+                    @L.T("Handmade marketplace in Egypt","سوق الحرف اليدوية في مصر")
                 </p>
-                <h1 class="sq-hero-title text-[4.2rem] sm:text-[6.5rem] md:text-[8rem] lg:text-[9.5rem]">
-                    Craftiness
-                    <span class="block sq-hero-sub text-[2.8rem] sm:text-[4.2rem] md:text-[5rem] lg:text-[5.8rem] mt-2 sm:mt-3">is happiness</span>
-                </h1>
 
-                <div class="mt-8 sm:mt-10 max-w-[340px] sm:max-w-[390px] space-y-5 relative z-20">
-                    <p class="text-sm sm:text-[15px] leading-7 text-[var(--text-secondary)]">
-                        Discover handmade ceramics, leather, crochet, candles, decor, and personalized gifts from independent Egyptian makers.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-4">
-                        <a asp-controller="Shop" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-10 py-3 text-sm sm:text-base min-w-[150px]">
-                            <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
-                            <span class="relative z-10">Shop Now</span>
-                        </a>
-                        <a asp-controller="Workshops" asp-action="Index" class="text-sm font-semibold text-[var(--text-primary)] underline decoration-[var(--border-sand)] underline-offset-4 hover:text-[var(--accent-terracotta)]">
-                            Explore workshops
-                        </a>
-                    </div>
+                <div class="space-y-2">
+                    <h1 class="sq-hero-title text-[4rem] sm:text-[6rem] md:text-[7rem] lg:text-[7.8rem] xl:text-[8.8rem]">
+                        @L.T("Craftiness","حِرفتنا")
+                        <span class="block sq-hero-sub text-[2.8rem] sm:text-[4rem] md:text-[4.8rem] lg:text-[5.2rem] xl:text-[5.8rem] mt-2 sm:mt-3">@L.T("is happiness","تصنع السعادة")</span>
+                    </h1>
                 </div>
+
+                <p class="text-sm sm:text-[16px] leading-7 text-[var(--text-secondary)] max-w-xl">
+                    @L.T("Discover handmade ceramics, leather, crochet, candles, decor, and personalized gifts from independent Egyptian makers.","اكتشف خزفًا وجلودًا وكروشيه وشموعًا وديكور وهدايا مخصصة مصنوعة يدويًا على يد صنّاع مصريين مستقلين.")
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                    <a asp-controller="Shop" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-10 py-3 text-sm sm:text-base min-w-[150px]">
+                        <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+                        <span class="relative z-10">@L.T("Shop Now","تسوق الآن")</span>
+                    </a>
+                    <a asp-controller="Workshops" asp-action="Index" class="text-sm font-semibold text-[var(--text-primary)] underline decoration-[var(--border-sand)] underline-offset-4 hover:text-[var(--accent-terracotta)]">
+                        @L.T("Explore workshops","استكشف الورش")
+                    </a>
+                </div>
+
+
             </div>
 
-            <div class="mt-10 lg:mt-0 lg:absolute lg:right-[28%] lg:top-[8%] z-20">
-                <div class="relative w-[240px] sm:w-[300px] lg:w-[340px] mx-auto lg:mx-0">
-                    <div class="absolute -inset-4 rounded-[999px] border border-[var(--border-sand)]/70"></div>
-                    <div class="arch-pill overflow-hidden bg-[var(--bg-sand)] border-[6px] border-[var(--bg-surface)] shadow-[0_20px_50px_rgba(58,42,37,.14)] aspect-[3/4.35] animate-float-1" style="--rot:-2deg;">
-                        <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=85" alt="Handmade decor piece" class="w-full h-full object-cover" />
-                    </div>
-                    <div class="sq-sticker absolute -left-8 sm:-left-12 bottom-10 rounded-2xl px-4 py-3 max-w-[180px] hidden sm:block">
-                        <p class="font-editorial text-xl leading-none text-[var(--accent-terracotta)]">100% handmade</p>
-                        <p class="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">Made by real Egyptian makers.</p>
-                    </div>
-                </div>
-            </div>
+            <div class="lg:col-span-6">
+                <div class="relative max-w-[680px] mx-auto lg:ms-auto">
+                    <div class="grid grid-cols-12 gap-4 items-end">
+                        <div class="col-span-5 sm:col-span-5 relative pb-10">
+                            <div class="arch-pill overflow-hidden bg-[var(--bg-sand)] border-[6px] border-[var(--bg-surface)] shadow-[0_20px_50px_rgba(58,42,37,.14)] aspect-[3/4.4] animate-float-1" style="--rot:-2deg;">
+                                <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=85" alt="@L.T("Handmade decor piece","قطعة ديكور يدوية")" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="sq-sticker absolute -end-2 sm:-end-6 bottom-2 rounded-2xl px-4 py-3 max-w-[170px] hidden sm:block">
+                                <p class="font-editorial text-xl leading-none text-[var(--accent-terracotta)]">@L.T("100% handmade","يدوي 100%")</p>
+                                <p class="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">@L.T("Made by real Egyptian makers.","من صنّاع مصريين حقيقيين.")</p>
+                            </div>
+                        </div>
 
-            <div class="mt-8 lg:mt-0 lg:absolute lg:right-0 lg:top-[4%] z-10">
-                <div class="relative w-[280px] sm:w-[360px] lg:w-[430px] ml-auto">
-                    <div class="arch-pill overflow-hidden bg-[var(--bg-sand)] border-[6px] border-[var(--bg-surface)] shadow-[0_24px_60px_rgba(58,42,37,.16)] aspect-[4/5.2] animate-float-2" style="--rot:2deg;">
-                        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1100&q=85" alt="Handmade ceramic craft" class="w-full h-full object-cover" />
-                    </div>
-                    <div class="absolute -left-10 -bottom-8 hidden xl:block sq-hero-scribble opacity-80">
-                        <svg width="150" height="110" viewBox="0 0 150 110" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 70c24 18 58 26 100 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M102 66l14 10-16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-10 lg:absolute lg:left-[39%] lg:bottom-8 z-20">
-                <div class="flex items-center gap-5">
-                    <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0">
-                        <svg class="sq-hero-badge absolute inset-0 w-full h-full text-[var(--accent-terracotta)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs><path id="sqBadgePath" d="M60,60 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="1.2" opacity=".45" />
-                            <circle cx="60" cy="60" r="30" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2" opacity=".9" />
-                            <text font-size="11" letter-spacing="4" fill="currentColor">
-                                <textPath href="#sqBadgePath">HANDMADE • EGYPT • SOUQLY • </textPath>
-                            </text>
-                        </svg>
-                        <div class="absolute inset-0 flex items-center justify-center text-[var(--accent-terracotta)]">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v18M5 8c2 2 4 3 7 3s5-1 7-3M6 16c2-2 4-3 6-3s4 1 6 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        <div class="col-span-7 sm:col-span-7 relative">
+                            <div class="absolute -top-6 -start-4 hidden md:block text-[var(--accent-terracotta)]/25 sq-float-b pointer-events-none">
+                                <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M45 8v10M45 72v10M8 45h10M72 45h10M18 18l7 7M65 65l7 7M72 18l-7 7M25 65l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="45" cy="45" r="10" stroke="currentColor" stroke-width="1.8"/></svg>
+                            </div>
+                            <div class="arch-pill overflow-hidden bg-[var(--bg-sand)] border-[6px] border-[var(--bg-surface)] shadow-[0_24px_60px_rgba(58,42,37,.16)] aspect-[4/5.2] animate-float-2" style="--rot:2deg;">
+                                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1100&q=85" alt="@L.T("Handmade ceramic craft","حرفة خزفية يدوية")" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="absolute -bottom-5 start-4 sm:start-8 bg-[var(--bg-surface)] border border-[var(--border-sand)] rounded-2xl px-4 py-3 shadow-lg">
+                                <p class="font-editorial text-2xl text-[var(--accent-terracotta)] leading-none">@L.T("Made with love","صُنع بحب")</p>
+                                <p class="text-[11px] text-[var(--text-secondary)] mt-1">@L.T("Unique handmade pieces","قطع يدوية مميزة")</p>
+                            </div>
                         </div>
                     </div>
-                    <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-6 max-w-[260px]">
-                        Every piece is made with care, checked for quality, and delivered across Egypt.
-                    </p>
+
+                    <div class="mt-8 flex items-center justify-center lg:justify-start gap-3 text-[var(--text-secondary)]">
+                        <span class="h-px w-8 bg-[var(--accent-terracotta)]/40"></span>
+                        <p class="font-editorial text-lg sm:text-xl italic text-[var(--accent-terracotta)]/90 leading-snug">
+                            @L.T("Every piece is made with care, checked for quality, and delivered across Egypt.","كل قطعة تُصنع بعناية، وتُفحص لضمان الجودة، وتُشحن لكل محافظات مصر.")
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -97,14 +85,14 @@
 <section class="py-14 w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14">
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
 <div>
-<h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold">Featured Products</h2>
-<p class="text-sm text-[var(--text-secondary)] mt-2">Curated daily treasures from independent Egyptian studios</p>
+<h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold">@L.T("Featured Products","منتجات مميزة")</h2>
+<p class="text-sm text-[var(--text-secondary)] mt-2">@L.T("Curated daily treasures from independent Egyptian studios","قطع مختارة يوميًا من ورش مصرية مستقلة")</p>
 </div>
-<a asp-controller="Catalog" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">View all &rarr;</a>
+<a asp-controller="Catalog" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">@L.T("View all","عرض الكل") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
 </div>
 @if (!hasItems)
 {
-    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Catalog") })
+    @await Html.PartialAsync("_EmptyState", new { Title = L.T("No featured products yet","لا توجد منتجات مميزة بعد"), Message = L.T("Approved products will show here.","ستظهر المنتجات المعتمدة هنا."), CtaText = L.T("Browse Shop","تصفح المتجر"), CtaUrl = Url.Action("Index", "Shop") })
 }
 else
 {
@@ -124,16 +112,16 @@ else
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">Meet the makers</span>
-                <h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold mt-2">Featured Workshops</h2>
-                <p class="text-sm text-[var(--text-secondary)] mt-2">Independent Egyptian studios crafting handmade pieces with care.</p>
+                <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-terracotta)]">@L.T("Meet the makers","تعرّف على الصنّاع")</span>
+                <h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold mt-2">@L.T("Featured Workshops","ورش مميزة")</h2>
+                <p class="text-sm text-[var(--text-secondary)] mt-2">@L.T("Independent Egyptian studios crafting handmade pieces with care.","ورش مصرية مستقلة تصنع قطعًا يدوية بعناية.")</p>
             </div>
-            <a asp-controller="Workshops" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">View all workshops &rarr;</a>
+            <a asp-controller="Workshops" asp-action="Index" class="self-start sm:self-end text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">@L.T("View all workshops","عرض كل الورش") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
         </div>
 
         @if (!featuredStores.Any())
         {
-            @await Html.PartialAsync("_EmptyState", new { Title = "No workshops yet", Message = "Approved workshops will appear here.", CtaText = "Browse shop", CtaUrl = Url.Action("Index", "Shop") })
+            @await Html.PartialAsync("_EmptyState", new { Title = L.T("No workshops yet","لا توجد ورش بعد"), Message = L.T("Approved workshops will appear here.","ستظهر الورش المعتمدة هنا."), CtaText = L.T("Browse shop","تصفح المتجر"), CtaUrl = Url.Action("Index", "Shop") })
         }
         else
         {
@@ -155,81 +143,76 @@ else
                                 <span class="font-editorial text-2xl font-bold text-[var(--accent-terracotta)]">@sname.Substring(0,1)</span>
                             }
                         </div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-terracotta)] mb-2">Handmade workshop</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-terracotta)] mb-2">@L.T("Handmade workshop","ورشة يدوية")</p>
                         <h3 class="font-editorial text-2xl font-semibold group-hover:text-[var(--accent-terracotta)] mb-2">@sname</h3>
                         @if (!string.IsNullOrWhiteSpace(sbio)) { <p class="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-3">@sbio</p> }
-                        <span class="mt-5 text-xs font-semibold text-[var(--text-primary)] underline decoration-[var(--border-sand)] underline-offset-4">Visit workshop</span>
+                        <span class="mt-5 text-xs font-semibold text-[var(--text-primary)] underline decoration-[var(--border-sand)] underline-offset-4">@L.T("Visit workshop","زيارة الورشة")</span>
                     </a>
                 }
             </div>
         }
     </div>
 </section>
-@* ===== OUR STORY ===== *@
+@* ===== WORKSHOP SUCCESS STORY ===== *@
 
-<section class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <div class="lg:col-span-6">
-            <div class="relative w-full max-w-md mx-auto lg:mx-0">
-                <div class="aspect-[4/5] arch-editorial overflow-hidden border-4 border-[var(--bg-surface)] shadow-xl bg-[var(--bg-sand)]">
-                    <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?auto=format&fit=crop&w=900&q=80" alt="Artisan hands shaping pottery" class="w-full h-full object-cover" />
-                </div>
-                <div class="hidden sm:block absolute -bottom-6 -right-6 w-40 h-48 arch-pill overflow-hidden border-4 border-[var(--bg-main)] shadow-lg bg-[var(--bg-sand)]">
-                    <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80" alt="Handcrafted product" class="w-full h-full object-cover" />
-                </div>
-                <div class="absolute -left-4 top-8 sm:-left-8 bg-[var(--bg-surface)] border border-[var(--border-sand)] rounded-3xl px-5 py-4 shadow-lg max-w-[190px]">
-                    <p class="font-editorial text-3xl text-[var(--accent-terracotta)] leading-none">Made by hand</p>
-                    <p class="text-[11px] text-[var(--text-secondary)] mt-2 leading-relaxed">Every piece starts with a maker's skill and story.</p>
-                </div>
-            </div>
-        </div>
+<section class="relative py-16 sm:py-24 overflow-hidden">
+    <div class="absolute start-6 top-10 hidden lg:block text-[var(--accent-terracotta)]/20 sq-float-a pointer-events-none">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 70c18-28 45-44 76-50" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M84 14l14 6-8 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
 
-        <div class="lg:col-span-6 space-y-6">
-            <div class="space-y-3">
-                <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">Our Story</span>
-                <h2 class="font-editorial text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight text-[var(--text-primary)]">A success story, made by hand.</h2>
-                <p class="text-base text-[var(--text-secondary)] leading-relaxed max-w-xl">
-                    Souqly brings Egyptian makers and customers together. Behind every product is a real person, a craft tradition, and a chance to grow.
-                </p>
-            </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            <div class="lg:col-span-6 relative">
+                <div class="relative max-w-[560px] mx-auto">
+                    <div class="w-[72%] aspect-[4/5] rounded-[140px_140px_24px_24px] overflow-hidden border-[6px] border-[var(--bg-surface)] shadow-[0_20px_50px_rgba(58,42,37,.14)] bg-[var(--bg-sand)]">
+                        <img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=85" alt="Handmade craft by Nour Handmade workshop" class="w-full h-full object-cover" />
+                    </div>
 
-            <div class="space-y-4 pt-2">
-                <div class="flex gap-4 items-start">
-                    <div class="w-10 h-10 rounded-full bg-[var(--bg-rose)]/60 border border-[var(--border-sand)] flex items-center justify-center shrink-0 font-editorial text-lg font-semibold text-[var(--accent-terracotta)]">1</div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-[var(--text-primary)]">The maker creates</h3>
-                        <p class="text-sm text-[var(--text-secondary)] leading-relaxed mt-1">Independent workshops craft unique pieces — from pottery and leather to crochet and candles.</p>
+                    <div class="absolute end-0 top-10 w-[42%] aspect-[4/5] rounded-[999px] overflow-hidden border-[6px] border-[var(--bg-main)] shadow-[0_18px_40px_rgba(58,42,37,.14)] bg-[var(--bg-sand)] animate-float-2" style="--rot:2deg;">
+                        <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=700&q=80&auto=format&fit=crop" alt="Handmade bracelet from Nour Handmade" class="w-full h-full object-cover" />
                     </div>
-                </div>
-                <div class="flex gap-4 items-start">
-                    <div class="w-10 h-10 rounded-full bg-[var(--bg-rose)]/60 border border-[var(--border-sand)] flex items-center justify-center shrink-0 font-editorial text-lg font-semibold text-[var(--accent-terracotta)]">2</div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-[var(--text-primary)]">Souqly helps it reach further</h3>
-                        <p class="text-sm text-[var(--text-secondary)] leading-relaxed mt-1">We showcase their work, handle the marketplace experience, and gather orders at our central hub for quality inspection.</p>
-                    </div>
-                </div>
-                <div class="flex gap-4 items-start">
-                    <div class="w-10 h-10 rounded-full bg-[var(--bg-rose)]/60 border border-[var(--border-sand)] flex items-center justify-center shrink-0 font-editorial text-lg font-semibold text-[var(--accent-terracotta)]">3</div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-[var(--text-primary)]">Customers receive something meaningful</h3>
-                        <p class="text-sm text-[var(--text-secondary)] leading-relaxed mt-1">Handmade products are delivered across Egypt, carrying the maker’s story into every home.</p>
-                    </div>
-                </div>
-                <div class="flex gap-4 items-start">
-                    <div class="w-10 h-10 rounded-full bg-[#66160a] flex items-center justify-center shrink-0 font-editorial text-lg font-semibold text-white">4</div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-[var(--text-primary)]">Makers grow with us</h3>
-                        <p class="text-sm text-[var(--text-secondary)] leading-relaxed mt-1">Every order supports a local workshop, builds trust, and turns craft into a lasting success story.</p>
+
+                    <div class="absolute start-[8%] -bottom-5 sm:-bottom-7 bg-[var(--bg-surface)] border border-[var(--border-sand)] rounded-[28px] px-6 py-5 shadow-xl">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("Real workshop","ورشة حقيقية")</p>
+                        <p class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mt-1 leading-none">Nour Handmade</p>
                     </div>
                 </div>
             </div>
 
-            <div class="pt-3 flex flex-wrap items-center gap-4">
-                <a asp-controller="Workshops" asp-action="Index" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-7 py-3 text-sm">
-                    <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
-                    <span class="relative z-10">Meet Our Artisans</span>
-                </a>
-                <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="text-sm font-semibold text-[var(--accent-terracotta)] hover:underline">Join as a maker &rarr;</a>
+            <div class="lg:col-span-6 space-y-7">
+                <div class="space-y-3">
+                    <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("Workshop spotlight","قصة ورشة")</span>
+                    <h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-[0.95] text-[var(--text-primary)]">
+                        @L.T("Created by Hand,","صُنعت باليد،")
+                        <span class="block text-[var(--accent-terracotta)] italic font-medium mt-2">@L.T("Growing on Souqly.","وتنمو على سوقلي.")</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl">
+                        @L.T("Nour Handmade turned handmade accessories into real orders and happy customers across Egypt. Your craft can be the next success story.","حوّلت Nour Handmade إكسسواراتها اليدوية إلى طلبات حقيقية وعملاء سعداء في أنحاء مصر. حرفتك قد تكون قصة النجاح القادمة.")
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-xl">
+                    <div class="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-5 text-center shadow-sm">
+                        <p class="font-editorial text-4xl font-semibold text-[var(--accent-terracotta)] leading-none">7</p>
+                        <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">@L.T("Handmade products","منتجات يدوية")</p>
+                    </div>
+                    <div class="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-5 text-center shadow-sm">
+                        <p class="font-editorial text-4xl font-semibold text-[var(--accent-terracotta)] leading-none">7</p>
+                        <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">@L.T("Completed orders","طلبات مكتملة")</p>
+                    </div>
+                    <div class="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] p-5 text-center shadow-sm">
+                        <p class="font-editorial text-4xl font-semibold text-[var(--accent-terracotta)] leading-none">4.7<span class="text-2xl">★</span></p>
+                        <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">@L.T("Customer rating","تقييم العملاء")</p>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex flex-wrap items-center gap-4">
+                    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="brush-btn font-semibold text-[#3A2A25] dark:text-[#FFFDFA] px-8 py-3 text-sm">
+                        <svg class="brush-bg" viewBox="0 0 240 68" preserveAspectRatio="none"><use href="#icon-brush-pill"></use></svg>
+                        <span class="relative z-10">@L.T("Open your workshop","افتح ورشتك")</span>
+                    </a>
+                    <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="4" class="text-sm font-semibold text-[var(--accent-terracotta)] hover:underline underline-offset-4">@L.T("Visit Nour Handmade","زيارة Nour Handmade") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
+                </div>
             </div>
         </div>
     </div>
@@ -237,22 +220,22 @@ else
 @* ===== HOW IT WORKS ===== *@
 <section class="bg-[var(--bg-sand)] py-16 sm:py-20 border-y border-[var(--border-sand)]">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-<div class="text-center mb-12"><h2 class="font-editorial text-3xl sm:text-4xl font-semibold">How It Works</h2></div>
+<div class="text-center mb-12"><h2 class="font-editorial text-3xl sm:text-4xl font-semibold">@L.T("How It Works","كيف يعمل سوقلي")</h2></div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 <div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
 <div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">1</div>
-<h3 class="font-editorial text-2xl font-semibold mb-2">Browse &amp; discover</h3>
-<p class="text-sm text-[var(--text-secondary)] max-w-xs">Explore authentic pieces filtered by craft, city, or independent studio.</p>
+<h3 class="font-editorial text-2xl font-semibold mb-2">@L.T("Browse & discover","تصفح واكتشف")</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">@L.T("Explore authentic pieces filtered by craft, city, or independent studio.","استكشف قطعًا أصيلة حسب الحرفة أو المدينة أو الورشة.")</p>
 </div>
 <div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
 <div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">2</div>
-<h3 class="font-editorial text-2xl font-semibold mb-2">Central hub quality check</h3>
-<p class="text-sm text-[var(--text-secondary)] max-w-xs">All orders gather at our central hub for craft inspection before dispatch.</p>
+<h3 class="font-editorial text-2xl font-semibold mb-2">@L.T("Central hub quality check","فحص الجودة في المركز")</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">@L.T("All orders gather at our central hub for craft inspection before dispatch.","تُجمع الطلبات في مركزنا لفحص الجودة قبل الشحن.")</p>
 </div>
 <div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
 <div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">3</div>
-<h3 class="font-editorial text-2xl font-semibold mb-2">Delivered across Egypt</h3>
-<p class="text-sm text-[var(--text-secondary)] max-w-xs">We ship directly from our central hub to every governorate.</p>
+<h3 class="font-editorial text-2xl font-semibold mb-2">@L.T("Delivered across Egypt","توصيل لكل مصر")</h3>
+<p class="text-sm text-[var(--text-secondary)] max-w-xs">@L.T("We ship directly from our central hub to every governorate.","نشحن مباشرة من مركزنا إلى كل محافظات مصر.")</p>
 </div>
 </div>
 </div>
@@ -263,11 +246,11 @@ else
 <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80" alt="Studio" class="absolute inset-0 w-full h-full object-cover" />
 <div class="absolute inset-0 bg-[#2D1E1A]/75"></div>
 <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-[#FFFDFA] space-y-5">
-<span class="inline-block px-4 py-1 rounded-full bg-[#EAD2CA]/25 border border-[#EAD2CA]/40 text-[#EAD2CA] text-xs font-medium tracking-wider uppercase">For Egyptian Makers &amp; Studios</span>
-<h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">Turn your craft into a business</h2>
-<p class="text-sm sm:text-base text-[#E7DCD0] max-w-xl mx-auto">Open your digital storefront in minutes with your shop photo, assistive AI listing tools, central hub quality checks, and nationwide delivery.</p>
+<span class="inline-block px-4 py-1 rounded-full bg-[#EAD2CA]/25 border border-[#EAD2CA]/40 text-[#EAD2CA] text-xs font-medium tracking-wider uppercase">@L.T("For Egyptian Makers & Studios","للصنّاع والورش المصرية")</span>
+<h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">@L.T("Turn your craft into a business","حوّل حرفتك إلى مشروع")</h2>
+<p class="text-sm sm:text-base text-[#E7DCD0] max-w-xl mx-auto">@L.T("Open your digital storefront in minutes with your shop photo, assistive AI listing tools, central hub quality checks, and nationwide delivery.","افتح متجرك خلال دقائق بصورة ورشتك، وأدوات إدراج بمساعدة الذكاء الاصطناعي، وفحص جودة مركزي، وتوصيل لكل محافظات مصر.")</p>
 <div class="pt-2">
-<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="inline-flex items-center px-8 py-3.5 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-lg">Start Selling &rarr;</a>
+<a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="inline-flex items-center px-8 py-3.5 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-lg">@L.T("Start Selling","ابدأ البيع") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
 </div>
 </div>
 </section>

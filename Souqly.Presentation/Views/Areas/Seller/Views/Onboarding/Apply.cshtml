@@ -1,38 +1,119 @@
-@model SellerApplyPageViewModel
+﻿@model SellerApplyPageViewModel
 @using Souqly.Domain.Enums
-@{ ViewData["Title"] = L.T("Open Your Studio", "افتح متجرك"); }
-<section class="sq-page">
-<h1 class="sq-title">@ViewData["Title"]</h1>
-<partial name="_Alerts" />
-@if (Model.IsSeller || Model.Latest?.Status == SellerApplicationStatus.Approved)
-{
-    <div class="sq-card space-y-2">
-        <p>@L.T("You are an approved seller. If seller pages are not visible yet, sign out and in again.", "أنت بائع معتمد. إذا لم تظهر صفحات البائع بعد، سجل الخروج ثم الدخول.")</p>
-        <a href="/seller/coverage" class="sq-btn">@L.T("Set delivery coverage", "حدد محافظات التوصيل")</a>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = L.T("Open your workshop", "افتح ورشتك");
+}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+    <div class="max-w-2xl mb-8">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("For makers & workshops", "للصنّاع والورش")</span>
+        <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] mt-3 leading-[0.95]">@L.T("Open your workshop on Souqly", "افتح ورشتك على سوقلي")</h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] mt-4 leading-relaxed">@L.T("Tell us about your craft and how we can reach you. We review every application and help you start selling to customers across Egypt.", "أخبرنا عن حرفتك وكيف نتواصل معك. نراجع كل طلب ونساعدك على البدء في البيع للعملاء في كل أنحاء مصر.")</p>
     </div>
-}
-else if (Model.Latest?.Status == SellerApplicationStatus.Pending)
-{
-    <div class="sq-card"><strong>@Model.Latest.BusinessName</strong><p>@L.T("Your application is under review.", "طلبك قيد المراجعة.")</p></div>
-}
-else
-{
-    if (Model.Latest?.Status == SellerApplicationStatus.Rejected)
+
+    <partial name="_Alerts" />
+
+    @if (Model.IsSeller || Model.Latest?.Status == SellerApplicationStatus.Approved)
     {
-        <div class="sq-card">@L.T("Your last application was rejected:", "تم رفض طلبك السابق:") @Model.Latest.DecisionReason</div>
+        <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7FB59A]/15 text-[#4f7f67] text-xs font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#7FB59A]"></span>
+                @L.T("Approved seller", "بائع معتمد")
+            </div>
+            <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Your workshop is approved", "تم اعتماد ورشتك")</h2>
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@L.T("You can manage your workshop now. If seller pages are not visible yet, sign out and sign in again.", "يمكنك إدارة ورشتك الآن. إذا لم تظهر صفحات البائع بعد، سجّل الخروج ثم ادخل مرة أخرى.")</p>
+            <div class="flex flex-wrap gap-3 pt-1">
+                <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold transition-colors">@L.T("Go to my workshop", "اذهب إلى ورشتَي")</a>
+                <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="inline-flex items-center justify-center px-6 py-3 rounded-full border border-[var(--border-sand)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Manage products", "إدارة المنتجات")</a>
+            </div>
+        </div>
     }
-    <form asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" method="post" class="sq-card space-y-3">
-<div asp-validation-summary="ModelOnly" class="sq-error" role="alert"></div>
-<label class="sq-label">@L.T("Business name", "اسم النشاط")
-<input asp-for="Form.BusinessName" type="text" class="sq-input" />
-<span asp-validation-for="Form.BusinessName" class="sq-error"></span></label>
-<label class="sq-label">@L.T("What do you make or sell?", "ماذا تصنع أو تبيع؟")
-<textarea asp-for="Form.Description" rows="4" class="sq-input"></textarea>
-<span asp-validation-for="Form.Description" class="sq-error"></span></label>
-<label class="sq-label">@L.T("Business mobile", "محمول النشاط")
-<input asp-for="Form.Phone" type="tel" class="sq-input" dir="ltr" />
-<span asp-validation-for="Form.Phone" class="sq-error"></span></label>
-<button type="submit" class="sq-btn">@L.T("Submit application", "إرسال الطلب")</button>
-    </form>
-}
+    else if (Model.Latest?.Status == SellerApplicationStatus.Pending)
+    {
+        <div class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                @L.T("Under review", "قيد المراجعة")
+            </div>
+            <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@Model.Latest.BusinessName</h2>
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">@L.T("We received your application and we're reviewing it. You'll be able to manage your workshop once it's approved.", "استلمنا طلبك وهو قيد المراجعة. ستتمكن من إدارة ورشتك بعد الموافقة.")</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm">
+                <div class="rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] p-4"><p class="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1">@L.T("Phone", "رقم الموبايل")</p><p class="font-semibold text-[var(--text-primary)]" dir="ltr">@Model.Latest.Phone</p></div>
+                <div class="rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] p-4"><p class="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1">@L.T("National ID", "الرقم القومي")</p><p class="font-semibold text-[var(--text-primary)]" dir="ltr">@Model.Latest.NationalId</p></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Latest.Location)) { <div class="rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)] p-4 sm:col-span-2"><p class="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1">@L.T("Workshop location", "موقع الورشة")</p><p class="font-semibold text-[var(--text-primary)]">@Model.Latest.Location</p></div> }
+            </div>
+        </div>
+    }
+    else
+    {
+        if (Model.Latest?.Status == SellerApplicationStatus.Rejected)
+        {
+            <div class="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p class="font-semibold">@L.T("Your last application was not approved.", "لم يتم قبول طلبك السابق.")</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Latest?.DecisionReason)) { <p class="mt-1">@Model.Latest.DecisionReason</p> }
+                <p class="mt-1 text-red-700">@L.T("You can update your details and apply again.", "يمكنك تعديل بياناتك والتقديم مرة أخرى.")</p>
+            </div>
+        }
+
+        <form asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" method="post" enctype="multipart/form-data" class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-8 space-y-5">
+            <div asp-validation-summary="ModelOnly" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <label class="block sm:col-span-2">
+                    <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("Workshop / brand name", "اسم الورشة / العلامة") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.BusinessName" type="text" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" placeholder="@L.T("e.g. Nour Handmade", "مثال: نور هاند ميد")" />
+                    <span asp-validation-for="Form.BusinessName" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <label class="block sm:col-span-2">
+                    <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("What do you make?", "ماذا تصنع؟") <span class="text-red-500">*</span></span>
+                    <textarea asp-for="Form.Description" rows="4" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" placeholder="@L.T("Tell us about your handmade products, materials, and what makes your work special.", "احكِ لنا عن منتجاتك اليدوية والخامات وما الذي يميز شغلك.")"></textarea>
+                    <span asp-validation-for="Form.Description" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <label class="block">
+                    <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("Mobile number", "رقم الموبايل") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.Phone" type="tel" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" dir="ltr" placeholder="01xxxxxxxxx" />
+                    <span class="text-[11px] text-[var(--text-muted)] mt-1 block">@L.T("So we can contact you about your application.", "لنتواصل معك بخصوص طلبك.")</span>
+                    <span asp-validation-for="Form.Phone" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <label class="block">
+                    <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("National ID number", "الرقم القومي") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.NationalId" type="text" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" dir="ltr" placeholder="@L.T("14-digit national ID", "الرقم القومي 14 رقم")" />
+                    <span class="text-[11px] text-[var(--text-muted)] mt-1 block">@L.T("Used to verify the workshop owner. Kept private.", "للتأكد من هوية صاحب الورشة. يظل سريًا.")</span>
+                    <span asp-validation-for="Form.NationalId" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <label class="block sm:col-span-2">
+                    <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("Workshop location", "موقع الورشة") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.Location" type="text" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" placeholder="@L.T("City / area (e.g. Fayoum, Egypt)", "المدينة / المنطقة (مثال: الفيوم، مصر)")" />
+                    <span class="text-[11px] text-[var(--text-muted)] mt-1 block">@L.T("We use this for pickup/coordination. Your exact address stays private.", "نستخدمه للتنسيق والاستلام. عنوانك التفصيلي يظل خاصًا.")</span>
+                    <span asp-validation-for="Form.Location" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <div class="sm:col-span-2 pt-1">
+                    <p class="text-sm font-semibold text-[var(--text-primary)]">@L.T("National ID photos (front & back)", "صورة البطاقة (وجه وظهر)") <span class="text-red-500">*</span></p>
+                    <p class="text-[11px] text-[var(--text-muted)] mt-1">@L.T("Upload a clear photo or PDF of the front and back. Max 5 MB each.", "ارفع صورة واضحة أو ملف PDF للوجه والظهر. بحد أقصى 5 ميجابايت لكل ملف.")</p>
+                </div>
+
+                <label class="block">
+                    <span class="block text-sm font-medium text-[var(--text-primary)] mb-2">@L.T("Front side", "الوجه الأمامي") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.NationalIdFront" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf" class="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#66160a]/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#66160a]" />
+                    <span asp-validation-for="Form.NationalIdFront" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+
+                <label class="block">
+                    <span class="block text-sm font-medium text-[var(--text-primary)] mb-2">@L.T("Back side", "الوجه الخلفي") <span class="text-red-500">*</span></span>
+                    <input asp-for="Form.NationalIdBack" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf" class="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#66160a]/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#66160a]" />
+                    <span asp-validation-for="Form.NationalIdBack" class="text-xs text-red-600 mt-1 block"></span>
+                </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--border-sand)]">
+                <button type="submit" class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">@L.T("Submit application", "إرسال الطلب")</button>
+                <p class="text-xs text-[var(--text-muted)]">@L.T("By applying, you agree to be contacted about your workshop.", "بالتقديم، توافق على أن نتواصل معك بخصوص ورشتك.")</p>
+            </div>
+        </form>
+    }
 </section>

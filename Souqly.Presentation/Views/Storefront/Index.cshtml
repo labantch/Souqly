@@ -1,87 +1,175 @@
-@model Souqly.Business.DTOs.Storefronts.PublicStorefrontDto
+﻿@model Souqly.Business.DTOs.Storefronts.PublicStorefrontDto
 @{
     var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
-    var storeName = (isArabic ? Model?.NameAr : Model?.NameEn) ?? Model?.NameEn ?? Model?.NameAr ?? "Workshop";
+    var storeName = (isArabic ? Model?.NameAr : Model?.NameEn) ?? Model?.NameEn ?? Model?.NameAr ?? L.T("Workshop", "ورشة");
     var storeBio = (isArabic ? Model?.DescriptionAr : Model?.DescriptionEn) ?? Model?.DescriptionEn ?? Model?.DescriptionAr ?? "";
     var storeImg = Model?.LogoPath ?? Model?.BannerPath ?? "";
+    var banner = Model?.BannerPath ?? "";
     var list = Model?.Products ?? new List<Souqly.Business.DTOs.Catalog.ProductCardDto>();
     var hasItems = list.Any();
     var acceptsCustom = Model?.AcceptsCustomRequests == true;
-
+    var page = ViewBag.Page is int p ? p : 1;
+    var totalPages = ViewBag.TotalPages is int tp ? tp : 1;
+    var totalCount = ViewBag.TotalCount is int tc ? tc : list.Count;
+    if (page < 1) page = 1;
+    if (totalPages < 1) totalPages = 1;
     ViewData["Title"] = storeName;
 }
 
-<section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+<section class="pb-14 sm:pb-20">
 @if (Model == null)
 {
-    @await Html.PartialAsync("_EmptyState", new
-    {
-        Title = "Storefront not found",
-        Message = "This workshop is unavailable or has not published products.",
-        CtaText = "Browse Shop",
-        CtaUrl = Url.Action("Index", "Catalog")
-    })
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12">
+        @await Html.PartialAsync("_EmptyState", new
+        {
+            Title = L.T("Storefront not found", "لم يتم العثور على الورشة"),
+            Message = L.T("This workshop is unavailable or has not published products.", "هذه الورشة غير متاحة أو لم تنشر منتجات بعد."),
+            CtaText = L.T("Browse shop", "تصفح المتجر"),
+            CtaUrl = Url.Action("Index", "Shop")
+        })
+    </div>
 }
 else
 {
-    <div class="rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/80 via-[var(--bg-sand)]/70 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        @if (!string.IsNullOrEmpty(storeImg))
-        {
-            <div class="lg:col-span-3 flex justify-center">
-                <div class="w-40 h-52 arch-pill overflow-hidden border-4 border-[var(--bg-surface)] shadow-xl bg-[var(--bg-sand)]">
-                    <img src="@storeImg" alt="@storeName" class="w-full h-full object-cover" />
+    <div class="relative overflow-hidden border-b border-[var(--border-sand)] bg-[var(--bg-sand)]">
+        <div class="absolute inset-0">
+            @if (!string.IsNullOrWhiteSpace(banner))
+            {
+                <img src="@banner" alt="" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-r from-[#2D1E1A]/80 via-[#2D1E1A]/55 to-[#2D1E1A]/25"></div>
+            }
+            else
+            {
+                <div class="absolute inset-0 bg-gradient-to-br from-[var(--bg-rose)]/70 via-[var(--bg-sand)] to-[var(--bg-main)]"></div>
+                <div class="absolute -top-16 end-10 w-72 h-72 rounded-full bg-[var(--accent-terracotta)]/10 blur-3xl"></div>
+            }
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-8 sm:pb-10">
+            <a asp-controller="Workshops" asp-action="Index" class="inline-flex items-center gap-2 text-sm font-semibold @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)]" : "text-white/85 hover:text-white") transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+                @L.T("All workshops", "كل الورش")
+            </a>
+
+            <div class="mt-8 flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
+                <div class="shrink-0">
+                    <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-[28px] overflow-hidden border-4 @(string.IsNullOrWhiteSpace(banner) ? "border-[var(--bg-surface)]" : "border-white/90") shadow-xl bg-[var(--bg-surface)] flex items-center justify-center">
+                        @if (!string.IsNullOrWhiteSpace(storeImg))
+                        {
+                            <img src="@storeImg" alt="@storeName" class="w-full h-full object-cover" />
+                        }
+                        else
+                        {
+                            <span class="font-editorial text-4xl font-bold text-[var(--accent-terracotta)]">@(!string.IsNullOrWhiteSpace(storeName) ? storeName.Substring(0,1) : "S")</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest @(string.IsNullOrWhiteSpace(banner) ? "bg-[var(--bg-surface)] text-[var(--accent-terracotta)] border border-[var(--border-sand)]" : "bg-white/15 text-white border border-white/20 backdrop-blur")">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#7FB59A]"></span>
+                            @L.T("Verified workshop", "ورشة موثّقة")
+                        </span>
+                        @if (acceptsCustom)
+                        {
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest @(string.IsNullOrWhiteSpace(banner) ? "bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-sand)]" : "bg-white/10 text-white/90 border border-white/15 backdrop-blur")">
+                                @L.T("Accepts custom requests", "يقبل الطلبات المخصصة")
+                            </span>
+                        }
+                    </div>
+
+                    <h1 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-[0.95] @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--text-primary)]" : "text-white")">@storeName</h1>
+                    @if (!string.IsNullOrWhiteSpace(storeBio))
+                    {
+                        <p class="mt-4 text-sm sm:text-base leading-relaxed max-w-2xl @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--text-secondary)]" : "text-white/85")">@storeBio</p>
+                    }
+
+                    <div class="mt-6 flex flex-wrap items-center gap-3">
+                        @if (acceptsCustom)
+                        {
+                            <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create" asp-route-storeId="@Model.Id"
+                               class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">
+                                @L.T("Request a custom piece", "اطلب قطعة مخصصة")
+                            </a>
+                        }
+                        <a asp-controller="Shop" asp-action="Index"
+                           class="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-semibold transition-colors @(string.IsNullOrWhiteSpace(banner) ? "border border-[var(--border-sand)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-sand)]" : "border border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur")">
+                            @L.T("Browse shop", "تصفح المتجر")
+                        </a>
+                    </div>
+                </div>
+
+                <div class="md:ms-auto">
+                    <div class="inline-flex items-center gap-6 rounded-2xl px-5 py-4 @(string.IsNullOrWhiteSpace(banner) ? "bg-[var(--bg-surface)]/80 border border-[var(--border-sand)]" : "bg-black/20 border border-white/15 backdrop-blur")">
+                        <div class="text-center">
+                            <p class="font-editorial text-3xl font-semibold leading-none @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--accent-terracotta)]" : "text-white")">@totalCount</p>
+                            <p class="text-[11px] mt-1 @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--text-secondary)]" : "text-white/75")">@L.T("Products", "منتجات")</p>
+                        </div>
+                        <div class="w-px h-10 @(string.IsNullOrWhiteSpace(banner) ? "bg-[var(--border-sand)]" : "bg-white/20")"></div>
+                        <div class="text-center">
+                            <p class="font-editorial text-3xl font-semibold leading-none @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--accent-terracotta)]" : "text-white")">@(acceptsCustom ? L.T("Yes", "نعم") : L.T("No", "لا"))</p>
+                            <p class="text-[11px] mt-1 @(string.IsNullOrWhiteSpace(banner) ? "text-[var(--text-secondary)]" : "text-white/75")">@L.T("Custom orders", "طلبات مخصصة")</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-        }
-        <div class="lg:col-span-6 space-y-2.5">
-            <span class="px-3 py-0.5 rounded-full bg-[#66160a] text-white text-[10px] font-bold uppercase tracking-widest">Verified Workshop</span>
-            <h1 class="font-editorial text-3xl sm:text-5xl font-semibold">@storeName</h1>
-            @if (!string.IsNullOrEmpty(storeBio))
-            {
-                <p class="text-sm text-[var(--text-secondary)] max-w-xl">@storeBio</p>
-            }
-            @if (!string.IsNullOrEmpty(Model.BannerPath) && Model.BannerPath != storeImg)
-            {
-                <div class="pt-2">
-                    <img src="@Model.BannerPath" alt="@storeName banner" class="h-24 w-full max-w-md rounded-2xl object-cover border border-[var(--border-sand)]" />
-                </div>
-            }
         </div>
     </div>
 
-    <div class="flex flex-wrap gap-3">
-        @if (acceptsCustom)
-        {
-            <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create"
-               asp-route-storeId="@Model.Id"
-               class="px-6 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
-                Request a custom item
-            </a>
-        }
-        <a asp-controller="Catalog" asp-action="Index"
-           class="px-5 py-2.5 rounded-full border border-[var(--border-sand)] text-xs font-bold hover:bg-[var(--bg-sand)]">
-            Browse shop
-        </a>
-    </div>
-
-    @if (!hasItems)
-    {
-        @await Html.PartialAsync("_EmptyState", new
-        {
-            Title = "No pieces listed yet",
-            Message = "This workshop has not published products.",
-            CtaText = "Browse Shop",
-            CtaUrl = Url.Action("Index", "Catalog")
-        })
-    }
-    else
-    {
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            @foreach (var item in list)
-            {
-                @await Html.PartialAsync("_ProductCard", item)
-            }
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mt-10 sm:mt-12">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">@L.T("From this workshop", "من هذه الورشة")</span>
+                <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mt-2">@L.T("Handmade pieces", "قطع يدوية")</h2>
+            </div>
+            <p class="text-sm text-[var(--text-muted)]">@L.T("Showing", "عرض") <strong class="text-[var(--text-primary)]">@list.Count</strong> @L.T("of", "من") <strong class="text-[var(--text-primary)]">@totalCount</strong></p>
         </div>
-    }
+
+        @if (!hasItems)
+        {
+            @await Html.PartialAsync("_EmptyState", new
+            {
+                Title = L.T("No pieces listed yet", "لا توجد منتجات بعد"),
+                Message = L.T("This workshop hasn't published products yet. Check back soon.", "لم تنشر هذه الورشة منتجات بعد. عُد قريبًا."),
+                CtaText = L.T("Browse other workshops", "تصفح ورش أخرى"),
+                CtaUrl = Url.Action("Index", "Workshops")
+            })
+        }
+        else
+        {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                @foreach (var item in list)
+                {
+                    @await Html.PartialAsync("_ProductCard", item)
+                }
+            </div>
+
+            @if (totalPages > 1)
+            {
+                <nav class="flex flex-wrap items-center justify-center gap-2 pt-10 text-sm" aria-label="Storefront pagination">
+                    @if (page > 1)
+                    {
+                        <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.Id" asp-route-page="@(page - 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]"><span class="inline-block rtl:rotate-180">&larr;</span> @L.T("Previous", "السابق")</a>
+                    }
+                    @for (var i = 1; i <= totalPages; i++)
+                    {
+                        if (i == page)
+                        {
+                            <span class="min-w-[38px] h-10 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@i</span>
+                        }
+                        else
+                        {
+                            <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.Id" asp-route-page="@i" class="min-w-[38px] h-10 px-3 rounded-full border border-[var(--border-sand)] font-semibold flex items-center justify-center hover:bg-[var(--bg-sand)]">@i</a>
+                        }
+                    }
+                    @if (page < totalPages)
+                    {
+                        <a asp-controller="Catalog" asp-action="Storefront" asp-route-id="@Model.Id" asp-route-page="@(page + 1)" class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">@L.T("Next", "التالي") <span class="inline-block rtl:rotate-180">&rarr;</span></a>
+                    }
+                </nav>
+            }
+        }
+    </div>
 }
 </section>

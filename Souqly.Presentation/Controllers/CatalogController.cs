@@ -119,6 +119,7 @@ public class CatalogController : Controller
         ViewBag.Storefront = storefront;
         ViewBag.Page = products.Page;
         ViewBag.TotalPages = products.TotalPages;
+        ViewBag.TotalCount = products.TotalCount;
 
         return View("~/Views/Storefront/Index.cshtml", model);
     }

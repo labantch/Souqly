@@ -20,7 +20,8 @@ public sealed record AddressDto
 
 public sealed record SellerApplicationDto(
     int Id, Guid UserId, string ApplicantName, string Email, string BusinessName, string Description,
-    string Phone, SellerApplicationStatus Status, string? DecisionReason, DateTime CreatedAt);
+    string Phone, string NationalId, string Location, string NationalIdFrontPath, string NationalIdBackPath,
+    SellerApplicationStatus Status, string? DecisionReason, DateTime CreatedAt);
 
 public sealed record UserSummaryDto(Guid Id, string FullName, string Email, string? Phone, bool IsSuspended, IReadOnlyList<string> Roles);
 

@@ -60,8 +60,6 @@ builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
 builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
-
-// Cart and order services
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();

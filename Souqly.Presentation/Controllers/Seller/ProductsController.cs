@@ -8,8 +8,7 @@ using Souqly.Business.Interfaces.Services.Catalog;
 namespace Souqly.Presentation.Controllers.Seller;
 
 [Area("Seller")]
-
-//[Authorize(Roles = "Seller")]
+[Authorize(Roles = "Seller")]
 public class ProductsController : Controller
 {
     private const string IndexView = "~/Views/Areas/Seller/Views/Products/Index.cshtml";
