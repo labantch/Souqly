@@ -1,0 +1,82 @@
+@model IEnumerable<Souqly.Presentation.ViewModels.Orders.CustomerShipmentViewModel>
+@{
+    ViewData["Title"] = L.T("My shipments", "شحناتي");
+    var list = Model ?? Enumerable.Empty<Souqly.Presentation.ViewModels.Orders.CustomerShipmentViewModel>();
+}
+<section class="py-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6 text-xs">
+    <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">@L.T("Delivery", "التوصيل")</span>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mt-2">@L.T("My shipments", "شحناتي")</h1>
+        <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-xl">@L.T("Track every delivery for your orders in one place.", "تابع كل عمليات التوصيل لطلباتك في مكان واحد.")</p>
+    </div>
+
+    @if (!list.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new
+        {
+            Title = L.T("No shipments yet", "لا توجد شحنات بعد"),
+            Message = L.T("When a seller hands your order to a delivery provider, it will appear here.", "عندما يسلّم البائع طلبك لشركة التوصيل، ستظهر هنا."),
+            CtaText = L.T("My orders", "طلباتي"),
+            CtaUrl = Url.Action("Index", "Orders", new { area = "Customer" })
+        })
+    }
+    else
+    {
+        <div class="space-y-4">
+            @foreach (var item in list)
+            {
+                var shipment = item.Shipment;
+                <article class="p-5 sm:p-6 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="font-semibold text-sm text-[var(--text-primary)]">@(item.StorefrontName ?? L.T("Workshop", "الورشة"))</p>
+                            <p class="text-[var(--text-muted)] mt-0.5">@L.T("Order", "الطلب") <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@item.ParentOrderId" class="font-semibold text-[var(--accent-terracotta)] hover:underline">@item.OrderReference</a> · @item.SellerOrderReference</p>
+                        </div>
+                        @await Html.PartialAsync("_StatusBadge", shipment.Status.ToString())
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[var(--text-secondary)]">
+                        <span>@L.T("Tracking number", "رقم التتبع"): <strong class="text-[var(--text-primary)]" dir="ltr">@shipment.TrackingNumber</strong></span>
+                        @if (!string.IsNullOrWhiteSpace(shipment.Carrier))
+                        {
+                            <span>@L.T("Carrier", "شركة التوصيل"): <strong class="text-[var(--text-primary)]">@shipment.Carrier</strong></span>
+                        }
+                        @if (shipment.ShippedAt.HasValue)
+                        {
+                            <span>@L.T("Shipped", "تم الشحن"): <strong class="text-[var(--text-primary)]">@shipment.ShippedAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                        }
+                        @if (shipment.EstimatedDeliveryAt.HasValue)
+                        {
+                            <span>@L.T("Estimated delivery", "التسليم المتوقع"): <strong class="text-[var(--text-primary)]">@shipment.EstimatedDeliveryAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                        }
+                        @if (shipment.DeliveredAt.HasValue)
+                        {
+                            <span>@L.T("Delivered", "تم التسليم"): <strong class="text-[var(--text-primary)]">@shipment.DeliveredAt.Value.ToString("yyyy-MM-dd")</strong></span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(shipment.FailureReason))
+                        {
+                            <span class="text-[#66160a] sm:col-span-2">@L.T("Delivery issue", "مشكلة في التوصيل"): <strong>@shipment.FailureReason</strong></span>
+                        }
+                    </div>
+
+                    @if (item.History.Any())
+                    {
+                        <div class="space-y-1.5 pt-2 border-t border-[var(--border-sand)]">
+                            @foreach (var h in item.History)
+                            {
+                                <div class="flex justify-between gap-3">
+                                    <span>
+                                        <strong>@h.Status</strong>
+                                        @(string.IsNullOrWhiteSpace(h.Note) ? "" : $" - {h.Note}")
+                                        @(string.IsNullOrWhiteSpace(h.Location) ? "" : $" ({h.Location})")
+                                    </span>
+                                    <span class="text-[var(--text-muted)] shrink-0">@h.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>

@@ -53,6 +53,10 @@ public class PaymentCheckoutRequestDto
     public string CustomerEmail { get; set; } = string.Empty;
     public string CustomerPhone { get; set; } = string.Empty;
     public string ShippingAddress { get; set; } = string.Empty;
+    /// <summary>Server-to-server webhook URL the gateway posts the payment result to (Kashier).</summary>
+    public string? WebhookUrl { get; set; }
+    /// <summary>Maximum number of card failure attempts allowed per hosted session.</summary>
+    public int MaxFailureAttempts { get; set; } = 3;
 }
 
 /// <summary>The hosted checkout URL plus the gateway order reference, which must be stored so callbacks can be matched.</summary>
@@ -62,4 +66,6 @@ public class PaymentCheckoutSessionDto
     public string PaymobOrderId { get; set; } = string.Empty;
     /// <summary>Gateway-specific session id (Kashier), when the provider returns one.</summary>
     public string? GatewaySessionId { get; set; }
+    /// <summary>Unique order reference sent to the gateway; comes back as merchantOrderId on callbacks.</summary>
+    public string? OrderReference { get; set; }
 }

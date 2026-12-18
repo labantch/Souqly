@@ -77,31 +77,67 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-        <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] me-1">@L.T("Quick links", "روابط سريعة")</span>
-        @if (p.Role == AppRoles.Customer)
-        {
-            <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("My orders", "طلباتي")</a>
-            <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Track shipments", "تتبع الشحنات")</a>
-            <a asp-area="Customer" asp-controller="Addresses" asp-action="Index" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Addresses", "العناوين")</a>
-            <a asp-controller="Cart" asp-action="Index" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("My basket", "سلتي")</a>
-        }
-        else if (p.Role == AppRoles.Seller)
-        {
-            <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("My workshop", "ورشتَي")</a>
-            <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Seller orders", "طلبات البائع")</a>
-        }
-        else if (p.Role == AppRoles.HubStaff)
-        {
-            <a href="/hub/inbox" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Hub inbox", "وارد المركز")</a>
-        }
-        else if (p.Role == AppRoles.Administrator)
-        {
-            <a href="/admin" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-sand)] transition-colors">@L.T("Admin dashboard", "لوحة التحكم")</a>
-        }
-    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Account operations panel -->
+        <aside class="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm overflow-hidden lg:sticky lg:top-6">
+            <div class="px-5 py-4 border-b border-[var(--border-sand)]">
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">@L.T("My account", "حسابي")</p>
+                <p class="font-editorial text-lg font-semibold text-[var(--text-primary)] truncate mt-0.5" dir="ltr">@p.Email</p>
+            </div>
+            <nav class="p-3 space-y-1.5 text-sm">
+                <a asp-action="Index" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)]">
+                    <span>@L.T("Profile & settings", "الملف والإعدادات")</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+                @if (p.Role == AppRoles.Customer)
+                {
+                    <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("My orders", "طلباتي")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a asp-area="Customer" asp-controller="Orders" asp-action="Shipments" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("Track shipments", "تتبع الشحنات")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a asp-area="Customer" asp-controller="Addresses" asp-action="Index" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("My addresses", "عناويني")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                }
+                else if (p.Role == AppRoles.Seller)
+                {
+                    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("My workshop", "ورشتَي")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("Seller orders", "طلبات البائع")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                }
+                else if (p.Role == AppRoles.HubStaff)
+                {
+                    <a href="/hub/inbox" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("Hub inbox", "وارد المركز")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                }
+                else if (p.Role == AppRoles.Administrator)
+                {
+                    <a href="/admin" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                        <span>@L.T("Admin dashboard", "لوحة التحكم")</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                }
+                <a asp-controller="Cart" asp-action="Index" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-[var(--bg-sand)] font-semibold text-[var(--text-primary)] transition-colors">
+                    <span>@L.T("My basket", "سلتي")</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="space-y-6 min-w-0">
         <form asp-action="Update" method="post" novalidate class="sq-auth-form rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm p-6 sm:p-7 space-y-4">
             @Html.AntiForgeryToken()
             <div>
@@ -165,6 +201,7 @@
 
             <button type="submit" class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#66160a] hover:bg-[#821e0f] text-[#FFFDFA] text-sm font-semibold shadow-sm transition-colors">@L.T("Change password", "تغيير كلمة المرور")</button>
         </form>
+        </div>
     </div>
 </section>
 

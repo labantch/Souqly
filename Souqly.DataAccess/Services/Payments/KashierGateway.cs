@@ -39,20 +39,43 @@ public class KashierGateway : IPaymentGateway
 
         var client = _httpClientFactory.CreateClient();
 
+        // Kashier requires a public redirect URL: localhost is rejected ("merchantRedirect" must be a valid URL).
+        if (!Uri.TryCreate(request.CallbackUrl, UriKind.Absolute, out var callbackUri) ||
+            callbackUri.IsLoopback)
+        {
+            throw new InvalidOperationException(
+                "The payment redirect URL must be a public URL. Set App:PublicBaseUrl to your public URL (for example an ngrok or Cloudflare tunnel in development).");
+        }
+
+        // The order reference must be unique for every payment request, and Kashier sends it
+        // back as merchantOrderId on the webhook. Keep the parent order id as the prefix so a
+        // callback can still be matched to its payment.
+        var orderReference = $"{request.ParentOrderId}-{Guid.NewGuid():N}";
+        var attemptCount = Math.Max(1, request.MaxFailureAttempts);
+
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{_settings.BaseUrl}/v3/payment/sessions")
         {
-            Content = JsonContent.Create(new
+            Content = JsonBody(new
             {
                 merchantId = _settings.MerchantId,
                 amount = request.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
                 currency = string.IsNullOrWhiteSpace(request.Currency) ? _settings.Currency : request.Currency,
-                order = request.ParentOrderId.ToString(),
+                order = orderReference,
+                // Send the URL as-is: JSON escaping is handled by the serializer, and
+                // double-encoding it makes Kashier reject it ("must be a valid URL").
                 merchantRedirect = request.CallbackUrl,
+                // Server-to-server notification, so the payment is confirmed even if the browser never returns.
+                serverWebhook = string.IsNullOrWhiteSpace(request.WebhookUrl) ? null : request.WebhookUrl,
                 paymentType = "credit",
                 type = "one-time",
                 allowedMethods = "card,wallet",
                 display = "en",
                 description = $"Souqly order #{request.ParentOrderId}",
+                expireAt = DateTime.UtcNow.AddMinutes(30).ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture),
+                maxFailureAttempts = attemptCount,
+                manualCapture = false,
+                failureRedirect = false,
+                interactionSource = "ECOMMERCE",
                 customer = new
                 {
                     email = string.IsNullOrWhiteSpace(request.CustomerEmail) ? "customer@souqly.com" : request.CustomerEmail,
@@ -79,7 +102,8 @@ public class KashierGateway : IPaymentGateway
         {
             CheckoutUrl = sessionUrl,
             PaymobOrderId = sessionId,
-            GatewaySessionId = sessionId
+            GatewaySessionId = sessionId,
+            OrderReference = orderReference
         };
     }
 
@@ -100,7 +124,7 @@ public class KashierGateway : IPaymentGateway
 
         using var message = new HttpRequestMessage(HttpMethod.Put, $"{_settings.BaseUrl}/v3/orders/{transactionId}")
         {
-            Content = JsonContent.Create(new
+            Content = JsonBody(new
             {
                 apiOperation = "REFUND",
                 amount = amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
@@ -206,6 +230,17 @@ public class KashierGateway : IPaymentGateway
         }
     }
 
+    /// <summary>
+    /// Kashier rejects requests whose JSON content type carries a charset
+    /// ("application/json; charset=utf-8" comes back as 403), so send plain application/json.
+    /// </summary>
+    private static StringContent JsonBody(object value)
+    {
+        var content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json");
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        return content;
+    }
+
     private static string? GetString(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null
             ? ElementToString(value)
@@ -217,6 +252,8 @@ public class KashierGateway : IPaymentGateway
         JsonValueKind.Number => value.GetRawText(),
         JsonValueKind.True => "true",
         JsonValueKind.False => "false",
+        // Kashier hashes null values as an empty string.
+        JsonValueKind.Null => string.Empty,
         _ => value.GetRawText()
     };
 

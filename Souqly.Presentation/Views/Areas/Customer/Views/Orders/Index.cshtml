@@ -19,18 +19,24 @@
         <div class="space-y-3">
             @foreach (var o in list)
             {
-                <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="block w-full p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-left hover:shadow-md transition-shadow text-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div>
-                            <strong class="text-sm">@o.Reference</strong>
-                            <span class="text-[11px] text-[var(--text-muted)] block">@o.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC · @o.SellerOrders.Count shipment(s)</span>
+                <div class="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:shadow-md transition-shadow text-xs overflow-hidden">
+                    <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="block w-full p-5 text-left">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <strong class="text-sm">@o.Reference</strong>
+                                <span class="text-[11px] text-[var(--text-muted)] block">@o.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC · @o.SellerOrders.Count shipment(s)</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <strong class="text-[var(--accent-terracotta)]">@o.GrandTotal.ToString("0.00") EGP</strong>
+                                @await Html.PartialAsync("_StatusBadge", o.Status.ToString())
+                            </div>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <strong class="text-[var(--accent-terracotta)]">@o.GrandTotal.ToString("0.00") EGP</strong>
-                            @await Html.PartialAsync("_StatusBadge", o.Status.ToString())
-                        </div>
+                    </a>
+                    <div class="flex flex-wrap gap-2 px-5 pb-4">
+                        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">@L.T("Details", "التفاصيل")</a>
+                        <a asp-area="Customer" asp-controller="Orders" asp-action="Track" asp-route-id="@o.Id" class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">@L.T("Track", "تتبع")</a>
                     </div>
-                </a>
+                </div>
             }
         </div>
     }

@@ -17,6 +17,7 @@ public class PaymentsController(
     IPaymentService paymentService,
     IPaymentGateway paymentGateway,
     IOrderService orderService,
+    IConfiguration configuration,
     ILogger<PaymentsController> logger) : Controller
 {
     private const string InitiateView = "~/Views/Areas/Customer/Views/Payments/Initiate.cshtml";
@@ -64,17 +65,32 @@ public class PaymentsController(
                 ParentOrderId = parentOrderId,
                 Method = PaymentMethod.Online,
                 Amount = model.Amount,
-                Gateway = "Paymob"
+                Gateway = paymentGateway.GetType().Name.Replace("Gateway", string.Empty)
             };
 
             var payment = await paymentService.CreatePaymentAsync(parentOrderId, userId, dto);
             var order = await orderService.GetOrderByIdAsync(parentOrderId, userId)
                 ?? throw new KeyNotFoundException("Order not found.");
 
-            // Paymob redirects the browser here after checkout; the server-to-server
-            // webhook (configured in the Paymob dashboard) hits PaymobCallback.
-            var callbackUrl = Url.Action("Result", "Payments",
-                new { area = "Customer", parentOrderId }, Request.Scheme) ?? string.Empty;
+            // The gateway redirects the browser here after checkout; the server-to-server
+            // webhook (configured in the gateway dashboard) hits PaymobCallback.
+            // Gateways require a public URL, so prefer App:PublicBaseUrl when set
+            // (e.g. an https tunnel or the deployed domain).
+            var publicBaseUrl = configuration["App:PublicBaseUrl"];
+            var callbackPath = Url.Action("Result", "Payments", new { area = "Customer", parentOrderId }) ?? string.Empty;
+            var callbackUrl = !string.IsNullOrWhiteSpace(publicBaseUrl)
+                ? $"{publicBaseUrl.TrimEnd('/')}{callbackPath}"
+                : Url.Action("Result", "Payments", new { area = "Customer", parentOrderId }, Request.Scheme) ?? string.Empty;
+
+            // Kashier rejects plain-http URLs ("merchantRedirect must be a valid URL").
+            if (callbackUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+                callbackUrl = "https://" + callbackUrl["http://".Length..];
+
+            logger.LogInformation("Starting online checkout for order {OrderId} with redirect {CallbackUrl}.", parentOrderId, callbackUrl);
+            var webhookPath = Url.Action("PaymobCallback", "Payments", new { area = "Customer" }) ?? "/customer/payments/paymob-callback";
+            var webhookUrl = !string.IsNullOrWhiteSpace(publicBaseUrl)
+                ? $"{publicBaseUrl.TrimEnd('/')}{webhookPath}"
+                : Url.Action("PaymobCallback", "Payments", new { area = "Customer" }, Request.Scheme) ?? webhookPath;
 
             var session = await paymentGateway.CreateCheckoutSessionAsync(new PaymentCheckoutRequestDto
             {
@@ -83,6 +99,7 @@ public class PaymentsController(
                 Currency = "EGP",
                 CallbackUrl = callbackUrl,
                 CancelUrl = callbackUrl,
+                WebhookUrl = webhookUrl,
                 UserId = userId.ToString(),
                 CustomerName = string.IsNullOrWhiteSpace(order.ContactName) ? User.Identity?.Name ?? "Customer" : order.ContactName,
                 CustomerEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
@@ -146,7 +163,7 @@ public class PaymentsController(
             Message = payment.Status switch
             {
                 PaymentStatus.Paid => "Payment completed successfully.",
-                PaymentStatus.Processing => "Your payment is being processed. This page updates once Paymob confirms it.",
+                PaymentStatus.Processing => "Your payment is being processed. This page updates once the payment provider confirms it.",
                 _ => "Payment was not completed. You can try again from your order page."
             }
         };

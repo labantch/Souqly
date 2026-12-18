@@ -272,10 +272,13 @@ public class PaymentService : IPaymentService
             throw new ArgumentException("Transaction ID or Paymob order ID is required.");
 
         var payments = await _paymentRepository.GetAllAsync();
-        var payment = payments.FirstOrDefault(p =>
-            (!string.IsNullOrWhiteSpace(callback.TransactionId) && p.TransactionId == callback.TransactionId) ||
-            (!string.IsNullOrWhiteSpace(callback.OrderId) && p.PaymobOrderId == callback.OrderId) ||
-            (!string.IsNullOrWhiteSpace(callback.MerchantOrderId) && p.ParentOrderId.ToString() == callback.MerchantOrderId));
+        var payment = payments
+            .OrderByDescending(p => p.CreatedAt)
+            .ThenByDescending(p => p.Id)
+            .FirstOrDefault(p =>
+                (!string.IsNullOrWhiteSpace(callback.TransactionId) && p.TransactionId == callback.TransactionId) ||
+                (!string.IsNullOrWhiteSpace(callback.OrderId) && p.PaymobOrderId == callback.OrderId) ||
+                MatchesMerchantOrderId(p, callback.MerchantOrderId));
 
         if (payment == null)
             return false;
@@ -343,6 +346,20 @@ public class PaymentService : IPaymentService
         });
 
         return true;
+    }
+
+    /// <summary>
+    /// Kashier order references are unique per payment attempt and prefixed with the parent
+    /// order id ("{parentOrderId}-{token}"), while Paymob sends the parent order id as-is.
+    /// </summary>
+    private static bool MatchesMerchantOrderId(Payment payment, string? merchantOrderId)
+    {
+        if (string.IsNullOrWhiteSpace(merchantOrderId))
+            return false;
+
+        var parentId = payment.ParentOrderId.ToString();
+        return merchantOrderId == parentId ||
+               merchantOrderId.StartsWith(parentId + "-", StringComparison.Ordinal);
     }
 
     public async Task<IReadOnlyList<PaymentDto>> GetPaymentsByParentOrderAsync(int parentOrderId)

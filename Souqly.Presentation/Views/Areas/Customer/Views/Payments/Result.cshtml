@@ -1,39 +1,78 @@
 @model Souqly.Presentation.ViewModels.Fulfillment.PaymentResultViewModel
+@using Souqly.Domain.Enums
 @{
-    ViewData["Title"] = "Payment Result";
+    ViewData["Title"] = L.T("Payment Result", "نتيجة الدفع");
+    var isPending = Model.Status is PaymentStatus.Pending or PaymentStatus.Processing;
 }
 <section class="py-10 max-w-xl mx-auto px-4 space-y-6 text-xs">
-    <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to Order</a>
+    <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← @L.T("Back to Order", "العودة إلى الطلب")</a>
 
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="p-4 rounded-2xl bg-[var(--bg-sage)] text-[var(--text-sage)] font-semibold">@TempData["SuccessMessage"]</div>
     }
 
-    <div class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] text-center">
-        <h2 class="font-editorial text-2xl font-semibold mb-4">Payment @(Model.Success ? "Completed" : "Not Completed")</h2>
-
+    <div class="p-6 sm:p-8 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-sm text-center space-y-5">
         @if (Model.Success)
         {
-            <div class="p-4 rounded-2xl bg-[var(--bg-sage)]/20 border border-[var(--border-sand)] mb-6">
-                <span class="text-xs font-bold text-[var(--text-sage)] uppercase">Success</span>
-                <p class="mt-2 text-[var(--text-secondary)]">
-                    Transaction: <strong>@Model.TransactionId ?? "N/A"</strong><br />
-                    Amount: <strong>@Model.Amount.ToString("0.00") EGP</strong>
-                </p>
+            <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-[var(--bg-sage)] text-[var(--text-sage)]">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
+            <h2 class="font-editorial text-3xl font-semibold">@L.T("Payment completed", "تم الدفع بنجاح")</h2>
+            <div class="p-4 rounded-2xl bg-[var(--bg-sage)]/25 border border-[var(--border-sand)] text-[var(--text-secondary)] space-y-1">
+                <p>@L.T("Order", "الطلب"): <strong>#@Model.ParentOrderId</strong></p>
+                <p>@L.T("Amount", "المبلغ"): <strong>@Model.Amount.ToString("0.00") EGP</strong></p>
+                @if (!string.IsNullOrWhiteSpace(Model.TransactionId))
+                {
+                    <p class="text-[11px]">@L.T("Transaction", "رقم العملية"): <strong dir="ltr">@Model.TransactionId</strong></p>
+                }
+            </div>
+        }
+        else if (isPending)
+        {
+            <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-[var(--bg-rose)] text-[var(--accent-terracotta)]">
+                <svg class="w-7 h-7 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" d="M12 3a9 9 0 1 0 9 9"/></svg>
+            </div>
+            <h2 class="font-editorial text-3xl font-semibold">@L.T("Confirming your payment", "جارٍ تأكيد الدفع")</h2>
+            <p class="text-[var(--text-secondary)] leading-relaxed">
+                @L.T("We are waiting for the payment provider to confirm your payment. This page refreshes automatically.", "بانتظار تأكيد مزوّد الدفع لعملية الدفع. ستتحدث الصفحة تلقائيًا.")
+            </p>
+            <div class="p-4 rounded-2xl bg-[var(--bg-sand)] border border-[var(--border-sand)] text-[var(--text-secondary)] space-y-1">
+                <p>@L.T("Order", "الطلب"): <strong>#@Model.ParentOrderId</strong></p>
+                <p>@L.T("Amount", "المبلغ"): <strong>@Model.Amount.ToString("0.00") EGP</strong></p>
+            </div>
+            <script>
+                (function () {
+                    var key = 'sq-payment-reload-@Model.ParentOrderId';
+                    var attempts = parseInt(sessionStorage.getItem(key) || '0', 10);
+                    if (attempts < 6) {
+                        sessionStorage.setItem(key, String(attempts + 1));
+                        setTimeout(function () { window.location.reload(); }, 5000);
+                    } else {
+                        sessionStorage.removeItem(key);
+                    }
+                })();
+            </script>
         }
         else
         {
-            <div class="p-4 rounded-2xl bg-[#66160a]/10 border border-[#66160a]/30 mb-6">
-                <span class="text-xs font-bold text-[#66160a] uppercase">Payment Pending or Failed</span>
-                <p class="mt-2 text-[var(--text-secondary)]">
-                    @Model.Message
-                </p>
+            <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-[var(--bg-rose)] text-[var(--accent-terracotta)]">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+            </div>
+            <h2 class="font-editorial text-3xl font-semibold">@L.T("Payment not completed", "لم يكتمل الدفع")</h2>
+            <div class="p-4 rounded-2xl bg-[var(--bg-rose)]/50 border border-[var(--border-sand)] text-[var(--text-secondary)]">
+                @(string.IsNullOrWhiteSpace(Model.Message) ? L.T("Payment was not completed. You can try again from your order page.", "لم يكتمل الدفع. يمكنك المحاولة مرة أخرى من صفحة طلبك.") : Model.Message)
             </div>
         }
 
-        <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId"
-           class="px-6 py-3 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)]">Return to Order</a>
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.ParentOrderId"
+               class="px-6 py-3 rounded-full border border-[var(--border-sand)] font-bold hover:bg-[var(--bg-sand)] transition-colors">@L.T("Return to Order", "العودة إلى الطلب")</a>
+            @if (!Model.Success)
+            {
+                <a asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.ParentOrderId"
+                   class="px-6 py-3 rounded-full bg-[#66160a] text-white font-bold hover:bg-[#821e0f] transition-colors">@L.T("Try payment again", "حاول الدفع مرة أخرى")</a>
+            }
+        </div>
     </div>
 </section>

@@ -23,6 +23,7 @@ public class OrdersController(
     private const string DetailsView = "~/Views/Areas/Customer/Views/Orders/Details.cshtml";
     private const string CancelView = "~/Views/Areas/Customer/Views/Orders/Cancel.cshtml";
     private const string TrackView = "~/Views/Areas/Customer/Views/Orders/Track.cshtml";
+    private const string ShipmentsView = "~/Views/Areas/Customer/Views/Orders/Shipments.cshtml";
 
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -190,6 +191,40 @@ public class OrdersController(
         ViewBag.ShipmentHistory = shipmentHistory;
 
         return View(TrackView, viewModel);
+    }
+
+    [HttpGet("shipments")]
+    public async Task<IActionResult> Shipments()
+    {
+        var userId = GetUserId();
+        var orders = await orderService.GetCustomerOrdersAsync(userId);
+
+        var sellerOrders = orders
+            .SelectMany(order => order.SellerOrders.Select(sellerOrder => (Order: order, SellerOrder: sellerOrder)))
+            .GroupBy(pair => pair.SellerOrder.Id)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        var shipments = (await shipmentService.GetAllShipmentsAsync())
+            .Where(shipment => sellerOrders.ContainsKey(shipment.SellerOrderId))
+            .OrderByDescending(shipment => shipment.CreatedAt)
+            .ToList();
+
+        var items = new List<CustomerShipmentViewModel>();
+        foreach (var shipment in shipments)
+        {
+            var linked = sellerOrders[shipment.SellerOrderId];
+            items.Add(new CustomerShipmentViewModel
+            {
+                Shipment = shipment,
+                OrderReference = linked.Order.Reference,
+                SellerOrderReference = linked.SellerOrder.Reference,
+                StorefrontName = linked.SellerOrder.StorefrontName,
+                ParentOrderId = linked.Order.Id,
+                History = await shipmentService.GetShipmentStatusHistoryAsync(shipment.Id)
+            });
+        }
+
+        return View(ShipmentsView, items);
     }
 
     private async Task<SellerOrderDto?> FindCustomerSellerOrderAsync(int sellerOrderId, Guid customerId)
