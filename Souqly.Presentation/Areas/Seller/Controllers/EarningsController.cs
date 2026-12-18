@@ -9,7 +9,7 @@ using Souqly.Presentation.ViewModels.Fulfillment;
 namespace Souqly.Presentation.Areas.Seller.Controllers;
 
 [Area("Seller")]
-[Authorize]
+[Authorize(Roles = Souqly.Domain.Constants.AppRoles.Seller)]
 [Route("seller/earnings")]
 public class EarningsController(
     IEarningsService earningsService,

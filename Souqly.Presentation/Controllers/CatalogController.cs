@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +10,6 @@ using System.Security.Claims;
 
 namespace Souqly.Presentation.Controllers;
 
-[AllowAnonymous]
 public class CatalogController : Controller
 {
     private readonly ICatalogDiscoveryService _catalogDiscoveryService;
@@ -66,8 +65,14 @@ public class CatalogController : Controller
 
         var products = await _catalogDiscoveryService.SearchProductsAsync(filter);
 
-        var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
-        ViewData["CategoryName"] = isArabic ? category.NameAr : category.NameEn;
+        var isArabic = System.Globalization.CultureInfo
+            .CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+        ViewData["CategoryName"] = isArabic &&
+                                   !string.IsNullOrWhiteSpace(category.NameAr)
+            ? category.NameAr
+            : category.NameEn;
+
         ViewBag.CategoryId = id;
 
         return View("~/Views/Shop/Category.cshtml", products);
@@ -97,6 +102,7 @@ public class CatalogController : Controller
 
         var products = await _catalogDiscoveryService.GetStorefrontProductsAsync(id, page, 12);
 
+        // The public storefront view expects a PublicStorefrontDto.
         var model = new PublicStorefrontDto
         {
             Id = storefront.Id,
@@ -107,8 +113,12 @@ public class CatalogController : Controller
             LogoPath = storefront.LogoPath,
             BannerPath = storefront.BannerPath,
             AcceptsCustomRequests = storefront.AcceptsCustomRequests,
-            Products = products.Items
+            Products = products.Items.ToList()
         };
+
+        ViewBag.Storefront = storefront;
+        ViewBag.Page = products.Page;
+        ViewBag.TotalPages = products.TotalPages;
 
         return View("~/Views/Storefront/Index.cshtml", model);
     }

@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
@@ -53,6 +54,7 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 
 // Cart and order repositories
@@ -65,19 +67,21 @@ builder.Services.AddScoped<ICustomRequestService, CustomRequestService>();
 
 // Member 1: Identity & Access
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
+{
+    options.User.RequireUniqueEmail = true;
 
-        options.Password.RequiredLength = 8;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = true;
 
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        options.SignIn.RequireConfirmedEmail =
-            builder.Configuration.GetValue("Identity:RequireConfirmedEmail", false);
-    })
+    options.SignIn.RequireConfirmedEmail =
+        builder.Configuration.GetValue("Identity:RequireConfirmedEmail", false);
+})
     .AddEntityFrameworkStores<SouqlyDbContext>()
     .AddSignInManager<SouqlySignInManager>()
     .AddErrorDescriber<BilingualIdentityErrorDescriber>()
@@ -98,15 +102,21 @@ builder.Services.Configure<PaymobSettings>(
 
 builder.Services.AddHttpClient<IPaymentGateway, PaymobGateway>();
 
-// Identity cookie configuration
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-    options.LogoutPath = "/Account/Logout";
-    options.AccessDeniedPath = "/Account/AccessDenied";
+// Secure cookies are dropped by browsers on plain-HTTP localhost runs, which bounced
+    // signed-in users back to login. Keep Secure in production, allow it on the request in development.
+    var cookieSecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
 
-    options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    // Identity cookie configuration
+    builder.Services.ConfigureApplicationCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
 
     options.SlidingExpiration = true;
 });
@@ -148,7 +158,7 @@ builder.Services.AddScoped<IHubConfigurationService, HubConfigurationService>();
 builder.Services.AddScoped<IHubAdminService, HubAdminService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
-// builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
+builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 

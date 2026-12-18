@@ -10,7 +10,7 @@ using Souqly.Presentation.ViewModels.Fulfillment;
 namespace Souqly.Presentation.Areas.Seller.Controllers;
 
 [Area("Seller")]
-[Authorize]
+[Authorize(Roles = Souqly.Domain.Constants.AppRoles.Seller)]
 [Route("seller/payouts")]
 public class PayoutsController(
     IPayoutService payoutService,

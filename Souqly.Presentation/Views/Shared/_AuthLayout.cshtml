@@ -2,6 +2,13 @@
     var culture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var isAr = culture == "ar";
     var isDark = Context.Request.Cookies["souqly-theme"] == "dark";
+
+    var request = Context.Request;
+    var languageQuery = request.Query.Where(q => q.Key is not ("culture" or "ui-culture"))
+        .ToDictionary(q => q.Key, q => (string?)q.Value.ToString());
+    languageQuery["culture"] = languageQuery["ui-culture"] = L.IsAr ? "en" : "ar";
+    var languagePath = HttpMethods.IsGet(request.Method) ? $"{request.PathBase}{request.Path}" : "/";
+    var languageHref = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(languagePath, languageQuery);
 }
 <!DOCTYPE html>
 <html lang="@(isAr ? "ar" : "en")" dir="@(isAr ? "rtl" : "ltr")" class="scroll-smooth @(isDark ? "dark" : "")">
@@ -20,13 +27,29 @@
     </script>
     <link rel="stylesheet" href="~/css/souqly.css" />
 </head>
-<body class="antialiased selection:bg-[var(--bg-rose)] selection:text-[var(--text-primary)] min-h-screen flex items-center justify-center p-4">
-<svg class="hidden" aria-hidden="true"><defs>
-<symbol id="icon-brush-pill" viewBox="0 0 240 68" preserveAspectRatio="none">
-<path d="M18,14 C55,6 185,5 224,13 C237,16 240,34 233,49 C226,62 184,64 120,63 C58,62 15,64 8,49 C2,36 5,17 18,14 Z" />
-<path d="M12,24 C65,17 192,16 230,25 C235,34 232,45 222,52 C175,58 55,58 14,51 C6,44 7,30 12,24 Z" opacity="0.65" />
-</symbol></defs></svg>
-@RenderBody()
-<script src="~/js/theme.js"></script>
+<body class="antialiased selection:bg-[var(--bg-rose)] selection:text-[var(--text-primary)] min-h-screen flex flex-col">
+    <svg class="hidden" aria-hidden="true"><defs>
+        <symbol id="icon-brush-pill" viewBox="0 0 240 68" preserveAspectRatio="none">
+            <path d="M18,14 C55,6 185,5 224,13 C237,16 240,34 233,49 C226,62 184,64 120,63 C58,62 15,64 8,49 C2,36 5,17 18,14 Z" />
+            <path d="M12,24 C65,17 192,16 230,25 C235,34 232,45 222,52 C175,58 55,58 14,51 C6,44 7,30 12,24 Z" opacity="0.65" />
+        </symbol></defs></svg>
+
+    <header class="sq-auth-header">
+        <a asp-controller="Home" asp-action="Index" class="sq-auth-logo sq-brand" aria-label="Souqly home">
+            <span class="sq-brand-word">Souqly</span>
+            <span class="sq-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.5l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.6 7.7 15.8l.8-4.8L5 7.6l4.8-.7L12 2.5Z" fill="currentColor" opacity=".22"/><path d="M7 19.5c3.2 1.6 6.8 1.6 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        </a>
+        <div class="sq-auth-actions">
+            <a asp-controller="Home" asp-action="Index" class="sq-auth-home">← @L.T("Back to home", "العودة للرئيسية")</a>
+            <a href="@languageHref" hreflang="@(L.IsAr ? "en" : "ar")" class="sq-auth-lang">@(L.IsAr ? "EN" : "عربي")</a>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-4">
+        @RenderBody()
+    </main>
+
+    <script src="~/js/theme.js"></script>
+    <script src="~/js/auth.js"></script>
 </body>
 </html>

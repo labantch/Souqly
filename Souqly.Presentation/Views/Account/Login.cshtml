@@ -5,20 +5,29 @@
 }
 <div class="sq-card sq-auth space-y-4">
 <h1 class="sq-title text-center">@ViewData["Title"]</h1>
-<form asp-action="Login" method="post" class="space-y-3">
-<div asp-validation-summary="ModelOnly" class="sq-error" role="alert"></div>
+<p class="sq-auth-sub text-center">@L.T("Welcome back. Sign in to continue.", "مرحباً بعودتك. سجل الدخول للمتابعة.")</p>
+<form asp-action="Login" method="post" class="sq-auth-form space-y-3" novalidate>
+<div asp-validation-summary="ModelOnly" class="sq-summary" role="alert" aria-live="polite" data-auth-summary></div>
 <input asp-for="ReturnUrl" type="hidden" />
-<label class="sq-label">@L.T("Email", "البريد الإلكتروني")
-<input asp-for="Email" type="email" class="sq-input" autocomplete="username" dir="ltr" />
-<span asp-validation-for="Email" class="sq-error"></span></label>
-<label class="sq-label">@L.T("Password", "كلمة المرور")
-<input asp-for="Password" type="password" class="sq-input" autocomplete="current-password" />
-<span asp-validation-for="Password" class="sq-error"></span></label>
+<div class="sq-field">
+<label class="sq-label" for="Email">@L.T("Email", "البريد الإلكتروني")</label>
+<input asp-for="Email" type="email" class="sq-input" autocomplete="username email" dir="ltr" inputmode="email" required />
+<span asp-validation-for="Email" class="sq-error"></span>
+</div>
+<div class="sq-field">
+<div class="flex items-center justify-between gap-2">
+<label class="sq-label" for="Password">@L.T("Password", "كلمة المرور")</label>
+<a asp-action="ForgotPassword" class="sq-link text-xs">@L.T("Forgot password?", "نسيت كلمة المرور؟")</a>
+</div>
+<div class="sq-password-wrap">
+<input asp-for="Password" type="password" class="sq-input sq-password-input" autocomplete="current-password" required />
+<button type="button" class="sq-password-toggle" data-password-toggle="Password" aria-pressed="false">@L.T("Show", "إظهار")</button>
+</div>
+<span asp-validation-for="Password" class="sq-error"></span>
+</div>
 <label class="flex items-center gap-2 text-xs"><input asp-for="RememberMe" /> @L.T("Remember me", "تذكرني")</label>
 <button type="submit" class="sq-btn w-full">@ViewData["Title"]</button>
 </form>
-<div class="flex justify-between text-xs">
-<a asp-action="ForgotPassword" class="sq-link">@L.T("Forgot password?", "نسيت كلمة المرور؟")</a>
-<a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="sq-link">@L.T("Create account", "إنشاء حساب")</a>
-</div>
+<p class="text-center text-xs text-[var(--text-secondary)]">@L.T("Don't have an account?", "ليس لديك حساب؟") <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="sq-link">@L.T("Create one", "أنشئ حساباً")</a></p>
+<a asp-controller="Home" asp-action="Index" class="sq-auth-back">@L.T("Back to home", "العودة للرئيسية")</a>
 </div>

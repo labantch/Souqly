@@ -32,13 +32,22 @@
                 @ViewBag.PaymentGatewayNotice
             </p>
         }
-        <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post" class="pt-2">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="orderId" value="@Model.Id" />
-            <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
-                Confirm Online Payment (Sandbox)
-            </button>
-        </form>
+        @if (ViewBag.IsSandboxPaymentEnabled as bool? == true)
+        {
+            <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post" class="pt-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                <button type="submit" class="px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
+                    Confirm Online Payment (Sandbox)
+                </button>
+            </form>
+        }
+        else
+        {
+            <a asp-area="Customer" asp-controller="Payments" asp-action="Initiate" asp-route-parentOrderId="@Model.Id" class="inline-block px-8 py-3 rounded-full bg-[#66160a] text-white text-xs font-bold hover:bg-[#821e0f]">
+                Continue to Payment
+            </a>
+        }
         <div>
             <a asp-area="Customer" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">View Order Details</a>
         </div>

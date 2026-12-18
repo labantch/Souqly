@@ -1,14 +1,21 @@
-﻿using Microsoft.AspNetCore.Authorization;
+
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Categories;
 using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Domain.Constants;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
 [Area("Admin")]
-//[Authorize(Roles = "Administrator")]
+[Authorize(Roles = AppRoles.Administrator)]
+[Route("admin/categories")]
 public class CategoriesController : Controller
 {
+    private const string IndexView = "~/Views/Areas/Admin/Views/Categories/Index.cshtml";
+    private const string CreateView = "~/Views/Areas/Admin/Views/Categories/Create.cshtml";
+    private const string EditView = "~/Views/Areas/Admin/Views/Categories/Edit.cshtml";
+
     private readonly ICategoryService _categoryService;
     private readonly IWebHostEnvironment _env;
 
@@ -18,27 +25,28 @@ public class CategoriesController : Controller
         _env = env;
     }
 
+    [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var categories = await _categoryService.GetAllAsync();
-        return View(categories);
+        return View(IndexView, categories);
     }
 
-    [HttpGet]
+    [HttpGet("create")]
     public async Task<IActionResult> Create()
     {
         await LoadParentsAsync();
-        return View(new CreateCategoryDto());
+        return View(CreateView, new CreateCategoryDto());
     }
 
-    [HttpPost]
+    [HttpPost("create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateCategoryDto dto, IFormFile? imageFile)
     {
         if (!ModelState.IsValid)
         {
             await LoadParentsAsync();
-            return View(dto);
+            return View(CreateView, dto);
         }
 
         try
@@ -55,11 +63,11 @@ public class CategoriesController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await LoadParentsAsync();
-            return View(dto);
+            return View(CreateView, dto);
         }
     }
 
-    [HttpGet]
+    [HttpGet("edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
         var category = await _categoryService.GetByIdAsync(id);
@@ -79,22 +87,21 @@ public class CategoriesController : Controller
         };
 
         await LoadParentsAsync(id);
-        return View(dto);
+        return View(EditView, dto);
     }
 
-    [HttpPost]
+    [HttpPost("edit")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(UpdateCategoryDto dto, IFormFile? imageFile)
     {
         if (!ModelState.IsValid)
         {
             await LoadParentsAsync(dto.Id);
-            return View(dto);
+            return View(EditView, dto);
         }
 
         try
         {
-            // لو رفعتي صورة جديدة تتحفظ، لو لأ يفضل المسار القديم (جاي من الـ hidden input)
             if (imageFile is { Length: > 0 })
                 dto.ImagePath = await SaveImageAsync(imageFile);
 
@@ -107,11 +114,11 @@ public class CategoriesController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await LoadParentsAsync(dto.Id);
-            return View(dto);
+            return View(EditView, dto);
         }
     }
 
-    [HttpPost]
+    [HttpPost("deactivate/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Deactivate(int id)
     {

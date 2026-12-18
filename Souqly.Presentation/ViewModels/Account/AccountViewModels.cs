@@ -11,6 +11,8 @@ internal static class Msg
     public const string TooLong = "This text is too long.|النص أطول من المسموح.";
     public const string Confirm = "Passwords do not match.|كلمتا المرور غير متطابقتين.";
     public const string PhonePattern = @"^(\+20|0)1[0125]\d{8}$";
+    public const string Password = "At least 8 characters, including a letter and a special character.|٨ أحرف على الأقل، بما في ذلك حرف ورمز خاص.";
+    public const string PasswordPattern = @"^(?=.*[A-Za-z])(?=.*[^A-Za-z0-9]).{8,}$";
 }
 
 public sealed class LoginViewModel
@@ -26,7 +28,7 @@ public sealed class RegisterViewModel
     [Required(ErrorMessage = Msg.Required), StringLength(150, ErrorMessage = Msg.TooLong)] public string FullName { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), EmailAddress(ErrorMessage = Msg.Email), StringLength(256, ErrorMessage = Msg.TooLong)] public string Email { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PhonePattern, ErrorMessage = Msg.Phone)] public string Phone { get; set; } = "";
-    [Required(ErrorMessage = Msg.Required), DataType(DataType.Password)] public string Password { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PasswordPattern, ErrorMessage = Msg.Password), DataType(DataType.Password)] public string Password { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), DataType(DataType.Password), Compare(nameof(Password), ErrorMessage = Msg.Confirm)] public string ConfirmPassword { get; set; } = "";
     public string? ReturnUrl { get; set; }
 }
@@ -40,7 +42,7 @@ public sealed class ResetPasswordViewModel
 {
     [Required(ErrorMessage = Msg.Required), EmailAddress(ErrorMessage = Msg.Email)] public string Email { get; set; } = "";
     [Required(ErrorMessage = Msg.Required)] public string Code { get; set; } = "";
-    [Required(ErrorMessage = Msg.Required), DataType(DataType.Password)] public string Password { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PasswordPattern, ErrorMessage = Msg.Password), DataType(DataType.Password)] public string Password { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), DataType(DataType.Password), Compare(nameof(Password), ErrorMessage = Msg.Confirm)] public string ConfirmPassword { get; set; } = "";
 }
 
@@ -55,7 +57,7 @@ public sealed class ProfileViewModel
 public sealed class ChangePasswordViewModel
 {
     [Required(ErrorMessage = Msg.Required), DataType(DataType.Password)] public string CurrentPassword { get; set; } = "";
-    [Required(ErrorMessage = Msg.Required), DataType(DataType.Password)] public string NewPassword { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PasswordPattern, ErrorMessage = Msg.Password), DataType(DataType.Password)] public string NewPassword { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), DataType(DataType.Password), Compare(nameof(NewPassword), ErrorMessage = Msg.Confirm)] public string ConfirmPassword { get; set; } = "";
 }
 

@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="Souqly">
+  <defs>
+    <style>
+      .word { font-family: Georgia, "Times New Roman", serif; font-size: 44px; font-weight: 700; fill: #66160a; letter-spacing: -0.5px; }
+      .accent { fill: none; stroke: #D99C8E; stroke-width: 3; stroke-linecap: round; }
+      .dot { fill: #D99C8E; }
+    </style>
+  </defs>
+  <text class="word" x="0" y="40">Souqly</text>
+  <path class="accent" d="M6 49 C 35 54, 85 54, 128 48" />
+  <circle class="dot" cx="142" cy="18" r="4" />
+  <path class="accent" d="M136 10 L142 4 L148 10" />
+</svg>
