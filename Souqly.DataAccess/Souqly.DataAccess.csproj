@@ -25,4 +25,8 @@
     <ProjectReference Include="..\Souqly.Domain\Souqly.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Migrations\" />
+  </ItemGroup>
+
 </Project>

@@ -1,13 +1,17 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.Interfaces.Services.Catalog;
+using Souqly.Domain.Constants;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
 [Area("Admin")]
-//[Authorize(Roles = "Administrator")]
+[Authorize(Roles = AppRoles.Administrator)]
+[Route("admin/reviews")]
 public class ReviewModerationController : Controller
 {
+    private const string IndexView = "~/Views/Areas/Admin/Views/Reviews/Index.cshtml";
+
     private readonly IReviewService _reviewService;
 
     public ReviewModerationController(IReviewService reviewService)
@@ -15,7 +19,7 @@ public class ReviewModerationController : Controller
         _reviewService = reviewService;
     }
 
-    [HttpGet]
+    [HttpGet("")]
     public async Task<IActionResult> Index(string? filter)
     {
         bool? isHidden = filter switch
@@ -28,10 +32,10 @@ public class ReviewModerationController : Controller
         ViewBag.Filter = filter ?? "all";
 
         var reviews = await _reviewService.GetAllReviewsAsync(isHidden);
-        return View(reviews);
+        return View(IndexView, reviews);
     }
 
-    [HttpPost]
+    [HttpPost("set-hidden")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetHidden(int reviewId, bool isHidden, string? filter)
     {

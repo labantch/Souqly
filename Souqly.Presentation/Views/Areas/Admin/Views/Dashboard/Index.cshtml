@@ -1,37 +1,210 @@
 @model dynamic
-@{ ViewData["Title"] = "Dina El-Sharkawy"; }
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Admin Console</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Dina El-Sharkawy</h1>
-</div>
+@{
+    var adminName = ViewBag.AdminDisplayName as string;
+    if (string.IsNullOrWhiteSpace(adminName))
+    {
+        adminName = L.T("Administrator", "المسؤول");
+    }
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Pending Sellers</span><div class="font-editorial text-3xl font-semibold mt-1">3</div></div>
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Pending Products</span><div class="font-editorial text-3xl font-semibold mt-1">7</div></div>
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Open Exceptions</span><div class="font-editorial text-3xl font-semibold mt-1">2</div></div>
-<div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Settlements Due</span><div class="font-editorial text-3xl font-semibold mt-1">4</div></div>
-</div>
+    ViewData["Title"] = adminName;
 
-<div class="space-y-3">
-<h2 class="font-editorial text-xl font-semibold">Catalog</h2>
+    int pendingProductsCount = ViewBag.PendingProductsCount ?? 0;
+    int pendingSellersCount = ViewBag.PendingSellersCount ?? 0;
+    int openExceptionsCount = ViewBag.OpenExceptionsCount ?? 0;
+    int settlementsDueSample = ViewBag.SampleSettlementsDue ?? 4;
 
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-<a asp-area="Admin" asp-controller="Categories" asp-action="Index"
-   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
-    Categories →
-</a>
+    const string kpiCard = "group relative flex flex-col rounded-3xl border border-[var(--border-sand)] bg-[var(--bg-surface)] p-5 sm:p-6 transition-all duration-200";
+    const string kpiInteractive = " hover:-translate-y-0.5 hover:border-[var(--accent-terracotta)] hover:shadow-[0_18px_40px_-24px_rgba(102,22,10,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-terracotta)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]";
+    const string catalogCard = "group relative flex flex-col rounded-3xl border border-[var(--border-sand)] bg-[var(--bg-surface)] p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-terracotta)] hover:shadow-[0_22px_44px_-26px_rgba(102,22,10,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-terracotta)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]";
+}
 
-<a asp-area="Admin" asp-controller="ProductModeration" asp-action="Index"
-   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
-    Product Moderation →
-</a>
+<section class="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-10">
 
-<a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index"
-   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
-    Review Moderation →
-</a>
-</div>
-</div>
+    @* Hero header *@
+    <div class="relative overflow-hidden rounded-[32px] border border-[var(--border-sand)] bg-[linear-gradient(120deg,var(--bg-rose)_0%,var(--bg-sand)_52%,var(--bg-surface)_100%)] p-6 shadow-[0_24px_60px_-40px_rgba(58,42,37,0.55)] sm:p-8">
+        <div class="pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-[var(--accent-terracotta)] opacity-[0.08] blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-[var(--brush-fill)] opacity-20 blur-3xl" aria-hidden="true"></div>
 
+        <div class="relative">
+            <span class="inline-flex items-center gap-2 rounded-full border border-[var(--border-sand)] bg-[var(--bg-surface)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-terracotta)]" aria-hidden="true"></span>
+                @L.T("Admin Console", "لوحة الإدارة")
+            </span>
+
+            <h1 class="font-editorial mt-3 text-3xl font-semibold leading-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
+                @adminName
+            </h1>
+
+            <p class="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                @L.T("Welcome back. Here is what needs your attention across Souqly today.",
+                     "مرحباً بعودتك. إليك ما يحتاج انتباهك في سوقلي اليوم.")
+            </p>
+        </div>
+    </div>
+
+    @* KPIs: three live counts, one clearly marked sample *@
+    <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4 sm:gap-4" aria-label="@L.T("Key metrics", "المؤشرات الرئيسية")">
+
+        <a asp-area="Admin" asp-controller="Sellers" asp-action="Index"
+           class="@(kpiCard + kpiInteractive)">
+            <div class="flex items-start justify-between gap-3">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    @L.T("Pending Sellers", "البائعون قيد المراجعة")
+                </span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--bg-sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-sage)]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                    @L.T("Live", "مباشر")
+                </span>
+            </div>
+            <div class="font-editorial mt-4 text-4xl font-semibold leading-none text-[var(--text-primary)]">@pendingSellersCount</div>
+            <span class="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-terracotta)]">
+                @L.T("Review applications", "مراجعة الطلبات")
+                <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+            </span>
+        </a>
+
+        <a asp-area="Admin" asp-controller="ProductModeration" asp-action="Index"
+           class="@(kpiCard + kpiInteractive)">
+            <div class="flex items-start justify-between gap-3">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    @L.T("Pending Products", "المنتجات قيد المراجعة")
+                </span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--bg-sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-sage)]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                    @L.T("Live", "مباشر")
+                </span>
+            </div>
+            <div class="font-editorial mt-4 text-4xl font-semibold leading-none text-[var(--text-primary)]">@pendingProductsCount</div>
+            <span class="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-terracotta)]">
+                @L.T("Review products", "مراجعة المنتجات")
+                <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+            </span>
+        </a>
+
+        <a href="/admin/hubs/exceptions"
+           class="@(kpiCard + kpiInteractive)">
+            <div class="flex items-start justify-between gap-3">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    @L.T("Open Exceptions", "الاستثناءات المفتوحة")
+                </span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--bg-sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-sage)]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                    @L.T("Live", "مباشر")
+                </span>
+            </div>
+            <div class="font-editorial mt-4 text-4xl font-semibold leading-none text-[var(--text-primary)]">@openExceptionsCount</div>
+            <span class="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-terracotta)]">
+                @L.T("Resolve exceptions", "معالجة الاستثناءات")
+                <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+            </span>
+        </a>
+
+        <div class="@kpiCard border-dashed">
+            <div class="flex items-start justify-between gap-3">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    @L.T("Settlements Due", "التسويات المستحقة")
+                </span>
+                <span class="inline-flex shrink-0 items-center rounded-full border border-[var(--border-sand)] bg-[var(--bg-sand)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                    @L.T("Sample", "عيّنة")
+                </span>
+            </div>
+            <div class="font-editorial mt-4 text-4xl font-semibold leading-none text-[var(--text-secondary)]">@settlementsDueSample</div>
+            <span class="mt-4 text-[11px] text-[var(--text-muted)]">
+                @L.T("Placeholder until a settlements service is wired.", "قيمة مؤقتة حتى يتم ربط خدمة التسويات.")
+            </span>
+        </div>
+    </div>
+
+    @* Catalog shortcuts *@
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text-primary)]">@L.T("Catalog", "الكتالوج")</h2>
+                <p class="mt-1 text-xs text-[var(--text-muted)]">
+                    @L.T("Manage how products and departments appear across the Souqly marketplace.",
+                         "أدر كيفية ظهور المنتجات والأقسام في سوق سوقلي.")
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index"
+               class="@catalogCard">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-sand)] text-[var(--accent-terracotta)]">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5A2.5 2.5 0 016.5 5H10l2 2h5.5A2.5 2.5 0 0120 9.5v7A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5v-9z" />
+                        </svg>
+                    </span>
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">01</span>
+                </div>
+
+                <h3 class="font-editorial mt-5 text-xl font-semibold text-[var(--text-primary)]">
+                    @L.T("Categories", "الأقسام")
+                </h3>
+                <p class="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    @L.T("Browse, create, and edit the departments that organize the Souqly catalog.",
+                         "تصفّح وأنشئ وعدّل الأقسام التي تنظّم كتالوج سوقلي.")
+                </p>
+
+                <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)]">
+                    @L.T("Open categories", "فتح الأقسام")
+                    <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+                </span>
+            </a>
+
+            <a asp-area="Admin" asp-controller="ProductModeration" asp-action="Index"
+               class="@catalogCard">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-sand)] text-[var(--accent-terracotta)]">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l7.5 3v5.2c0 4.3-3 7.6-7.5 9.3-4.5-1.7-7.5-5-7.5-9.3V6.5l7.5-3z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.2l2.1 2.1L15.2 10" />
+                        </svg>
+                    </span>
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">02</span>
+                </div>
+
+                <h3 class="font-editorial mt-5 text-xl font-semibold text-[var(--text-primary)]">
+                    @L.T("Product Moderation", "مراجعة المنتجات")
+                </h3>
+                <p class="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    @L.T("Inspect new seller submissions and approve or reject them before they go live.",
+                         "افحص منتجات البائعين الجديدة ووافق عليها أو ارفضها قبل نشرها.")
+                </p>
+
+                <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)]">
+                    @L.T("Open product moderation", "فتح مراجعة المنتجات")
+                    <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+                </span>
+            </a>
+
+            <a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index"
+               class="@catalogCard">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-sand)] bg-[var(--bg-sand)] text-[var(--accent-terracotta)]">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 6.5A2.5 2.5 0 017.5 4h9A2.5 2.5 0 0119 6.5v6A2.5 2.5 0 0116.5 15H11l-4.5 3.5V15A2.5 2.5 0 015 12.5v-6z" />
+                            <path stroke-linecap="round" d="M12 7.2l1.15 2.33 2.57.37-1.86 1.81.44 2.56L12 13.06l-2.3 1.21.44-2.56-1.86-1.81 2.57-.37L12 7.2z" />
+                        </svg>
+                    </span>
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">03</span>
+                </div>
+
+                <h3 class="font-editorial mt-5 text-xl font-semibold text-[var(--text-primary)]">
+                    @L.T("Review Moderation", "مراجعة التقييمات")
+                </h3>
+                <p class="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    @L.T("Keep customer feedback trustworthy by reviewing reported or flagged reviews.",
+                         "حافظ على مصداقية تقييمات العملاء بمراجعة التقييمات المُبلّغ عنها.")
+                </p>
+
+                <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)]">
+                    @L.T("Open review moderation", "فتح مراجعة التقييمات")
+                    <span class="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">&rarr;</span>
+                </span>
+            </a>
+        </div>
+    </div>
 </section>
