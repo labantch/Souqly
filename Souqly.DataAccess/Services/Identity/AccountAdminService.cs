@@ -46,23 +46,27 @@ public sealed class AccountAdminService(
     public async Task SetSuspendedAsync(Guid adminId, Guid userId, bool suspended, string? reason, CancellationToken ct = default)
     {
         IdentityRules.EnsureCanChangeSuspension(adminId, userId, suspended, reason);
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var user = await users.FindByIdAsync(userId.ToString()) ?? throw new KeyNotFoundException("User not found.");
-        user.IsSuspended = suspended;
-        // Changing the stamp signs the user out of existing sessions.
-        var result = await users.UpdateSecurityStampAsync(user);
-        if (!result.Succeeded)
-            throw new IdentityRuleException(string.Join(" ", result.Errors.Select(e => e.Description)));
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var user = await users.FindByIdAsync(userId.ToString()) ?? throw new KeyNotFoundException("User not found.");
+            user.IsSuspended = suspended;
+            // Changing the stamp signs the user out of existing sessions.
+            var result = await users.UpdateSecurityStampAsync(user);
+            if (!result.Succeeded)
+                throw new IdentityRuleException(string.Join(" ", result.Errors.Select(e => e.Description)));
 
-        var provider = await db.DeliveryProviders.FirstOrDefaultAsync(p => p.Name == user.FullName, ct);
-        if (provider is not null) provider.IsActive = !suspended;
-        var staff = await db.HubStaff.FirstOrDefaultAsync(s => s.UserId == userId, ct);
-        if (staff is not null) staff.IsActive = !suspended;
+            var provider = await db.DeliveryProviders.FirstOrDefaultAsync(p => p.Name == user.FullName, ct);
+            if (provider is not null) provider.IsActive = !suspended;
+            var staff = await db.HubStaff.FirstOrDefaultAsync(s => s.UserId == userId, ct);
+            if (staff is not null) staff.IsActive = !suspended;
 
-        await audit.AddAsync(adminId, suspended ? "UserSuspended" : "UserReactivated", "ApplicationUser",
-            userId.ToString(), reason, cancellationToken: ct);
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            await audit.AddAsync(adminId, suspended ? "UserSuspended" : "UserReactivated", "ApplicationUser",
+                userId.ToString(), reason, cancellationToken: ct);
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        });
     }
 
     public async Task<IReadOnlyList<HubOptionDto>> GetActiveHubsAsync(CancellationToken ct = default) =>
@@ -80,13 +84,17 @@ public sealed class AccountAdminService(
 
         if (request.Role == AppRoles.DeliveryProvider)
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            await CreateUserAsync(user, request.Password);
-            Check(await users.AddToRoleAsync(user, AppRoles.DeliveryProvider));
-            db.DeliveryProviders.Add(new DeliveryProvider { Name = user.FullName });
-            await audit.AddAsync(adminId, "DeliveryProviderCreated", "ApplicationUser", user.Id.ToString(), cancellationToken: ct);
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            var strategy = db.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await db.Database.BeginTransactionAsync(ct);
+                await CreateUserAsync(user, request.Password);
+                Check(await users.AddToRoleAsync(user, AppRoles.DeliveryProvider));
+                db.DeliveryProviders.Add(new DeliveryProvider { Name = user.FullName });
+                await audit.AddAsync(adminId, "DeliveryProviderCreated", "ApplicationUser", user.Id.ToString(), cancellationToken: ct);
+                await db.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+            });
             return;
         }
 

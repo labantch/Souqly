@@ -13,9 +13,13 @@ internal static class TransactionHelper
             return;
         }
 
-        await using var transaction = await context.Database.BeginTransactionAsync();
-        await action();
-        await transaction.CommitAsync();
+        var strategy = context.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            await action();
+            await transaction.CommitAsync();
+        });
     }
 
     public static async Task<TResult> ExecuteInTransactionAsync<TResult>(SouqlyDbContext context, Func<Task<TResult>> action)
@@ -23,9 +27,13 @@ internal static class TransactionHelper
         if (!context.Database.IsRelational())
             return await action();
 
-        await using var transaction = await context.Database.BeginTransactionAsync();
-        var result = await action();
-        await transaction.CommitAsync();
-        return result;
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            var result = await action();
+            await transaction.CommitAsync();
+            return result;
+        });
     }
 }

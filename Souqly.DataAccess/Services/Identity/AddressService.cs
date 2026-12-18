@@ -41,37 +41,41 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
         if (gov is null)
             throw new IdentityRuleException("Unknown governorate.|محافظة غير معروفة.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var all = await db.Addresses.Where(a => a.UserId == userId).ToListAsync(ct);
-        Address address;
-        if (input.Id == 0)
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
         {
-            address = new Address { UserId = userId };
-            db.Addresses.Add(address);
-        }
-        else
-        {
-            address = all.FirstOrDefault(a => a.Id == input.Id) ?? throw new KeyNotFoundException("Address not found.");
-        }
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var all = await db.Addresses.Where(a => a.UserId == userId).ToListAsync(ct);
+            Address address;
+            if (input.Id == 0)
+            {
+                address = new Address { UserId = userId };
+                db.Addresses.Add(address);
+            }
+            else
+            {
+                address = all.FirstOrDefault(a => a.Id == input.Id) ?? throw new KeyNotFoundException("Address not found.");
+            }
 
-        address.Governorate = gov?.Name;
-        address.City = input.City.Trim();
-        address.Street = input.Street.Trim();
-        address.BuildingNumber = input.Building.Trim();
-        address.PhoneNumber = input.Phone?.Trim();
+            address.Governorate = gov?.Name;
+            address.City = input.City.Trim();
+            address.Street = input.Street.Trim();
+            address.BuildingNumber = input.Building.Trim();
+            address.PhoneNumber = input.Phone?.Trim();
 
-        var others = all.Where(a => a != address).ToList();
-        var makeDefault = IdentityRules.ShouldBeDefault(input.IsDefault, others.Any(a => a.IsDefault));
-        if (makeDefault)
-        {
-            // Clear the old default first so the unique index is never violated.
-            foreach (var other in others) other.IsDefault = false;
-            address.IsDefault = false;
+            var others = all.Where(a => a != address).ToList();
+            var makeDefault = IdentityRules.ShouldBeDefault(input.IsDefault, others.Any(a => a.IsDefault));
+            if (makeDefault)
+            {
+                // Clear the old default first so the unique index is never violated.
+                foreach (var other in others) other.IsDefault = false;
+                address.IsDefault = false;
+                await db.SaveChangesAsync(ct);
+            }
+            address.IsDefault = makeDefault;
             await db.SaveChangesAsync(ct);
-        }
-        address.IsDefault = makeDefault;
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            await transaction.CommitAsync(ct);
+        });
     }
 
     public async Task SetDefaultAsync(Guid userId, int addressId, CancellationToken ct = default)
@@ -82,20 +86,24 @@ public sealed class AddressService(SouqlyDbContext db) : IAddressService
 
     public async Task DeleteAsync(Guid userId, int addressId, CancellationToken ct = default)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var address = await db.Addresses.FirstOrDefaultAsync(a => a.Id == addressId && a.UserId == userId, ct)
-            ?? throw new KeyNotFoundException("Address not found.");
-        db.Addresses.Remove(address);
-        await db.SaveChangesAsync(ct);
-        if (address.IsDefault)
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
         {
-            var next = await db.Addresses.Where(a => a.UserId == userId).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
-            if (next is not null)
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var address = await db.Addresses.FirstOrDefaultAsync(a => a.Id == addressId && a.UserId == userId, ct)
+                ?? throw new KeyNotFoundException("Address not found.");
+            db.Addresses.Remove(address);
+            await db.SaveChangesAsync(ct);
+            if (address.IsDefault)
             {
-                next.IsDefault = true;
-                await db.SaveChangesAsync(ct);
+                var next = await db.Addresses.Where(a => a.UserId == userId).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
+                if (next is not null)
+                {
+                    next.IsDefault = true;
+                    await db.SaveChangesAsync(ct);
+                }
             }
-        }
-        await transaction.CommitAsync(ct);
+            await transaction.CommitAsync(ct);
+        });
     }
 }

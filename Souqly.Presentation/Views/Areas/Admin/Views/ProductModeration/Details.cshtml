@@ -19,7 +19,7 @@
             <a asp-controller="ProductModeration"
                asp-action="Index"
                class="text-xs underline">
-                ← Back to Pending Queue
+                ← Back to Products
             </a>
 
             <h1 class="font-editorial text-3xl font-semibold mt-1">
@@ -160,6 +160,7 @@
                 <!-- Reject -->
                 <form asp-controller="ProductModeration"
                       asp-action="Reject"
+                      asp-route-id="@Model.Id"
                       method="post"
                       class="flex flex-wrap gap-2 items-center"
                       onsubmit="return confirm('Are you sure you want to reject this product?');">
@@ -187,6 +188,7 @@
             {
                 <form asp-controller="ProductModeration"
                       asp-action="SetHidden"
+                      asp-route-id="@Model.Id"
                       method="post"
                       class="inline"
                       onsubmit="return confirm('Are you sure you want to hide this product from the catalog?');">
@@ -208,6 +210,7 @@
             {
                 <form asp-controller="ProductModeration"
                       asp-action="SetHidden"
+                      asp-route-id="@Model.Id"
                       method="post"
                       class="inline"
                       onsubmit="return confirm('Are you sure you want to restore this product to the catalog?');">
@@ -278,7 +281,7 @@
 
                         <input type="hidden" name="reviewId" value="@rev.Id" />
                         <input type="hidden" name="productId" value="@Model.Id" />
-                        <input type="hidden" name="isHidden" value="@(!rev.IsHidden)" />
+                        <input type="hidden" name="isHidden" value="@(rev.IsHidden ? "false" : "true")" />
 
                         <button type="submit"
                                 class="px-3 py-1.5 rounded-lg border border-[var(--border-sand)] font-semibold">
