@@ -75,8 +75,7 @@ public sealed class HubConfigurationService(
         if (await db.Hubs.AnyAsync(hub => hub.Code == code && hub.Id != request.Id, cancellationToken))
             throw new InvalidOperationException("A hub with this code already exists.");
 
-        var hubId = 0;
-        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
+        return await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
         {
             Hub hub;
             if (request.Id == 0)
@@ -106,9 +105,8 @@ public sealed class HubConfigurationService(
             await db.SaveChangesAsync(cancellationToken);
             await audit.AddAsync(adminUserId, "HubConfigurationUpdated", "Hub", hub.Id.ToString(), $"Hub {hub.Code} configuration saved.", cancellationToken: cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
-            hubId = hub.Id;
+            return hub.Id;
         }, cancellationToken);
-        return hubId;
     }
 
     public async Task SaveTransitAsync(Guid adminUserId, HubTransitDto request, CancellationToken cancellationToken = default)
