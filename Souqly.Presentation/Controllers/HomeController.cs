@@ -1,3 +1,4 @@
+
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Catalog;
@@ -23,12 +24,13 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var featuredProducts = await _catalogDiscoveryService.SearchProductsAsync(new ProductFilterDto
-        {
-            Page = 1,
-            PageSize = 8,
-            SortBy = "newest"
-        });
+        var featuredProducts = await _catalogDiscoveryService.SearchProductsAsync(
+            new ProductFilterDto
+            {
+                Page = 1,
+                PageSize = 8,
+                SortBy = "newest"
+            });
 
         var storefronts = (await _storefrontRepository.GetAllAsync())
             .Where(s => !s.IsDeleted && s.Status == "Approved")
@@ -41,9 +43,10 @@ public class HomeController : Controller
                 Bio = s.DescriptionEn ?? s.DescriptionAr ?? string.Empty,
                 Img = s.LogoPath ?? s.BannerPath ?? string.Empty
             })
-            .ToList<dynamic>();
+            .ToList();
 
         ViewBag.FeaturedStores = storefronts;
+
         return View(featuredProducts.Items);
     }
 
@@ -52,9 +55,15 @@ public class HomeController : Controller
         return View();
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    [ResponseCache(
+        Duration = 0,
+        Location = ResponseCacheLocation.None,
+        NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(new ErrorViewModel
+        {
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        });
     }
 }

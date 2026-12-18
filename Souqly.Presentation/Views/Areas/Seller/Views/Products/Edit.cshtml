@@ -1,4 +1,4 @@
-﻿@model Souqly.Business.DTOs.Products.UpdateProductDto
+@model Souqly.Business.DTOs.Products.UpdateProductDto
 
 @{
     ViewData["Title"] = "Edit Product";
@@ -6,8 +6,9 @@
     var categories = ViewBag.Categories as IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
                      ?? Enumerable.Empty<Souqly.Business.DTOs.Categories.CategoryDto>();
 
-    var existingImages = ViewBag.ExistingImages as List<string> ?? new List<string>();
-    var currentStatus = ViewBag.CurrentStatus?.ToString() ?? "";
+    var existingImages = (ViewBag.ExistingImages as IEnumerable<Souqly.Business.DTOs.Products.ProductImageDto>)?.ToList()
+                     ?? new List<Souqly.Business.DTOs.Products.ProductImageDto>();
+    string currentStatus = ViewBag.CurrentStatus?.ToString() ?? "";
     var rejectReason = ViewBag.RejectReason as string;
 }
 
@@ -29,7 +30,7 @@
         </div>
     }
 
-    <form asp-controller="Products" asp-action="Edit" method="post" enctype="multipart/form-data"
+    <form asp-area="Seller" asp-controller="Products" asp-action="Edit" method="post" enctype="multipart/form-data"
           class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
 
         @Html.AntiForgeryToken()
@@ -116,13 +117,19 @@
         @if (existingImages.Any())
         {
             <div>
-                <span class="block text-xs font-semibold mb-1">Current Images</span>
+                <span class="block text-xs font-semibold mb-1">Current Images (tick to remove)</span>
 
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-3">
                     @foreach (var img in existingImages)
                     {
-                        <img src="@img" alt="Product image"
-                             class="w-16 h-16 rounded-xl object-cover border border-[var(--border-sand)]" />
+                        <label class="flex flex-col items-center gap-1 text-[10px] cursor-pointer">
+                            <img src="@img.Path" alt="Product image"
+                                 class="w-16 h-16 rounded-xl object-cover border border-[var(--border-sand)]" />
+                            <span class="flex items-center gap-1 text-red-600">
+                                <input type="checkbox" name="RemovedImageIds" value="@img.Id" />
+                                Remove
+                            </span>
+                        </label>
                     }
                 </div>
             </div>
@@ -151,14 +158,10 @@
                 Save Changes
             </button>
 
-            <a asp-controller="Products" asp-action="Index" class="px-4 py-2.5 text-xs underline">
+            <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-4 py-2.5 text-xs underline">
                 Cancel
             </a>
         </div>
 
     </form>
 </section>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

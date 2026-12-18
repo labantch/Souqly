@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.Interfaces.Services.Catalog;
@@ -13,6 +14,7 @@ public class ProductModerationController : Controller
 {
     private const string IndexView = "~/Views/Areas/Admin/Views/Products/Index.cshtml";
     private const string DetailsView = "~/Views/Areas/Admin/Views/Products/Details.cshtml";
+
     private readonly IProductService _productService;
     private readonly IReviewService _reviewService;
 
@@ -95,7 +97,9 @@ public class ProductModerationController : Controller
         try
         {
             await _productService.SetHiddenAsync(id, adminId, isHidden);
-            TempData["SuccessMessage"] = isHidden ? "Product hidden from catalog." : "Product restored to catalog.";
+            TempData["SuccessMessage"] = isHidden
+                ? "Product hidden from catalog."
+                : "Product restored to catalog.";
         }
         catch (Exception ex)
         {

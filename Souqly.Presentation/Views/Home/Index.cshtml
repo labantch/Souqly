@@ -1,4 +1,3 @@
-﻿
 @model IEnumerable<Souqly.Business.DTOs.Catalog.ProductCardDto>
 @{
     ViewData["Title"] = "Home";
@@ -105,14 +104,14 @@
 </div>
 @if (!hasItems)
 {
-    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Shop") })
+    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Catalog") })
 }
 else
 {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-        @foreach (dynamic item in list)
+        @foreach (var item in list)
         {
-            @await Html.PartialAsync("_ProductCard", (object)item)
+            @await Html.PartialAsync("_ProductCard", item)
         }
     </div>
 }
@@ -242,7 +241,7 @@ else
 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 <div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
 <div class="w-14 h-14 rounded-full border-2 border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] font-editorial text-2xl font-bold flex items-center justify-center mb-4">1</div>
-<h3 class="font-editorial text-2xl font-semibold mb-2">Browse & discover</h3>
+<h3 class="font-editorial text-2xl font-semibold mb-2">Browse &amp; discover</h3>
 <p class="text-sm text-[var(--text-secondary)] max-w-xs">Explore authentic pieces filtered by craft, city, or independent studio.</p>
 </div>
 <div class="flex flex-col items-center text-center p-6 rounded-3xl bg-[var(--bg-surface)]/85 border border-[var(--border-sand)]">
@@ -264,7 +263,7 @@ else
 <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80" alt="Studio" class="absolute inset-0 w-full h-full object-cover" />
 <div class="absolute inset-0 bg-[#2D1E1A]/75"></div>
 <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-[#FFFDFA] space-y-5">
-<span class="inline-block px-4 py-1 rounded-full bg-[#EAD2CA]/25 border border-[#EAD2CA]/40 text-[#EAD2CA] text-xs font-medium tracking-wider uppercase">For Egyptian Makers & Studios</span>
+<span class="inline-block px-4 py-1 rounded-full bg-[#EAD2CA]/25 border border-[#EAD2CA]/40 text-[#EAD2CA] text-xs font-medium tracking-wider uppercase">For Egyptian Makers &amp; Studios</span>
 <h2 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">Turn your craft into a business</h2>
 <p class="text-sm sm:text-base text-[#E7DCD0] max-w-xl mx-auto">Open your digital storefront in minutes with your shop photo, assistive AI listing tools, central hub quality checks, and nationwide delivery.</p>
 <div class="pt-2">
@@ -272,4 +271,3 @@ else
 </div>
 </div>
 </section>
-

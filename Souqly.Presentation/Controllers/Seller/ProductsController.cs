@@ -8,7 +8,9 @@ using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Seller;
 
-[Authorize(Roles = "Seller")]
+[Area("Seller")]
+
+//[Authorize(Roles = "Seller")]
 public class ProductsController : Controller
 {
     private const string IndexView = "~/Views/Product/Index.cshtml";
@@ -153,7 +155,7 @@ public class ProductsController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.ExistingImages = existing.ImagePaths;
+            ViewBag.ExistingImages = existing.Images;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 
@@ -173,7 +175,7 @@ public class ProductsController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
 
-            ViewBag.ExistingImages = existing.ImagePaths;
+            ViewBag.ExistingImages = existing.Images;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 

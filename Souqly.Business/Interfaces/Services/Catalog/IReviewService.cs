@@ -4,6 +4,7 @@ namespace Souqly.Business.Interfaces.Services.Catalog;
 
 public interface IReviewService
 {
+    Task<IEnumerable<ReviewDto>> GetAllReviewsAsync(bool? isHidden = null);
     Task<IEnumerable<ReviewDto>> GetProductReviewsAsync(int productId, bool includeHidden = false);
 
     Task<int> CreateAsync(CreateReviewDto dto, string webRootPath);

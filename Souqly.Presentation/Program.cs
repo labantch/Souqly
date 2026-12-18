@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 
 using Souqly.Business.Interfaces.Gateways;
@@ -14,31 +15,26 @@ using Souqly.Business.Interfaces.Services.Fulfillment;
 using Souqly.Business.Interfaces.Services.Hubs;
 using Souqly.Business.Interfaces.Services.Identity;
 using Souqly.Business.Interfaces.Services.Platform;
-
 using Souqly.Business.Services.Catalog;
 using Souqly.Business.Services.Cart___Orders;
-using Souqly.Business.Services.Fulfillment;
-
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Services.Identity;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
+using Souqly.DataAccess.Services;
 using Souqly.DataAccess.Services.Hubs;
 using Souqly.DataAccess.Services.Platform;
 using Souqly.DataAccess.Services;
-using Souqly.DataAccess.Services.Payments;
 
 using Souqly.Presentation.Localization;
+using Souqly.DataAccess.Services.Payments;
+using Souqly.Business.Services.Fulfillment;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Presentation setup
-builder.Services.AddControllersWithViews()
-    .AddDataAnnotationsLocalization(o =>
-        o.DataAnnotationLocalizerProvider = (_, _) => new PipeStringLocalizer());
-
-// Database
+// Existing presentation setup
+builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<SouqlyDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
@@ -56,17 +52,13 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 // Catalog services
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 
 // Cart and order repositories
 builder.Services.AddScoped<ICartRepository, CartRepository>();
-builder.Services.AddScoped<IOrderRepository, OrderRepository>();
-builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
-builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
-
-// Cart and order services
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();

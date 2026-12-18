@@ -1,39 +1,92 @@
-@model IEnumerable<dynamic>
-@{
-    ViewData["Title"] = "My Catalog";
-    var list = Model ?? Enumerable.Empty<dynamic>();
-    var hasItems = list.Any();
-}
-<section class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
-<div>
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">My Catalog</h1>
-</div>
-<a asp-area="Seller" asp-controller="Products" asp-action="Create" class="px-5 py-2.5 rounded-full bg-[#66160a] text-white text-xs font-bold">+ New Product</a>
-</div>
+@model IEnumerable<Souqly.Business.DTOs.Products.ProductDto>
 
-@if (!hasItems)
-{
-    @await Html.PartialAsync("_EmptyState", new { Title = "No products yet", Message = "Create your first listing to start selling.", CtaText = "+ New Product", CtaUrl = Url.Action("Create", "Products", new { area = "Seller" }) })
+@{
+    ViewData["Title"] = "My Products";
 }
-else
-{
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    @foreach (dynamic p in list)
+
+<section class="py-10 max-w-6xl mx-auto px-4 space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="font-editorial text-3xl font-semibold">My Products</h1>
+            <p class="text-xs text-[var(--text-muted)]">Manage your products, preparation days, and approval status.</p>
+        </div>
+        <a asp-area="Seller" asp-controller="Products" asp-action="Create"
+           class="px-4 py-2.5 rounded-xl bg-black text-white text-xs font-semibold">
+            + Add Product
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
     {
-        var title = (string)(p.TitleEn ?? p.Title ?? "Product");
-        var price = p.Price ?? 0;
-        var img = (string)(p.Image ?? "");
-        <div class="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-2 text-xs">
-            @if (!string.IsNullOrEmpty(img))
-            {
-                <img src="@img" alt="" class="w-full h-40 object-cover rounded-2xl" />
-            }
-            <strong class="text-sm">@title</strong>
-            <span class="text-[var(--accent-terracotta)] font-bold block">@price EGP</span>
+        <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs">
+            @TempData["SuccessMessage"]
         </div>
     }
-    </div>
-}
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new
+        {
+            Title = "No products yet",
+            Message = "Create your first product to start selling on Souqly.",
+            CtaText = "+ Add Product",
+            CtaUrl = Url.Action("Create", "Products", new { area = "Seller" })
+        })
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var p in Model)
+            {
+                <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex items-center gap-4">
+                        <img src="@(p.ImagePaths?.FirstOrDefault() ?? "/images/placeholder.png")"
+                             alt="Product"
+                             class="w-16 h-16 rounded-xl object-cover border border-[var(--border-sand)]" />
+                        <div>
+                            <strong class="text-sm block">@(p.NameEn ?? p.NameAr)</strong>
+                            @if (!string.IsNullOrEmpty(p.NameAr))
+                            {
+                                <span class="text-[11px] text-[var(--text-muted)] block" dir="rtl">@p.NameAr</span>
+                            }
+                            <span class="text-[11px] text-[var(--text-muted)]">
+                                Price: <strong>@p.Price.ToString("0.00") EGP</strong> |
+                                Stock: <strong>@p.Stock</strong> |
+                                @p.FulfillmentType (@p.PrepDays d)
+                            </span>
+                            @if (!string.IsNullOrEmpty(p.RejectReason))
+                            {
+                                <p class="text-red-600 text-[11px] mt-1">Reject Reason: @p.RejectReason</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        @await Html.PartialAsync("_StatusBadge", p.Status.ToString())
+
+                        <a asp-area="Seller" asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id" class="underline font-semibold">
+                            Edit
+                        </a>
+
+                        @if (p.Status is Souqly.Domain.Enums.ProductStatus.Draft or Souqly.Domain.Enums.ProductStatus.Rejected)
+                        {
+                            <form asp-area="Seller" asp-controller="Products" asp-action="SubmitForApproval" asp-route-id="@p.Id" method="post" class="inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="px-3 py-1.5 rounded-lg border border-[var(--border-sand)] font-semibold">
+                                    Submit for Approval
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </section>

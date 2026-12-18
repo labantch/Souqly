@@ -1,14 +1,14 @@
-
 @model Souqly.Business.DTOs.Catalog.PagedResultDto<Souqly.Business.DTOs.Catalog.ProductCardDto>
 
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = ViewData["CategoryName"] as string ?? "Category";
 
     var list = Model?.Items ?? new List<Souqly.Business.DTOs.Catalog.ProductCardDto>();
-
     var hasItems = list.Any();
-
-    var catName = ViewData["CategoryName"] as string ?? "Ceramics & Pottery";
+    var catName = ViewData["CategoryName"] as string ?? "";
+    var currentPage = Model?.Page > 0 ? Model.Page : 1;
+    var totalPages = Model?.TotalPages > 0 ? Model.TotalPages : 1;
+    var categoryId = ViewBag.CategoryId;
 }
 
 <section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
@@ -36,13 +36,51 @@
     else
     {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-
             @foreach (var item in list)
             {
                 @await Html.PartialAsync("_ProductCard", item)
             }
-
         </div>
+
+        @if (totalPages > 1)
+        {
+            <nav class="flex flex-wrap items-center justify-center gap-2 pt-8 text-xs" aria-label="Category pagination">
+
+                @if (currentPage > 1)
+                {
+                    <a asp-controller="Catalog" asp-action="Category"
+                       asp-route-id="@categoryId" asp-route-page="@(currentPage - 1)"
+                       class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
+                        ← Previous
+                    </a>
+                }
+
+                @for (var p = 1; p <= totalPages; p++)
+                {
+                    if (p == currentPage)
+                    {
+                        <span class="min-w-[36px] h-9 px-3 rounded-full bg-[#66160a] text-white font-bold flex items-center justify-center">@p</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Catalog" asp-action="Category"
+                           asp-route-id="@categoryId" asp-route-page="@p"
+                           class="min-w-[36px] h-9 px-3 rounded-full border border-[var(--border-sand)] font-bold flex items-center justify-center hover:bg-[var(--bg-sand)]">
+                            @p
+                        </a>
+                    }
+                }
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-controller="Catalog" asp-action="Category"
+                       asp-route-id="@categoryId" asp-route-page="@(currentPage + 1)"
+                       class="px-4 py-2 rounded-full border border-[var(--border-sand)] font-semibold hover:bg-[var(--bg-sand)]">
+                        Next →
+                    </a>
+                }
+            </nav>
+        }
     }
 
 </section>

@@ -1,22 +1,33 @@
-﻿@model Souqly.Business.DTOs.Catalog.ProductCardDto
+
+@model Souqly.Business.DTOs.Catalog.ProductCardDto
 
 @if (Model != null)
 {
     var id = Model.Id;
-    var title = !string.IsNullOrWhiteSpace(Model.NameEn)
-        ? Model.NameEn
-        : Model.NameAr ?? "Product";
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+    var title = (isArabic ? Model.NameAr : Model.NameEn)
+        ?? Model.NameEn
+        ?? Model.NameAr
+        ?? "Product";
+
+    var store = (isArabic ? Model.StorefrontNameAr : Model.StorefrontNameEn)
+        ?? Model.StorefrontNameEn
+        ?? Model.StorefrontNameAr;
 
     var price = Model.Price;
     var img = Model.MainImagePath;
+    var prep = Model.PrepDays;
 
     <article class="product-card group w-full h-full flex flex-col rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+
         <div class="relative aspect-[4/5] overflow-hidden bg-[var(--bg-sand)]">
             <a asp-controller="Catalog"
                asp-action="ProductDetails"
                asp-route-id="@id"
                class="block w-full h-full"
                aria-label="@title">
+
                 @if (!string.IsNullOrWhiteSpace(img))
                 {
                     <img src="@img"
@@ -32,30 +43,58 @@
                 }
             </a>
 
+            @if (prep > 0)
+            {
+                <span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-[#2B1D19]/75 text-[#FFFDFA] text-[10px]">
+                    @prep d prep
+                </span>
+            }
+
             <div class="absolute inset-x-4 bottom-4 opacity-100 sm:opacity-0 sm:translate-y-3 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300">
                 <form asp-controller="Cart" asp-action="Add" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="productId" value="@id" />
+
                     <button type="submit"
                             class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#66160a] hover:bg-[#821e0f] text-white text-sm font-semibold shadow-lg shadow-[#66160a]/20 transition-colors">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                             xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M6 7h12l1 13H5L6 7Z"
+                                  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                            <path d="M9 7V5a3 3 0 1 1 6 0v2"
+                                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+
                         <span>Add to cart</span>
                     </button>
                 </form>
             </div>
         </div>
 
-        <div class="p-5 flex flex-col items-center text-center gap-2">
+        <div class="p-5 flex flex-col items-center text-center gap-2 flex-1">
+
+            @if (!string.IsNullOrWhiteSpace(store))
+            {
+                <span class="text-xs text-[var(--text-secondary)]">
+                    @store
+                </span>
+            }
+
             <a asp-controller="Catalog"
                asp-action="ProductDetails"
                asp-route-id="@id"
-               class="font-editorial text-[1.8rem] leading-[1.1] font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] transition-colors">
-                <span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">@title</span>
+               class="font-editorial text-xl leading-tight font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] transition-colors">
+
+                <span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                    @title
+                </span>
             </a>
 
-            <p class="text-base font-semibold text-[var(--accent-terracotta)]">
+            <p class="text-base font-semibold text-[var(--accent-terracotta)] mt-auto">
                 @price.ToString("0.00") EGP
             </p>
+
         </div>
     </article>
 }

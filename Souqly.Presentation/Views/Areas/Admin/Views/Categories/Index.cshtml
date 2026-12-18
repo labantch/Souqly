@@ -9,7 +9,7 @@
     <div class="flex justify-between items-center">
         <h1 class="font-editorial text-3xl font-semibold">Categories</h1>
 
-        <a asp-action="Create"
+        <a asp-area="Admin" asp-controller="Categories" asp-action="Create"
            class="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold">
             + Add Category
         </a>
@@ -20,7 +20,9 @@
         @await Html.PartialAsync("_EmptyState", new
         {
             Title = "No categories yet",
-            Message = "Add your first category to get started."
+            Message = "Add your first category to get started.",
+            CtaText = default(string),
+            CtaUrl = default(string)
         })
     }
     else
@@ -38,16 +40,14 @@
 
                     @await Html.PartialAsync("_StatusBadge", c.IsActive ? "Active" : "Inactive")
 
-                    <a asp-action="Edit"
-                       asp-route-id="@c.Id"
+                    <a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@c.Id"
                        class="underline">
                         Edit
                     </a>
 
                     @if (c.IsActive)
                     {
-                        <form asp-action="Deactivate"
-                              asp-route-id="@c.Id"
+                        <form asp-area="Admin" asp-controller="Categories" asp-action="Deactivate" asp-route-id="@c.Id"
                               method="post"
                               onsubmit="return confirm('Are you sure you want to deactivate this category?');">
 

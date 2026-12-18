@@ -13,4 +13,25 @@
 <div class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)]"><span class="text-[var(--text-muted)] text-[10px] uppercase">Settlements Due</span><div class="font-editorial text-3xl font-semibold mt-1">4</div></div>
 </div>
 
+<div class="space-y-3">
+<h2 class="font-editorial text-xl font-semibold">Catalog</h2>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+<a asp-area="Admin" asp-controller="Categories" asp-action="Index"
+   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
+    Categories →
+</a>
+
+<a asp-area="Admin" asp-controller="ProductModeration" asp-action="Index"
+   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
+    Product Moderation →
+</a>
+
+<a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index"
+   class="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] hover:bg-[var(--bg-sand)] font-semibold">
+    Review Moderation →
+</a>
+</div>
+</div>
+
 </section>

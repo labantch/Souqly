@@ -1,19 +1,22 @@
 ﻿@model Souqly.Business.DTOs.Categories.UpdateCategoryDto
+@using Souqly.Business.DTOs.Categories
 
 @{
     ViewData["Title"] = "Edit Category";
-    var parents = (List<Souqly.Business.DTOs.Categories.CategoryDto>)ViewBag.Parents;
+    var parents = ViewBag.Parents as IEnumerable<CategoryDto> ?? Enumerable.Empty<CategoryDto>();
 }
 
 <section class="py-10 max-w-2xl mx-auto px-4 space-y-4">
     <h1 class="font-editorial text-3xl font-semibold">Edit Category</h1>
 
-    <form asp-action="Edit" method="post"
+    <form asp-area="Admin" asp-controller="Categories" asp-action="Edit" method="post"
+          enctype="multipart/form-data"
           class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
 
         @Html.AntiForgeryToken()
 
         <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ImagePath" />
 
         <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
 
@@ -41,8 +44,19 @@
         </div>
 
         <div>
-            <label asp-for="ImagePath" class="block text-xs font-semibold mb-1">Image Path</label>
-            <input asp-for="ImagePath" class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+            <label class="block text-xs font-semibold mb-1">Image</label>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="Current image"
+                     class="w-24 h-24 object-cover rounded-xl border border-[var(--border-sand)] mb-2" />
+                <p class="text-[10px] text-[var(--text-muted)] mb-2">
+                    Choose a new file only if you want to replace the current image.
+                </p>
+            }
+
+            <input type="file" name="imageFile" accept="image/*"
+                   class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
         </div>
 
         <div>
@@ -57,7 +71,7 @@
 
         <div class="flex gap-3 pt-2">
             <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs font-semibold">Save</button>
-            <a asp-action="Index" class="px-4 py-2 text-xs underline">Cancel</a>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="px-4 py-2 text-xs underline">Cancel</a>
         </div>
     </form>
 </section>

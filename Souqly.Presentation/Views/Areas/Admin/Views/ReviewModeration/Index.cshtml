@@ -1,0 +1,89 @@
+﻿@model IEnumerable<Souqly.Business.DTOs.Reviews.ReviewDto>
+
+@{
+    ViewData["Title"] = "Review Moderation";
+    var filter = ViewBag.Filter as string ?? "all";
+}
+
+<section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
+
+    <div>
+        <h1 class="font-editorial text-3xl font-semibold">Review Moderation</h1>
+        <p class="text-xs text-[var(--text-muted)]">Hide inappropriate reviews or restore them.</p>
+    </div>
+
+    <div class="flex gap-2 text-xs">
+        <a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index" asp-route-filter="all"
+           class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] @(filter == "all" ? "bg-black text-white" : "")">All</a>
+        <a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index" asp-route-filter="visible"
+           class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] @(filter == "visible" ? "bg-black text-white" : "")">Visible</a>
+        <a asp-area="Admin" asp-controller="ReviewModeration" asp-action="Index" asp-route-filter="hidden"
+           class="px-3 py-1.5 rounded-full border border-[var(--border-sand)] @(filter == "hidden" ? "bg-black text-white" : "")">Hidden</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="text-xs text-[var(--text-muted)]">No reviews found.</p>
+    }
+    else
+    {
+        foreach (var rev in Model)
+        {
+            <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex flex-wrap justify-between items-start gap-4">
+
+                <div class="space-y-1">
+                    <div>
+                        <strong>★ @rev.Rating / 5</strong>
+                        <span class="text-[var(--text-muted)]">
+                            · @rev.CreatedAt.ToString("yyyy-MM-dd") ·
+                            <a asp-controller="ProductModeration" asp-action="Details" asp-route-id="@rev.ProductId" class="underline">Product #@rev.ProductId</a>
+                        </span>
+
+                        @if (rev.IsHidden)
+                        {
+                            <span class="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Hidden</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(rev.Comment))
+                    {
+                        <p class="text-[var(--text-secondary)]">@rev.Comment</p>
+                    }
+
+                    @if (rev.ImagePaths.Count > 0)
+                    {
+                        <div class="flex gap-2 pt-1">
+                            @foreach (var img in rev.ImagePaths)
+                            {
+                                <img src="@img" alt="Review photo" class="w-14 h-14 rounded-xl object-cover border border-[var(--border-sand)]" />
+                            }
+                        </div>
+                    }
+                </div>
+
+                <form asp-area="Admin" asp-controller="ReviewModeration" asp-action="SetHidden" method="post"
+                      onsubmit="return confirm('Are you sure you want to change this review visibility?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="reviewId" value="@rev.Id" />
+                    <input type="hidden" name="isHidden" value="@((!rev.IsHidden).ToString().ToLower())" />
+                    <input type="hidden" name="filter" value="@filter" />
+
+                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-[var(--border-sand)] font-semibold">
+                        @(rev.IsHidden ? "Unhide Review" : "Hide Review")
+                    </button>
+                </form>
+            </div>
+        }
+    }
+
+</section>
