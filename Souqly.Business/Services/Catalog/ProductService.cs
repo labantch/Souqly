@@ -515,6 +515,10 @@ public class ProductService : IProductService
                 .OrderBy(i => i.SortOrder)
                 .Select(i => i.Path)
                 .ToList(),
+            Images = p.ProductImages
+                .OrderBy(i => i.SortOrder)
+                .Select(i => new ProductImageDto { Id = i.Id, Path = i.Path })
+                .ToList(),
             Attributes = p.ProductAttributes
                 .Select(a => new ProductAttributeInputDto
                 {

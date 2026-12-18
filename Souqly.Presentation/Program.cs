@@ -1,23 +1,29 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
 using Souqly.Business.Interfaces.Services.Catalog;
 using Souqly.Business.Interfaces.Services.Hubs;
 using Souqly.Business.Interfaces.Services.Platform;
-using Souqly.Business.Services.Catalog;
 using Souqly.Business.Services.Cart___Orders;
+using Souqly.Business.Services.Catalog;
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Entities.Identity;
 using Souqly.DataAccess.Hubs;
 using Souqly.DataAccess.Repositories;
+using Souqly.DataAccess.Services;
 using Souqly.DataAccess.Services.Hubs;
 using Souqly.DataAccess.Services.Platform;
-using Souqly.DataAccess.Services;
-
+ 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<RazorViewEngineOptions>(options =>
+{
+    options.AreaViewLocationFormats.Add("/Views/Areas/{2}/Views/{1}/{0}.cshtml");
+    options.AreaViewLocationFormats.Add("/Views/Areas/{2}/Views/Shared/{0}.cshtml");
+});
 // Existing presentation setup
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<SouqlyDbContext>(options =>
@@ -31,9 +37,13 @@ builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICatalogDiscoveryService, CatalogDiscoveryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<ICancellationRepository, CancellationRepository>();
+builder.Services.AddScoped<ICustomRequestRepository, CustomRequestRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
 builder.Services.AddScoped<ICancellationService, CancellationService>();

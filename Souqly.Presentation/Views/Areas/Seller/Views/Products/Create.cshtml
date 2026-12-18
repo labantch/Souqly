@@ -1,83 +1,127 @@
-@model dynamic
+@model Souqly.Business.DTOs.Products.CreateProductDto
+
 @{
-    ViewData["Title"] = "Create Product";
-    // When you wire a real ProductViewModel, switch to @model ProductViewModel
-    // and replace name="..." with asp-for="TitleEn" etc.
+    ViewData["Title"] = "Add Product";
+
+    var categories = ViewBag.Categories as IEnumerable<Souqly.Business.DTOs.Categories.CategoryDto>
+                     ?? Enumerable.Empty<Souqly.Business.DTOs.Categories.CategoryDto>();
 }
-<section class="py-10 max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
-<div class="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[var(--bg-rose)]/70 via-[var(--bg-sand)]/65 to-[var(--bg-surface)] border border-[var(--border-sand)] p-6 sm:p-8">
-<span class="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)]/85 border border-[var(--border-sand)] text-[var(--accent-terracotta)] text-[10px] font-bold uppercase tracking-widest">Seller Studio</span>
-<h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">New Product</h1>
-<p class="text-xs text-[var(--text-secondary)] mt-1">Fields match catalog entities (Product, ProductImage, Category).</p>
-</div>
 
-<a asp-area="Seller" asp-controller="Products" asp-action="Index" class="text-xs font-bold text-[var(--accent-terracotta)] hover:underline">← Back to catalog</a>
+<section class="py-10 max-w-3xl mx-auto px-4 space-y-6">
+    <h1 class="font-editorial text-3xl font-semibold">Add New Product</h1>
 
-<form asp-area="Seller" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data"
-      class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
-    @Html.AntiForgeryToken()
+    <form asp-area="Seller" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data"
+          class="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-sm">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block font-bold mb-1" for="TitleEn">Title (EN)</label>
-            <input id="TitleEn" name="TitleEn" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="StorefrontId" />
+
+        <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="NameEn" class="block text-xs font-semibold mb-1">Name (English)</label>
+                <input asp-for="NameEn" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameEn" class="text-red-600 text-xs"></span>
+            </div>
+
+            <div>
+                <label asp-for="NameAr" class="block text-xs font-semibold mb-1">Name (Arabic)</label>
+                <input asp-for="NameAr" dir="rtl" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameAr" class="text-red-600 text-xs"></span>
+            </div>
         </div>
-        <div>
-            <label class="block font-bold mb-1" for="TitleAr">Title (AR)</label>
-            <input id="TitleAr" name="TitleAr" dir="rtl" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-        </div>
-    </div>
 
-    <div>
-        <label class="block font-bold mb-1" for="Description">Description</label>
-        <textarea id="Description" name="Description" rows="4" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
-    </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="DescriptionEn" class="block text-xs font-semibold mb-1">Description (English)</label>
+                <textarea asp-for="DescriptionEn" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionEn" class="text-red-600 text-xs"></span>
+            </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-            <label class="block font-bold mb-1" for="Price">Price (EGP)</label>
-            <input id="Price" name="Price" type="number" step="0.01" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+            <div>
+                <label asp-for="DescriptionAr" class="block text-xs font-semibold mb-1">Description (Arabic)</label>
+                <textarea asp-for="DescriptionAr" dir="rtl" rows="3" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionAr" class="text-red-600 text-xs"></span>
+            </div>
         </div>
-        <div>
-            <label class="block font-bold mb-1" for="Stock">Stock</label>
-            <input id="Stock" name="Stock" type="number" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-        </div>
-        <div>
-            <label class="block font-bold mb-1" for="PrepDays">Prep days</label>
-            <input id="PrepDays" name="PrepDays" type="number" min="0" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
-        </div>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block font-bold mb-1" for="CategoryId">Category</label>
-            <select id="CategoryId" name="CategoryId" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                <option value="">Select category…</option>
-                @* Controller should pass ViewBag.Categories as IEnumerable of { Id, NameEn } *@
-                @if (ViewBag.Categories is IEnumerable<dynamic> cats)
-                {
-                    foreach (dynamic c in cats)
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label asp-for="CategoryId" class="block text-xs font-semibold mb-1">Category</label>
+                <select asp-for="CategoryId" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]">
+                    <option value="">— Select Category —</option>
+                    @foreach (var cat in categories)
                     {
-                        <option value="@c.Id">@(c.NameEn ?? c.Name)</option>
+                        <option value="@cat.Id">@cat.NameEn (@cat.NameAr)</option>
                     }
-                }
-            </select>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-red-600 text-xs"></span>
+            </div>
+
+            <div>
+                <label asp-for="Price" class="block text-xs font-semibold mb-1">Price (EGP)</label>
+                <input asp-for="Price" type="number" step="0.01" min="0"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="Price" class="text-red-600 text-xs"></span>
+            </div>
+
+            <div>
+                <label asp-for="Stock" class="block text-xs font-semibold mb-1">Stock Quantity</label>
+                <input asp-for="Stock" type="number" min="0"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="Stock" class="text-red-600 text-xs"></span>
+            </div>
         </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="FulfillmentType" class="block text-xs font-semibold mb-1">Fulfillment Type</label>
+                <select asp-for="FulfillmentType" class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]">
+                    <option value="ReadyMade">ReadyMade (1–3 days)</option>
+                    <option value="MadeToOrder">MadeToOrder (1–30 days)</option>
+                </select>
+                <span asp-validation-for="FulfillmentType" class="text-red-600 text-xs"></span>
+            </div>
+
+            <div>
+                <label asp-for="PrepDays" class="block text-xs font-semibold mb-1">Preparation Days</label>
+                <input asp-for="PrepDays" type="number" min="1" max="30"
+                       class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="PrepDays" class="text-red-600 text-xs"></span>
+            </div>
+        </div>
+
         <div>
-            <label class="block font-bold mb-1" for="Fulfillment">Fulfillment</label>
-            <select id="Fulfillment" name="Fulfillment" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]">
-                <option value="ReadyMade">ReadyMade</option>
-                <option value="MadeToOrder">MadeToOrder</option>
-            </select>
+            <label asp-for="Images" class="block text-xs font-semibold mb-1">
+                Product Images (Max 5, JPG/PNG/WebP, Max 5MB each)
+            </label>
+            <input asp-for="Images" type="file" multiple accept=".jpg,.jpeg,.png,.webp"
+                   class="w-full text-xs" />
+            <span asp-validation-for="Images" class="text-red-600 text-xs"></span>
         </div>
-    </div>
 
-    <div>
-        <label class="block font-bold mb-1" for="Images">Product images</label>
-        <input id="Images" name="Images" type="file" accept="image/*" multiple class="w-full text-xs" />
-        <p class="text-[10px] text-[var(--text-muted)] mt-1">Saved as ProductImage rows (Path, SortOrder) per ERD.</p>
-    </div>
+        <div class="flex flex-wrap gap-6 pt-1">
+            <label class="flex items-center gap-2 text-xs font-semibold">
+                <input asp-for="AcceptsCustomRequests" type="checkbox" />
+                Allow Custom Requests on this Product
+            </label>
 
-    <button type="submit" class="w-full py-3 rounded-full bg-[#66160a] text-white text-xs font-bold">Submit for approval</button>
-</form>
+            <label class="flex items-center gap-2 text-xs font-semibold">
+                <input asp-for="SubmitForApproval" type="checkbox" />
+                Submit Immediately for Admin Approval (unchecked = save as Draft)
+            </label>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white text-xs font-semibold">
+                Save Product
+            </button>
+
+            <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-4 py-2.5 text-xs underline">
+                Cancel
+            </a>
+        </div>
+    </form>
 </section>

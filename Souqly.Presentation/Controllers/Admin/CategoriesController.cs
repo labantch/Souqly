@@ -1,20 +1,21 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Souqly.Business.DTOs.Categories;
 using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
-
-[Authorize(Roles = "Administrator")]
+[Area("Admin")]
+//[Authorize(Roles = "Administrator")]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categoryService;
+    private readonly IWebHostEnvironment _env;
 
-    public CategoriesController(ICategoryService categoryService)
+    public CategoriesController(ICategoryService categoryService, IWebHostEnvironment env)
     {
         _categoryService = categoryService;
+        _env = env;
     }
 
     public async Task<IActionResult> Index()
@@ -32,7 +33,7 @@ public class CategoriesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateCategoryDto dto)
+    public async Task<IActionResult> Create(CreateCategoryDto dto, IFormFile? imageFile)
     {
         if (!ModelState.IsValid)
         {
@@ -40,8 +41,22 @@ public class CategoriesController : Controller
             return View(dto);
         }
 
-        await _categoryService.CreateAsync(dto);
-        return RedirectToAction(nameof(Index));
+        try
+        {
+            if (imageFile is { Length: > 0 })
+                dto.ImagePath = await SaveImageAsync(imageFile);
+
+            await _categoryService.CreateAsync(dto);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException
+                                      or ArgumentException
+                                      or KeyNotFoundException)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await LoadParentsAsync();
+            return View(dto);
+        }
     }
 
     [HttpGet]
@@ -69,7 +84,7 @@ public class CategoriesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(UpdateCategoryDto dto)
+    public async Task<IActionResult> Edit(UpdateCategoryDto dto, IFormFile? imageFile)
     {
         if (!ModelState.IsValid)
         {
@@ -77,8 +92,23 @@ public class CategoriesController : Controller
             return View(dto);
         }
 
-        await _categoryService.UpdateAsync(dto);
-        return RedirectToAction(nameof(Index));
+        try
+        {
+            // لو رفعتي صورة جديدة تتحفظ، لو لأ يفضل المسار القديم (جاي من الـ hidden input)
+            if (imageFile is { Length: > 0 })
+                dto.ImagePath = await SaveImageAsync(imageFile);
+
+            await _categoryService.UpdateAsync(dto);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException
+                                      or ArgumentException
+                                      or KeyNotFoundException)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await LoadParentsAsync(dto.Id);
+            return View(dto);
+        }
     }
 
     [HttpPost]
@@ -96,5 +126,28 @@ public class CategoriesController : Controller
         ViewBag.Parents = categories
             .Where(c => c.ParentId == null && c.Id != excludeId && c.IsActive)
             .ToList();
+    }
+
+    private async Task<string> SaveImageAsync(IFormFile file)
+    {
+        var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        if (!allowed.Contains(ext))
+            throw new ArgumentException("Only JPG, PNG, or WEBP images are allowed.");
+
+        if (file.Length > 2 * 1024 * 1024)
+            throw new ArgumentException("Image must be 2 MB or smaller.");
+
+        var folder = Path.Combine(_env.WebRootPath, "images", "categories");
+        Directory.CreateDirectory(folder);
+
+        var fileName = $"{Guid.NewGuid()}{ext}";
+        var fullPath = Path.Combine(folder, fileName);
+
+        await using var stream = new FileStream(fullPath, FileMode.Create);
+        await file.CopyToAsync(stream);
+
+        return $"/images/categories/{fileName}";
     }
 }

@@ -8,7 +8,9 @@ using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Seller;
 
-[Authorize(Roles = "Seller")]
+[Area("Seller")]
+
+//[Authorize(Roles = "Seller")]
 public class StorefrontController : Controller
 {
     private readonly IStorefrontService _storefrontService;

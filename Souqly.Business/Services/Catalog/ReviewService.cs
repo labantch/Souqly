@@ -37,6 +37,11 @@ public class ReviewService : IReviewService
             productId, includeHidden);
     }
 
+    public Task<IEnumerable<ReviewDto>> GetAllReviewsAsync(bool? isHidden = null)
+    {
+        return _reviewCustomRepository.GetAllReviewsAsync(isHidden);
+    }
+
     public async Task<int> CreateAsync(
         CreateReviewDto dto,
         string webRootPath)

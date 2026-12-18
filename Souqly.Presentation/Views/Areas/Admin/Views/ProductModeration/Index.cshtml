@@ -1,3 +1,4 @@
+
 @model IEnumerable<Souqly.Business.DTOs.Products.ProductDto>
 
 @{
@@ -6,9 +7,12 @@
 }
 
 <section class="py-10 max-w-5xl mx-auto px-4 space-y-4">
+
     <div>
         <h1 class="font-editorial text-3xl font-semibold">Products Review</h1>
-        <p class="text-xs text-[var(--text-muted)]">Review products submitted by sellers before they appear in the catalog.</p>
+        <p class="text-xs text-[var(--text-muted)]">
+            Review products submitted by sellers before they appear in the catalog.
+        </p>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
@@ -27,7 +31,13 @@
 
     @if (!list.Any())
     {
-        @await Html.PartialAsync("_EmptyState", new { Title = "Nothing here yet", Message = "Data will appear when available." })
+        @await Html.PartialAsync(
+            "_EmptyState",
+            new
+            {
+                Title = "Nothing here yet",
+                Message = "There are no products waiting for approval."
+            })
     }
     else
     {
@@ -37,39 +47,54 @@
             var sub = $"Storefront #{row.StorefrontId} · {row.Price:0.00} EGP · {row.FulfillmentType} ({row.PrepDays}d)";
             var status = row.Status.ToString();
 
+            var imagePath = row.ImagePaths?.FirstOrDefault()
+                            ?? "/images/placeholder.png";
+
             <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] text-xs flex flex-wrap justify-between items-center gap-3">
+
                 <div class="flex items-center gap-3">
-                    <img src="@(row.ImagePaths.FirstOrDefault() ?? "/images/placeholder.png")"
+                    <img src="@imagePath"
                          alt="@label"
                          class="w-14 h-14 rounded-xl object-cover border border-[var(--border-sand)]" />
+
                     <div>
                         <strong>@label</strong>
-                        @if (!string.IsNullOrEmpty(sub))
-                        {
-                            <span class="block text-[10px] text-[var(--text-muted)]">@sub</span>
-                        }
+
+                        <span class="block text-[10px] text-[var(--text-muted)]">
+                            @sub
+                        </span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    @if (!string.IsNullOrEmpty(status))
-                    {
-                        @await Html.PartialAsync("_StatusBadge", status)
-                    }
+                <div class="flex items-center gap-3 flex-wrap">
 
-                    <a asp-controller="ProductModeration" asp-action="Details" asp-route-id="@row.Id"
+                    @await Html.PartialAsync("_StatusBadge", status)
+
+                    <a asp-controller="ProductModeration"
+                       asp-action="Details"
+                       asp-route-id="@row.Id"
                        class="px-3 py-1.5 rounded-lg border border-[var(--border-sand)] font-semibold">
                         Inspect
                     </a>
 
-                    <form asp-controller="ProductModeration" asp-action="Approve" asp-route-id="@row.Id" method="post" class="inline">
+                    <form asp-controller="ProductModeration"
+                          asp-action="Approve"
+                          asp-route-id="@row.Id"
+                          method="post"
+                          class="inline"
+                          onsubmit="return confirm('Are you sure you want to approve this product?');">
+
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-black text-white font-semibold">
+
+                        <button type="submit"
+                                class="px-3 py-1.5 rounded-lg bg-black text-white font-semibold">
                             Approve
                         </button>
                     </form>
+
                 </div>
             </div>
         }
     }
+
 </section>

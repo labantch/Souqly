@@ -37,5 +37,7 @@ public class ProductDto
 
     public List<string> ImagePaths { get; set; } = new();
 
+    public List<ProductImageDto> Images { get; set; } = new();
+
     public List<ProductAttributeInputDto> Attributes { get; set; } = new();
 }

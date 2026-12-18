@@ -9,7 +9,7 @@
     var acceptsCustom = Model?.AcceptsCustomRequests == true && Model?.StorefrontAcceptsCustomRequests == true;
     var reviews = ViewBag.Reviews as IEnumerable<Souqly.Business.DTOs.Reviews.ReviewDto>
                   ?? Enumerable.Empty<Souqly.Business.DTOs.Reviews.ReviewDto>();
-
+    var sellerOrderId = ViewBag.SellerOrderId as int?;
     ViewData["Title"] = title;
 }
 
@@ -122,7 +122,56 @@ else
     </div>
 
     <div class="pt-8 border-t border-[var(--border-sand)] space-y-4">
-        <h2 class="font-editorial text-2xl font-semibold">Reviews (@Model.ReviewsCount)</h2>
+            <h2 class="font-editorial text-2xl font-semibold">Reviews (@Model.ReviewsCount)</h2>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs">@TempData["SuccessMessage"]</div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">@TempData["ErrorMessage"]</div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true && sellerOrderId != null)
+            {
+                <form asp-controller="Catalog" asp-action="AddReview" method="post" enctype="multipart/form-data"
+                      class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-3 text-xs">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="ProductId" value="@Model.Id" />
+                    <input type="hidden" name="SellerOrderId" value="@sellerOrderId" />
+
+                    <h3 class="font-bold text-sm">Write a review</h3>
+
+                    <div>
+                        <label class="block font-semibold mb-1">Rating</label>
+                        <select name="Rating" required class="px-3 py-2 rounded-xl border border-[var(--border-sand)]">
+                            <option value="5">★★★★★ (5)</option>
+                            <option value="4">★★★★ (4)</option>
+                            <option value="3">★★★ (3)</option>
+                            <option value="2">★★ (2)</option>
+                            <option value="1">★ (1)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1">Comment (optional)</label>
+                        <textarea name="Comment" rows="3" maxlength="1000"
+                                  class="w-full p-2.5 rounded-xl border border-[var(--border-sand)]"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1">Photos (optional)</label>
+                        <input type="file" name="Images" multiple accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs" />
+                    </div>
+
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white font-semibold">
+                        Submit Review
+                    </button>
+                </form>
+            }
 
         @if (!reviews.Any())
         {

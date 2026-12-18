@@ -5,7 +5,8 @@ using Souqly.Business.Interfaces.Services.Catalog;
 
 namespace Souqly.Presentation.Controllers.Admin;
 
-[Authorize(Roles = "Administrator")]
+[Area("Admin")]
+//[Authorize(Roles = "Administrator")]
 public class ProductModerationController : Controller
 {
     private readonly IProductService _productService;

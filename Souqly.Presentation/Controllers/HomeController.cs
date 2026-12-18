@@ -1,14 +1,30 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Souqly.Business.DTOs.Catalog;
+using Souqly.Business.Interfaces.Services.Catalog;
 using Souqly.Presentation.Models;
 
 namespace Souqly.Presentation.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly ICatalogDiscoveryService _catalogDiscoveryService;
+
+    public HomeController(ICatalogDiscoveryService catalogDiscoveryService)
     {
-        return View();
+        _catalogDiscoveryService = catalogDiscoveryService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var result = await _catalogDiscoveryService.SearchProductsAsync(new ProductFilterDto
+        {
+            SortBy = "newest",
+            Page = 1,
+            PageSize = 8
+        });
+
+        return View(result.Items);
     }
 
     public IActionResult Privacy()

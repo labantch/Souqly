@@ -1,8 +1,8 @@
 
-@model IEnumerable<dynamic>
+@model IEnumerable<Souqly.Business.DTOs.Catalog.ProductCardDto>
 @{
     ViewData["Title"] = "Home";
-    var list = Model ?? Enumerable.Empty<dynamic>();
+    var list = Model ?? Enumerable.Empty<Souqly.Business.DTOs.Catalog.ProductCardDto>();
     var hasItems = list.Any();
 }
 @* ===== HERO ===== *@
@@ -51,14 +51,14 @@
 </div>
 @if (!hasItems)
 {
-    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Shop") })
+    @await Html.PartialAsync("_EmptyState", new { Title = "No featured products yet", Message = "Approved products will show here.", CtaText = "Browse Shop", CtaUrl = Url.Action("Index", "Catalog") })
 }
 else
 {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-        @foreach (dynamic item in list)
+        @foreach (var item in list)
         {
-            @await Html.PartialAsync("_ProductCard", (object)item)
+            @await Html.PartialAsync("_ProductCard", item)
         }
     </div>
 }

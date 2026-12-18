@@ -16,6 +16,32 @@ public class ReviewRepository : IReviewRepository
         _context = context;
     }
 
+    public async Task<IEnumerable<ReviewDto>> GetAllReviewsAsync(bool? isHidden = null)
+    {
+        var query = _context.Reviews.AsNoTracking().AsQueryable();
+
+        if (isHidden.HasValue)
+            query = query.Where(r => r.IsHidden == isHidden.Value);
+
+        return await query
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new ReviewDto
+            {
+                Id = r.Id,
+                ProductId = r.ProductId,
+                UserId = r.UserId,
+                SellerOrderId = r.SellerOrderId,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                IsHidden = r.IsHidden,
+                CreatedAt = r.CreatedAt,
+                ImagePaths = r.ReviewImages
+                    .OrderBy(i => i.SortOrder)
+                    .Select(i => i.Path)
+                    .ToList()
+            })
+            .ToListAsync();
+    }
     public async Task<IEnumerable<ReviewDto>> GetProductReviewsAsync(int productId, bool includeHidden = false)
     {
         var query = _context.Reviews

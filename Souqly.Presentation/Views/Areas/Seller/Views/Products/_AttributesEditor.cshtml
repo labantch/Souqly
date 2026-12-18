@@ -1,0 +1,65 @@
+﻿@model List<Souqly.Business.DTOs.Products.ProductAttributeInputDto>
+
+<div>
+    <span class="block text-xs font-semibold mb-1">Attributes (e.g. Color, Material, Size)</span>
+
+    <div id="attributes-list" class="space-y-2">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            <div class="attr-row flex gap-2 items-center">
+                <input name="Attributes[@i].Name" value="@Model[i].Name" placeholder="Name"
+                       class="flex-1 p-2 rounded-xl border border-[var(--border-sand)] text-xs" />
+                <input name="Attributes[@i].Value" value="@Model[i].Value" placeholder="Value"
+                       class="flex-1 p-2 rounded-xl border border-[var(--border-sand)] text-xs" />
+                <button type="button" class="attr-remove text-red-600 text-xs underline">Remove</button>
+            </div>
+        }
+    </div>
+
+    <button type="button" id="add-attribute" class="mt-2 text-xs underline font-semibold">+ Add attribute</button>
+</div>
+
+<template id="attr-template">
+    <div class="attr-row flex gap-2 items-center">
+        <input placeholder="Name" class="flex-1 p-2 rounded-xl border border-[var(--border-sand)] text-xs" />
+        <input placeholder="Value" class="flex-1 p-2 rounded-xl border border-[var(--border-sand)] text-xs" />
+        <button type="button" class="attr-remove text-red-600 text-xs underline">Remove</button>
+    </div>
+</template>
+
+<script>
+    (function () {
+        const list = document.getElementById('attributes-list');
+        const tpl = document.getElementById('attr-template');
+        const form = list.closest('form');
+
+        document.getElementById('add-attribute').addEventListener('click', function () {
+            list.appendChild(tpl.content.cloneNode(true));
+        });
+
+        list.addEventListener('click', function (e) {
+            if (e.target.classList.contains('attr-remove')) {
+                e.target.closest('.attr-row').remove();
+            }
+        });
+
+        // before submit: drop empty rows and renumber the rest (0,1,2...)
+        form.addEventListener('submit', function () {
+            let i = 0;
+            list.querySelectorAll('.attr-row').forEach(function (row) {
+                const inputs = row.querySelectorAll('input');
+                const nameInput = inputs[0];
+                const valueInput = inputs[1];
+
+                if (!nameInput.value.trim() && !valueInput.value.trim()) {
+                    row.remove();
+                    return;
+                }
+
+                nameInput.name = 'Attributes[' + i + '].Name';
+                valueInput.name = 'Attributes[' + i + '].Value';
+                i++;
+            });
+        });
+    })();
+</script>

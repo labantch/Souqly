@@ -1,14 +1,11 @@
-
 @model Souqly.Business.DTOs.Catalog.ProductCardDto
 
 @if (Model != null)
 {
     var id = Model.Id;
-    var title = !string.IsNullOrWhiteSpace(Model.NameEn)
-        ? Model.NameEn
-        : Model.NameAr ?? "Product";
-
-    var store = Model.StorefrontNameEn;
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = (isArabic ? Model.NameAr : Model.NameEn) ?? Model.NameEn ?? Model.NameAr ?? "Product";
+    var store = (isArabic ? Model.StorefrontNameAr : Model.StorefrontNameEn) ?? Model.StorefrontNameEn;
     var price = Model.Price;
     var img = Model.MainImagePath;
     var prep = Model.PrepDays;
@@ -16,30 +13,21 @@
     <article class="product-card w-full h-full rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-sand)] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
 
         <div class="relative h-52 bg-[var(--bg-sand)] overflow-hidden shrink-0">
-
-            <a asp-controller="Catalog"
-               asp-action="ProductDetails"
-               asp-route-id="@id">
-
+            <a asp-controller="Catalog" asp-action="ProductDetails" asp-route-id="@id">
                 @if (!string.IsNullOrEmpty(img))
                 {
-                    <img src="@img"
-                         alt="@title"
+                    <img src="@img" alt="@title"
                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                 }
-
             </a>
 
             <span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-[#2B1D19]/75 text-[#FFFDFA] text-[10px]">
                 @prep d prep
             </span>
-
         </div>
 
         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-
             <div class="space-y-1">
-
                 @if (!string.IsNullOrEmpty(store))
                 {
                     <div class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
@@ -47,42 +35,26 @@
                     </div>
                 }
 
-                <a asp-controller="Catalog"
-                   asp-action="ProductDetails"
-                   asp-route-id="@id"
+                <a asp-controller="Catalog" asp-action="ProductDetails" asp-route-id="@id"
                    class="font-editorial text-lg font-semibold leading-snug hover:text-[var(--accent-terracotta)] line-clamp-1">
-
                     @title
-
                 </a>
-
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-[var(--border-sand)]/70">
-
                 <span class="text-xs font-bold text-[var(--accent-terracotta)]">
                     @price EGP
                 </span>
 
-                <form asp-controller="Cart"
-                      asp-action="Add"
-                      method="post"
-                      class="inline">
-
+                <form asp-controller="Cart" asp-action="Add" method="post" class="inline">
                     @Html.AntiForgeryToken()
-
                     <input type="hidden" name="productId" value="@id" />
-
                     <button type="submit"
                             class="px-4 py-1.5 rounded-full bg-[#66160a] text-white text-[11px] font-bold">
                         + Add
                     </button>
-
                 </form>
-
             </div>
-
         </div>
-
     </article>
 }

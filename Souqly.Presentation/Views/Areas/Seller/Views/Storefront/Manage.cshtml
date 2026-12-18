@@ -1,0 +1,105 @@
+@model Souqly.Business.DTOs.Storefronts.UpdateStorefrontDto
+
+@{
+    ViewData["Title"] = "Manage Storefront";
+    string? status = ViewBag.StorefrontStatus?.ToString();
+    var errorMessage = ViewBag.ErrorMessage as string;
+    var successMessage = TempData["SuccessMessage"] as string;
+}
+
+<section class="py-10 max-w-2xl mx-auto px-4 space-y-4">
+
+    <div class="flex items-center justify-between gap-3">
+        <h1 class="font-editorial text-3xl font-semibold">Manage Storefront</h1>
+
+        @if (!string.IsNullOrWhiteSpace(status))
+        {
+            @await Html.PartialAsync("_StatusBadge", status)
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="p-3 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-xs">
+            @successMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <form asp-area="" asp-controller="Storefront" asp-action="Manage" method="post"
+              enctype="multipart/form-data"
+              class="p-6 rounded-[32px] bg-[var(--bg-surface)] border border-[var(--border-sand)] space-y-4 text-xs">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="LogoPath" />
+            <input type="hidden" asp-for="BannerPath" />
+
+            <div asp-validation-summary="All" class="text-red-600 text-xs"></div>
+
+            <div>
+                <label asp-for="NameEn" class="block font-bold mb-1">Studio Name (English)</label>
+                <input asp-for="NameEn" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameEn" class="text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="NameAr" class="block font-bold mb-1">Studio Name (Arabic)</label>
+                <input asp-for="NameAr" dir="rtl" class="w-full px-4 py-2.5 rounded-full bg-[var(--bg-main)] border border-[var(--border-sand)]" />
+                <span asp-validation-for="NameAr" class="text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="DescriptionEn" class="block font-bold mb-1">Description (English)</label>
+                <textarea asp-for="DescriptionEn" rows="3" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionEn" class="text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="DescriptionAr" class="block font-bold mb-1">Description (Arabic)</label>
+                <textarea asp-for="DescriptionAr" dir="rtl" rows="3" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-sand)]"></textarea>
+                <span asp-validation-for="DescriptionAr" class="text-red-600"></span>
+            </div>
+
+            <div>
+                <label class="block font-bold mb-1">Logo</label>
+                @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                {
+                    <img src="@Model.LogoPath" alt="Current logo"
+                         class="w-20 h-20 object-cover rounded-2xl border border-[var(--border-sand)] mb-2" />
+                }
+                <input type="file" asp-for="LogoFile" accept="image/*"
+                       class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="LogoFile" class="text-red-600"></span>
+            </div>
+
+            <div>
+                <label class="block font-bold mb-1">Banner</label>
+                @if (!string.IsNullOrWhiteSpace(Model.BannerPath))
+                {
+                    <img src="@Model.BannerPath" alt="Current banner"
+                         class="w-full h-28 object-cover rounded-2xl border border-[var(--border-sand)] mb-2" />
+                }
+                <input type="file" asp-for="BannerFile" accept="image/*"
+                       class="w-full p-2 rounded-xl border border-[var(--border-sand)]" />
+                <span asp-validation-for="BannerFile" class="text-red-600"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input asp-for="AcceptsCustomRequests" type="checkbox" />
+                <label asp-for="AcceptsCustomRequests" class="font-bold">Accept custom requests</label>
+            </div>
+
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#66160a] text-white font-bold">Save</button>
+        </form>
+    }
+
+</section>
