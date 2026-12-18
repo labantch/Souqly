@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -17,16 +18,26 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
 {
     private readonly HubScope _hubScope;
 
-    public SouqlyDbContext(DbContextOptions<SouqlyDbContext> options, HubScope hubScope) : base(options) => _hubScope = hubScope;
+    public SouqlyDbContext(
+        DbContextOptions<SouqlyDbContext> options,
+        HubScope hubScope) : base(options)
+    {
+        _hubScope = hubScope;
+    }
 
+    // Orders
     public DbSet<ParentOrder> ParentOrders => Set<ParentOrder>();
     public DbSet<SellerOrder> SellerOrders => Set<SellerOrder>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
     public DbSet<CancellationRequest> CancellationRequests => Set<CancellationRequest>();
     public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+    // Custom Requests
     public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();
     public DbSet<CustomRequestImage> CustomRequestImages => Set<CustomRequestImage>();
+
+    // Catalog
     public DbSet<Product> Products => Set<Product>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Category> Categories => Set<Category>();
@@ -34,12 +45,16 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<ReviewImage> ReviewImages => Set<ReviewImage>();
+
+    // Platform
     public DbSet<Storefront> Storefronts => Set<Storefront>();
     public DbSet<Governorate> Governorates => Set<Governorate>();
     public DbSet<Address> Addresses => Set<Address>();
     public DbSet<SellerApplication> SellerApplications => Set<SellerApplication>();
     public DbSet<SellerGovernorate> SellerGovernorates => Set<SellerGovernorate>();
     public DbSet<DeliveryProvider> DeliveryProviders => Set<DeliveryProvider>();
+
+    // Hubs
     public DbSet<Hub> Hubs => Set<Hub>();
     public DbSet<HubStaff> HubStaff => Set<HubStaff>();
     public DbSet<HubTransit> HubTransits => Set<HubTransit>();
@@ -48,13 +63,15 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<HubReceiptStatusHistory> HubReceiptStatusHistories => Set<HubReceiptStatusHistory>();
     public DbSet<HubHoliday> HubHolidays => Set<HubHoliday>();
     public DbSet<HubGovernorateAssignment> HubGovernorateAssignments => Set<HubGovernorateAssignment>();
+    public DbSet<HubExceptionRefundRequest> HubExceptionRefundRequests => Set<HubExceptionRefundRequest>();
+
+    // Platform Services
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<AIUsage> AIUsages => Set<AIUsage>();
-    public DbSet<HubExceptionRefundRequest> HubExceptionRefundRequests => Set<HubExceptionRefundRequest>();
 
-    // Fulfillment entities
+    // Fulfillment
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<ShipmentStatusHistory> ShipmentStatusHistories => Set<ShipmentStatusHistory>();
@@ -70,14 +87,23 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.ApplyConfigurationsFromAssembly(typeof(SouqlyDbContext).Assembly);
 
-        // Row-level isolation. Hub services also project to DTOs that contain no financial fields.
+        builder.ApplyConfigurationsFromAssembly(
+            typeof(SouqlyDbContext).Assembly);
+
+        // Row-level isolation for Hub Staff.
+        // Hub services also project to DTOs that contain no financial fields.
+
         builder.Entity<SellerOrder>().HasQueryFilter(order =>
-            !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && order.HubId == _hubScope.HubId.GetValueOrDefault()));
+            !_hubScope.IsHubStaff ||
+            _hubScope.BypassHubFilter ||
+            (_hubScope.HubId != null &&
+             order.HubId == _hubScope.HubId));
+
         builder.Entity<HubReceipt>().HasQueryFilter(receipt =>
-            !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && receipt.HubId == _hubScope.HubId.GetValueOrDefault()));
+            !_hubScope.IsHubStaff ||
+            _hubScope.BypassHubFilter ||
+            (_hubScope.HubId != null &&
+             receipt.HubId == _hubScope.HubId));
     }
 }

@@ -1,4 +1,3 @@
-
 namespace Souqly.Domain.Entities.Catalog;
 
 public class Storefront

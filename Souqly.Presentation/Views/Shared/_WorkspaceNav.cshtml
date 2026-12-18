@@ -1,7 +1,9 @@
+
 @model string
 @{
     var area = (Model ?? "").ToLowerInvariant();
 }
+
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-2 flex flex-wrap gap-2 text-xs">
     @if (area == "customer")
     {
@@ -14,10 +16,15 @@
     else if (area == "seller")
     {
         <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("My Workshop", "ورشتَي")</a>
+
         <a asp-area="Seller" asp-controller="Products" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Products", "منتجاتي")</a>
+
         <a asp-area="Seller" asp-controller="Orders" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Orders", "الطلبات")</a>
+
         <a asp-area="Seller" asp-controller="Customs" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Custom", "طلبات خاصة")</a>
+
         <a asp-area="Seller" asp-controller="Earnings" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Earnings", "الأرباح")</a>
+
         <a asp-area="Seller" asp-controller="Profile" asp-action="Index" class="px-3 py-1.5 rounded-full bg-[var(--bg-sand)] font-semibold hover:bg-[var(--bg-rose)]">@L.T("Profile", "حسابي")</a>
     }
     else if (area == "hub")

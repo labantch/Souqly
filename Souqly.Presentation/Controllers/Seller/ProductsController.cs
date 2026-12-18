@@ -1,5 +1,4 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -154,7 +153,7 @@ public class ProductsController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.ExistingImages = existing.Images;
+            ViewBag.ExistingImages = existing.ImagePaths;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 
@@ -174,7 +173,7 @@ public class ProductsController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
 
-            ViewBag.ExistingImages = existing.Images;
+            ViewBag.ExistingImages = existing.ImagePaths;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 
