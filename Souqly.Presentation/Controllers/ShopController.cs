@@ -42,17 +42,14 @@ public class ShopController : Controller
     {
         if (id is null or <= 0)
         {
-            // Without a category id, show the shop listing with the category filter UI.
+            // Without a category id, show the list of categories.
             var categories = await _categoryService.GetAllAsync();
             ViewBag.Categories = categories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.SortOrder)
                 .ToList();
 
-            var filter = new ProductFilterDto { Page = 1, PageSize = 12 };
-            ViewBag.Filter = filter;
-            var all = await _catalogDiscoveryService.SearchProductsAsync(filter);
-            return View("~/Views/Shop/Index.cshtml", all);
+            return View("~/Views/Shop/Categories.cshtml");
         }
 
         var category = await _categoryService.GetByIdAsync(id.Value);

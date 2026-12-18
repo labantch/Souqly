@@ -1,5 +1,4 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -13,9 +12,9 @@ namespace Souqly.Presentation.Controllers.Seller;
 //[Authorize(Roles = "Seller")]
 public class ProductsController : Controller
 {
-    private const string IndexView = "~/Views/Product/Index.cshtml";
-    private const string CreateView = "~/Views/Product/Create.cshtml";
-    private const string EditView = "~/Views/Product/Edit.cshtml";
+    private const string IndexView = "~/Views/Areas/Seller/Views/Products/Index.cshtml";
+    private const string CreateView = "~/Views/Areas/Seller/Views/Products/Create.cshtml";
+    private const string EditView = "~/Views/Areas/Seller/Views/Products/Edit.cshtml";
 
     private readonly IProductService _productService;
     private readonly IStorefrontService _storefrontService;
@@ -155,7 +154,7 @@ public class ProductsController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.ExistingImages = existing.Images;
+            ViewBag.ExistingImages = existing.ImagePaths;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 
@@ -175,7 +174,7 @@ public class ProductsController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
 
-            ViewBag.ExistingImages = existing.Images;
+            ViewBag.ExistingImages = existing.ImagePaths;
             ViewBag.CurrentStatus = existing.Status;
             ViewBag.RejectReason = existing.RejectReason;
 

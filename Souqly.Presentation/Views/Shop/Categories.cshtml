@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = L.T("Categories", "الأقسام");
+    var categories = (IEnumerable<dynamic>)ViewBag.Categories;
+}
+
+<section class="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-12">
+    <h1 class="font-editorial text-4xl mb-2">@L.T("Categories", "الأقسام")</h1>
+    <p class="text-[var(--text-secondary)] mb-8">@L.T("Browse handcrafted goods by category.", "تصفح المنتجات اليدوية حسب القسم.")</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        @foreach (var c in categories)
+        {
+            string name = L.IsAr && !string.IsNullOrWhiteSpace((string?)c.NameAr) ? (string)c.NameAr : (string)c.NameEn;
+            <a asp-area="" asp-controller="Shop" asp-action="Category" asp-route-id="@c.Id"
+               class="block p-6 rounded-3xl border border-[var(--border-sand)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sand)] transition text-center font-semibold">
+                @name
+            </a>
+        }
+    </div>
+</section>

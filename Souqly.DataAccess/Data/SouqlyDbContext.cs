@@ -73,11 +73,13 @@ public class SouqlyDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
         builder.ApplyConfigurationsFromAssembly(typeof(SouqlyDbContext).Assembly);
 
         // Row-level isolation. Hub services also project to DTOs that contain no financial fields.
+        // NOTE: compare against the nullable HubId directly. Using HubId.Value here makes EF Core
+        // evaluate .Value eagerly and throw "Nullable object must have a value" for non-hub users.
         builder.Entity<SellerOrder>().HasQueryFilter(order =>
             !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && order.HubId == _hubScope.HubId.Value));
+            (_hubScope.HubId != null && order.HubId == _hubScope.HubId));
         builder.Entity<HubReceipt>().HasQueryFilter(receipt =>
             !_hubScope.IsHubStaff || _hubScope.BypassHubFilter ||
-            (_hubScope.HubId.HasValue && receipt.HubId == _hubScope.HubId.Value));
+            (_hubScope.HubId != null && receipt.HubId == _hubScope.HubId));
     }
 }
