@@ -20,9 +20,9 @@ internal sealed class HubReceiptConfiguration : IEntityTypeConfiguration<HubRece
         builder.Property(x => x.DecisionReason).HasMaxLength(500);
         builder.HasOne(x => x.SellerOrder).WithOne().HasForeignKey<HubReceipt>(x => x.SellerOrderId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Hub).WithMany(x => x.Receipts).HasForeignKey(x => x.HubId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ReceivedByUserId).OnDelete(DeleteBehavior.SetNull);
-        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CheckedByUserId).OnDelete(DeleteBehavior.SetNull);
-        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.DecidedByAdminId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ReceivedByUserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CheckedByUserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.DecidedByAdminId).OnDelete(DeleteBehavior.NoAction);
         builder.HasMany(x => x.Photos).WithOne(x => x.HubReceipt).HasForeignKey(x => x.HubReceiptId).OnDelete(DeleteBehavior.Cascade);
         
         builder.HasMany(x => x.StatusHistory).WithOne(x => x.HubReceipt).HasForeignKey(x => x.HubReceiptId).OnDelete(DeleteBehavior.Cascade);

@@ -22,14 +22,22 @@ public sealed class HubAdminService(
         var receipts = await db.HubReceipts.AsNoTracking()
             .Include(receipt => receipt.SellerOrder)
             .Include(receipt => receipt.Photos)
-            .Where(receipt => receipt.Status == HubReceiptStatus.CheckFailed && receipt.AdminDecision == HubExceptionDecision.None)
-            .OrderBy(receipt => receipt.CheckedAt)
+            .Where(receipt => receipt.Status == HubReceiptStatus.CheckFailed)
+            .OrderBy(receipt => receipt.CheckedAt ?? DateTime.MinValue)
+            .ThenByDescending(receipt => receipt.CreatedAt)
             .ToListAsync(cancellationToken);
 
         return receipts.Select(receipt => new HubExceptionDto(
-            receipt.Id, receipt.SellerOrderId, receipt.SellerOrder.Reference, receipt.HubId,
-            receipt.Status, receipt.CheckReason, receipt.CheckedAt, receipt.CreatedAt,
-            receipt.AdminDecision, receipt.ReplacementDeadline,
+            receipt.Id,
+            receipt.SellerOrderId,
+            receipt.SellerOrder?.Reference ?? string.Empty,
+            receipt.HubId,
+            receipt.Status,
+            receipt.CheckReason,
+            receipt.CheckedAt,
+            receipt.CreatedAt,
+            receipt.AdminDecision,
+            receipt.ReplacementDeadline,
             receipt.Photos.Select(photo => $"/admin/hubs/photos/{photo.Id}").ToArray())).ToList();
     }
 

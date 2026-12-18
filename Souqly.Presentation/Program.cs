@@ -1,4 +1,3 @@
-
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Localization;
@@ -25,7 +24,6 @@ using Souqly.DataAccess.Repositories;
 using Souqly.DataAccess.Services;
 using Souqly.DataAccess.Services.Hubs;
 using Souqly.DataAccess.Services.Platform;
-using Souqly.DataAccess.Services;
 
 using Souqly.Presentation.Localization;
 using Souqly.DataAccess.Services.Payments;

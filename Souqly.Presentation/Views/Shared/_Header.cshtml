@@ -13,8 +13,8 @@
     var languageHref = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(languagePath, languageQuery);
 }
 <header class="sticky top-0 z-40 border-b border-[var(--border-sand)] bg-[var(--bg-main)]/95 backdrop-blur-md">
-<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex items-center justify-between gap-2 sm:gap-4">
-<div class="flex items-center gap-2">
+<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2 shrink-0">
 <button type="button" onclick="toggleMobileMenu()" aria-label="Menu" class="md:hidden p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h12"/></svg>
 </button>
@@ -41,16 +41,40 @@ else
 @if (isHub) { <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
 @if (isAdmin)
 {
-    <a href="/admin/users" class="hover:text-[var(--accent-terracotta)]">@L.T("Users", "المستخدمون")</a>
-    <a href="/admin/sellers" class="hover:text-[var(--accent-terracotta)]">@L.T("Sellers", "البائعون")</a>
-    <a href="/admin/staff" class="hover:text-[var(--accent-terracotta)]">@L.T("Staff", "الموظفون")</a>
-    <a href="/admin/hubs" class="hover:text-[var(--accent-terracotta)]">@L.T("Hubs", "المراكز")</a>
-    <a href="/admin/hubs/exceptions" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
-    <a href="/admin/platform/settings" class="hover:text-[var(--accent-terracotta)]">@L.T("Settings", "الإعدادات")</a>
-    <a href="/admin/platform/audit-logs" class="hover:text-[var(--accent-terracotta)]">@L.T("Audit Log", "سجل التدقيق")</a>
+    <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
+    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
+
+    <details data-nav-more class="relative shrink-0">
+        <summary class="list-none cursor-pointer flex items-center gap-1 hover:text-[var(--accent-terracotta)]">
+            <span>@L.T("More", "المزيد")</span>
+            <span class="text-[10px]">▾</span>
+        </summary>
+        <div class="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-xl py-2 z-50 text-xs">
+            <a asp-area="" asp-controller="Shop" asp-action="Category" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Categories", "الأقسام")</a>
+            <a asp-area="" asp-controller="Workshops" asp-action="Index" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Workshops", "الورش")</a>
+            <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Start Selling", "ابدأ البيع")</a>
+            <div class="my-1 border-t border-[var(--border-sand)]"></div>
+            <a href="/admin/users" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Users", "المستخدمون")</a>
+            <a href="/admin/sellers" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Sellers", "البائعون")</a>
+            <a href="/admin/staff" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Staff", "الموظفون")</a>
+            <a href="/admin/hubs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hubs", "المراكز")</a>
+            <a href="/admin/hubs/exceptions" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
+            <a href="/admin/platform/settings" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Settings", "الإعدادات")</a>
+            <a href="/admin/platform/audit-logs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Audit Log", "سجل التدقيق")</a>
+        </div>
+    </details>
+}
+else
+{
+    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
+    <a asp-area="" asp-controller="Shop" asp-action="Category" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Categories", "الأقسام")</a>
+    <a asp-area="" asp-controller="Workshops" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Workshops", "الورش")</a>
+    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
+    @if (isHub) { <a href="/hub/inbox" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
 }
 </nav>
-<div class="flex items-center gap-1 sm:gap-2">
+
+<div class="flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap">
 <a asp-area="" asp-controller="Shop" asp-action="Index" title="Search" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--bg-sand)]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
 </a>
@@ -103,9 +127,14 @@ else
 </button>
 </div>
 </div>
+
 <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-[var(--border-sand)] bg-[var(--bg-surface)] px-4 py-4 space-y-3 text-xs">
 <div class="grid grid-cols-2 gap-2">
 <a asp-area="" asp-controller="Home" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Home", "الرئيسية")</a>
+@if (isAdmin)
+{
+    <a href="/admin" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Dashboard", "لوحة التحكم")</a>
+}
 <a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Browse", "تصفح")</a>
 <a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Collections", "المجموعات")</a>
 @if (isSeller)
@@ -125,3 +154,54 @@ else
 }
 </div>
 </header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('details[data-nav-more][open]').forEach(function (d) {
+        if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+});
+</script>
