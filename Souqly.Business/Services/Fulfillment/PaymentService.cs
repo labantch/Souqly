@@ -101,6 +101,152 @@ public class PaymentService : IPaymentService
         await _paymentRepository.SaveAsync();
     }
 
+    /// <summary>
+    /// Development-only simulation of a successful online payment. Creates or updates
+    /// the Payment row, releases the seller orders and clears the basket, exactly like
+    /// a verified Paymob callback would. Safe to call twice.
+    /// </summary>
+    public async Task<PaymentDto> ConfirmSandboxPaymentAsync(int parentOrderId, Guid customerId)
+    {
+        var (parentOrder, existing, awaiting) = await LoadSandboxContextAsync(parentOrderId, customerId);
+
+        if (existing?.Status == PaymentStatus.Paid)
+            return MapToDto(existing); // idempotent: nothing left to do
+
+        if (awaiting.Count == 0)
+            throw new InvalidOperationException("This order is not awaiting an online payment.");
+
+        var now = DateTime.UtcNow;
+        var payment = existing ?? new Payment
+        {
+            ParentOrderId = parentOrderId,
+            Method = PaymentMethod.Online,
+            CreatedAt = now
+        };
+
+        payment.Method = PaymentMethod.Online;
+        payment.Amount = parentOrder.GrandTotal;
+        payment.Status = PaymentStatus.Paid;
+        payment.Gateway = "Sandbox";
+        payment.TransactionId ??= $"SANDBOX-{Guid.NewGuid():N}";
+        payment.PaidAt = now;
+        payment.GatewayResponse = "sandbox_paid";
+        payment.UpdatedAt = now;
+
+        await _orderRepository.ExecuteInTransactionAsync(async () =>
+        {
+            if (payment.Id == 0) _paymentRepository.Add(payment);
+            else _paymentRepository.Update(payment);
+
+            foreach (var sellerOrder in awaiting)
+            {
+                sellerOrder.Status = SellerOrderStatus.Pending;
+                sellerOrder.PaymentExpiresAt = null;
+            }
+
+            OrderDomainHelper.RecalculateParentOrder(parentOrder);
+
+            // Paid online: the basket must not be orderable again.
+            await _cartRepository.DeleteCartItemsByUserIdAsync(parentOrder.CustomerId);
+
+            await _orderRepository.SaveChangesAsync();
+        });
+
+        return MapToDto(payment);
+    }
+
+    /// <summary>
+    /// Development-only simulation of a failed online payment. The payment is marked
+    /// Failed but the order stays AwaitingPayment so the customer can retry (or it expires).
+    /// </summary>
+    public async Task<PaymentDto?> FailSandboxPaymentAsync(int parentOrderId, Guid customerId)
+    {
+        var (parentOrder, existing, awaiting) = await LoadSandboxContextAsync(parentOrderId, customerId);
+
+        if (existing?.Status == PaymentStatus.Paid)
+            throw new InvalidOperationException("This order is already paid.");
+
+        if (awaiting.Count == 0)
+            throw new InvalidOperationException("This order is not awaiting an online payment.");
+
+        var now = DateTime.UtcNow;
+        var payment = existing ?? new Payment
+        {
+            ParentOrderId = parentOrderId,
+            Method = PaymentMethod.Online,
+            Amount = parentOrder.GrandTotal,
+            CreatedAt = now
+        };
+
+        payment.Method = PaymentMethod.Online;
+        payment.Amount = parentOrder.GrandTotal;
+        payment.Status = PaymentStatus.Failed;
+        payment.Gateway = "Sandbox";
+        payment.PaidAt = null;
+        payment.GatewayResponse = "sandbox_failed";
+        payment.UpdatedAt = now;
+
+        if (payment.Id == 0) _paymentRepository.Add(payment);
+        else _paymentRepository.Update(payment);
+
+        await _paymentRepository.SaveAsync();
+
+        return MapToDto(payment);
+    }
+
+    private async Task<(ParentOrder ParentOrder, Payment? Existing, List<SellerOrder> Awaiting)> LoadSandboxContextAsync(
+        int parentOrderId, Guid customerId)
+    {
+        if (parentOrderId <= 0) throw new ArgumentException("Invalid order.", nameof(parentOrderId));
+        if (customerId == Guid.Empty) throw new ArgumentException("Invalid customer.", nameof(customerId));
+
+        var parentOrder = await _orderRepository.GetParentOrderWithDetailsAsync(parentOrderId)
+            ?? throw new KeyNotFoundException("Order not found.");
+
+        if (parentOrder.CustomerId != customerId)
+            throw new UnauthorizedAccessException("This order does not belong to the current customer.");
+
+        var existing = (await _paymentRepository.GetAllAsync())
+            .Where(p => p.ParentOrderId == parentOrderId)
+            .OrderByDescending(p => p.CreatedAt)
+            .ThenByDescending(p => p.Id)
+            .FirstOrDefault();
+
+        var awaiting = parentOrder.SellerOrders
+            .Where(so => so.Status == SellerOrderStatus.AwaitingPayment)
+            .ToList();
+
+        return (parentOrder, existing, awaiting);
+    }
+
+    /// <summary>
+    /// Confirms a payment after the gateway itself reports it as paid (e.g. when the
+    /// customer comes back from the hosted checkout before the webhook arrives).
+    /// </summary>
+    public async Task<bool> MarkPaidByGatewayOrderAsync(string gatewayOrderId)
+    {
+        if (string.IsNullOrWhiteSpace(gatewayOrderId))
+            return false;
+
+        var payment = (await _paymentRepository.GetAllAsync())
+            .FirstOrDefault(p => p.PaymobOrderId == gatewayOrderId);
+
+        if (payment == null)
+            return false;
+
+        if (payment.Status == PaymentStatus.Paid)
+            return true;
+
+        return await ProcessPaymentCallbackAsync(new PaymentCallbackDto
+        {
+            OrderId = gatewayOrderId,
+            TransactionId = payment.TransactionId,
+            Status = "paid",
+            Amount = payment.Amount,
+            Currency = "EGP"
+        });
+    }
+
     public async Task<PaymentDto?> GetPaymentByIdAsync(int paymentId)
     {
         if (paymentId <= 0) return null;
@@ -128,7 +274,8 @@ public class PaymentService : IPaymentService
         var payments = await _paymentRepository.GetAllAsync();
         var payment = payments.FirstOrDefault(p =>
             (!string.IsNullOrWhiteSpace(callback.TransactionId) && p.TransactionId == callback.TransactionId) ||
-            (!string.IsNullOrWhiteSpace(callback.OrderId) && p.PaymobOrderId == callback.OrderId));
+            (!string.IsNullOrWhiteSpace(callback.OrderId) && p.PaymobOrderId == callback.OrderId) ||
+            (!string.IsNullOrWhiteSpace(callback.MerchantOrderId) && p.ParentOrderId.ToString() == callback.MerchantOrderId));
 
         if (payment == null)
             return false;
@@ -225,6 +372,7 @@ public class PaymentService : IPaymentService
         RefundedAt = p.RefundedAt,
         RefundReason = p.RefundReason,
         Gateway = p.Gateway,
+        PaymobOrderId = p.PaymobOrderId,
         CreatedAt = p.CreatedAt,
         UpdatedAt = p.UpdatedAt
     };

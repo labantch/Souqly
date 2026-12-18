@@ -59,7 +59,9 @@ public class CartController(ICartService cartService, IProductService productSer
                 total = guest.TotalPrice,
                 items = guest.Items.Select(i => new
                 {
+                    productId = i.ProductId,
                     productName = i.ProductName,
+                    productImage = i.ProductImage,
                     quantity = i.Quantity,
                     unitPrice = i.UnitPrice,
                     subtotal = i.Subtotal

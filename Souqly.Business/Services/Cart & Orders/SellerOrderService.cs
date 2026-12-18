@@ -1,6 +1,7 @@
 using Souqly.Business.DTOs.Orders;
 using Souqly.Business.Interfaces.Repositories;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Fulfillment;
 using Souqly.Domain.Entities.Orders;
 using Souqly.Domain.Enums;
 
@@ -10,13 +11,16 @@ namespace Souqly.Business.Services.Cart___Orders
     {
         private readonly IOrderRepository _orderRepository;
         private readonly IGenericRepository<OrderStatusHistory, int> _orderStatusHistoryRepository;
+        private readonly IEarningsService _earningsService;
 
         public SellerOrderService(
             IOrderRepository orderRepository,
-            IGenericRepository<OrderStatusHistory, int> orderStatusHistoryRepository)
+            IGenericRepository<OrderStatusHistory, int> orderStatusHistoryRepository,
+            IEarningsService earningsService)
         {
             _orderRepository = orderRepository;
             _orderStatusHistoryRepository = orderStatusHistoryRepository;
+            _earningsService = earningsService;
         }
 
         public async Task AcceptOrderAsync(int sellerOrderId, Guid sellerId)
@@ -61,6 +65,18 @@ namespace Souqly.Business.Services.Cart___Orders
                     Reason = "Seller accepted the order.",
                     At = now
                 });
+
+                // The seller's earning is recorded with the platform commission deducted.
+                // COD cash is collected on delivery, so the earning stays Pending.
+                var gross = sellerOrder.Subtotal + sellerOrder.DeliveryFee;
+                await _earningsService.CreateSellerEarningAsync(
+                    sellerOrder.StorefrontId,
+                    sellerOrder.Id,
+                    sellerOrder.OrderItems.FirstOrDefault()?.Id ?? 0,
+                    gross,
+                    sellerOrder.CommissionRate,
+                    sellerOrder.CommissionAmount,
+                    gross - sellerOrder.CommissionAmount);
 
                 OrderDomainHelper.RecalculateParentOrder(sellerOrder.ParentOrder);
                 await _orderRepository.SaveChangesAsync();

@@ -28,20 +28,40 @@
 </a>
 </div>
 <nav class="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-[var(--text-secondary)]">
+<a asp-area="" asp-controller="Home" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Home", "الرئيسية")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Category" class="hover:text-[var(--accent-terracotta)]">@L.T("Categories", "الأقسام")</a>
+<a asp-area="" asp-controller="Workshops" asp-action="Index" class="hover:text-[var(--accent-terracotta)]">@L.T("Workshops", "الورش")</a>
+@if (isSeller)
+{
+    <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="hover:text-[var(--accent-terracotta)]">@L.T("My Workshop", "ورشتَي")</a>
+}
+else if (!isHub && !isDelivery && !isAdmin)
+{
+    <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="hover:text-[var(--accent-terracotta)]">@L.T("Start Selling", "ابدأ البيع")</a>
+}
 @if (isHub)
 {
-    <a href="/hub/inbox" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a>
-    <a href="/hub/profile" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Profile", "حسابي")</a>
+    <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a>
 }
-else if (!isAdmin)
-{
-    <a asp-area="" asp-controller="Shop" asp-action="Index" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Shop", "المتجر")</a>
-    <a href="/delivery/profile" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Profile", "حسابي")</a>
-}
-@if (isHub) { <a href="/hub/inbox" class="hover:text-[var(--accent-terracotta)]">@L.T("Hub Inbox", "وارد المركز")</a> }
 @if (isAdmin)
 {
-    <a href="/admin" class="shrink-0 hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
+    <a href="/admin" class="hover:text-[var(--accent-terracotta)]">@L.T("Dashboard", "لوحة التحكم")</a>
+    <details data-nav-more class="relative">
+        <summary class="list-none cursor-pointer flex items-center gap-1 hover:text-[var(--accent-terracotta)]">
+            <span>@L.T("More", "المزيد")</span>
+            <span class="text-[10px]">▾</span>
+        </summary>
+        <div class="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-sand)] shadow-xl py-2 z-50 text-xs">
+            <a href="/admin/users" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Users", "المستخدمون")</a>
+            <a href="/admin/sellers" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Sellers", "البائعون")</a>
+            <a href="/admin/staff" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Staff", "الموظفون")</a>
+            <a href="/admin/hubs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hubs", "المراكز")</a>
+            <a href="/admin/hubs/exceptions" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Hub Exceptions", "استثناءات المراكز")</a>
+            <a href="/admin/platform/settings" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Settings", "الإعدادات")</a>
+            <a href="/admin/platform/audit-logs" class="block px-4 py-2 hover:bg-[var(--bg-sand)]">@L.T("Audit Log", "سجل التدقيق")</a>
+        </div>
+    </details>
 }
 </nav>
 
@@ -100,20 +120,38 @@ else
 <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-[var(--border-sand)] bg-[var(--bg-surface)] px-4 py-4 space-y-3 text-xs">
 <div class="grid grid-cols-2 gap-2">
 <a asp-area="" asp-controller="Home" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Home", "الرئيسية")</a>
-@if (isAdmin)
+<a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Shop", "المتجر")</a>
+<a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Categories", "الأقسام")</a>
+<a asp-area="" asp-controller="Workshops" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Workshops", "الورش")</a>
+<a asp-controller="Cart" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("My Basket", "سلتي")</a>
+@if (isAuth)
 {
-    <a href="/admin" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Dashboard", "لوحة التحكم")</a>
+    <a href="@profileHref" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Profile", "حسابي")</a>
 }
-<a asp-area="" asp-controller="Shop" asp-action="Index" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Browse", "تصفح")</a>
-<a asp-area="" asp-controller="Shop" asp-action="Category" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Collections", "المجموعات")</a>
+else
+{
+    <a asp-area="" asp-controller="Account" asp-action="Login" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Sign In", "دخول")</a>
+}
 @if (isSeller)
 {
     <a asp-area="Seller" asp-controller="Storefront" asp-action="Manage" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("My Workshop", "ورشتَي")</a>
 }
-else if (!isAdmin)
+else if (!isHub && !isDelivery && !isAdmin)
 {
     <a asp-area="Seller" asp-controller="Onboarding" asp-action="Apply" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Start Selling", "ابدأ البيع")</a>
 }
+@if (isHub)
+{
+    <a href="/hub/inbox" class="p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Hub Inbox", "وارد المركز")</a>
+}
+@if (isAdmin)
+{
+    <a href="/admin" class="p-2.5 rounded-2xl bg-[var(--bg-rose)]/50 font-bold">@L.T("Dashboard", "لوحة التحكم")</a>
+}
+</div>
+<div class="flex items-center gap-2">
+<button type="button" onclick="toggleTheme()" class="flex-1 p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold">@L.T("Switch theme", "تبديل المظهر")</button>
+<a href="@languageHref" hreflang="@(L.IsAr ? "en" : "ar")" class="flex-1 p-2.5 rounded-2xl bg-[var(--bg-main)] font-semibold text-center">@(L.IsAr ? "English" : "عربي")</a>
 </div>
 @if (isAuth)
 {

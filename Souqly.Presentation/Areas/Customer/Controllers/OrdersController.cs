@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Souqly.Business.DTOs.Fulfillment;
 using Souqly.Business.DTOs.Orders;
 using Souqly.Business.Interfaces.Services.Cart___Orders;
+using Souqly.Business.Interfaces.Services.Fulfillment;
 using Souqly.Domain.Enums;
 using Souqly.Presentation.ViewModels;
 using Souqly.Presentation.ViewModels.Orders;
@@ -14,7 +16,8 @@ namespace Souqly.Presentation.Areas.Customer.Controllers;
 [Route("customer/orders")]
 public class OrdersController(
     IOrderService orderService,
-    ICancellationService cancellationService) : Controller
+    ICancellationService cancellationService,
+    IShipmentService shipmentService) : Controller
 {
     private const string IndexView = "~/Views/Areas/Customer/Views/Orders/Index.cshtml";
     private const string DetailsView = "~/Views/Areas/Customer/Views/Orders/Details.cshtml";
@@ -169,7 +172,24 @@ public class OrdersController(
         if (order == null)
             return NotFound();
 
-        return View(TrackView, OrderViewModelMapper.ToOrderDetailViewModel(order));
+        var viewModel = OrderViewModelMapper.ToOrderDetailViewModel(order);
+
+        // Delivery-provider shipments per seller order, with their status timeline.
+        var shipments = new Dictionary<int, ShipmentDto>();
+        var shipmentHistory = new Dictionary<int, IReadOnlyList<ShipmentStatusHistoryDto>>();
+        foreach (var sellerOrder in viewModel.SellerOrders)
+        {
+            var shipment = await shipmentService.GetShipmentBySellerOrderAsync(sellerOrder.Id);
+            if (shipment == null) continue;
+
+            shipments[sellerOrder.Id] = shipment;
+            shipmentHistory[sellerOrder.Id] = await shipmentService.GetShipmentStatusHistoryAsync(shipment.Id);
+        }
+
+        ViewBag.Shipments = shipments;
+        ViewBag.ShipmentHistory = shipmentHistory;
+
+        return View(TrackView, viewModel);
     }
 
     private async Task<SellerOrderDto?> FindCustomerSellerOrderAsync(int sellerOrderId, Guid customerId)

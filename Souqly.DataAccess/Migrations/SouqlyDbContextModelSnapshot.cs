@@ -2717,14 +2717,6 @@ namespace Souqly.DataAccess.Migrations
                             Key = "Checkout.CommissionRate",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Value = "0.10"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Description = "Online deposit share required for cash-on-delivery orders (0.20 = 20%).",
-                            Key = "Checkout.CodDepositRate",
-                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Value = "0.20"
                         });
                 });
 

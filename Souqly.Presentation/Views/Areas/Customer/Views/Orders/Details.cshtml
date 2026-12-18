@@ -97,8 +97,8 @@
                         @if (so.PaymentMethod == PaymentMethod.COD)
                         {
                             <div class="flex justify-between text-[var(--text-secondary)]">
-                                <span>Online Deposit: @so.DepositAmount.ToString("0.00") EGP</span>
-                                <span>COD Balance on Delivery: <strong>@so.CodBalance.ToString("0.00") EGP</strong></span>
+                                <span>Cash on Delivery</span>
+                                <span>Pay on delivery: <strong>@so.CodBalance.ToString("0.00") EGP</strong></span>
                             </div>
                         }
                     </div>

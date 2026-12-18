@@ -30,7 +30,7 @@
             }}
         };
     </script>
-    <link rel="stylesheet" href="~/css/souqly.css" />
+    <link rel="stylesheet" href="~/css/souqly.css" asp-append-version="true" />
     @RenderSection("Styles", required: false)
 </head>
 <body class="antialiased selection:bg-[var(--bg-rose)] selection:text-[var(--text-primary)]">
@@ -44,8 +44,10 @@
 <partial name="_Footer" />
 <partial name="_Toast" />
 <partial name="_MiniCart" />
-<script src="~/js/theme.js"></script>
-<script src="~/js/header.js"></script>
+<div class="hidden" aria-hidden="true">@Html.AntiForgeryToken()</div>
+<script src="~/js/theme.js" asp-append-version="true"></script>
+<script src="~/js/header.js" asp-append-version="true"></script>
+<script src="~/js/cart.js" asp-append-version="true"></script>
 @RenderSection("Scripts", required: false)
 </body>
 </html>

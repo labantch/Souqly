@@ -80,7 +80,7 @@
 
                 <label class="block">
                     <span class="block text-sm font-semibold text-[var(--text-primary)] mb-2">@L.T("National ID number", "الرقم القومي") <span class="text-red-500">*</span></span>
-                    <input asp-for="Form.NationalId" type="text" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" dir="ltr" placeholder="@L.T("14-digit national ID", "الرقم القومي 14 رقم")" />
+                    <input asp-for="Form.NationalId" type="text" inputmode="numeric" maxlength="14" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-sand)] text-sm focus:outline-none focus:border-[#C86B55] focus:ring-2 focus:ring-[#C86B55]/15" dir="ltr" placeholder="@L.T("14-digit national ID", "الرقم القومي 14 رقم")" />
                     <span class="text-[11px] text-[var(--text-muted)] mt-1 block">@L.T("Used to verify the workshop owner. Kept private.", "للتأكد من هوية صاحب الورشة. يظل سريًا.")</span>
                     <span asp-validation-for="Form.NationalId" class="text-xs text-red-600 mt-1 block"></span>
                 </label>

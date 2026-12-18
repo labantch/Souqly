@@ -95,7 +95,7 @@ public sealed class SellerApplyViewModel
     [Required(ErrorMessage = Msg.Required), StringLength(200, ErrorMessage = Msg.TooLong)] public string BusinessName { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), StringLength(1000, ErrorMessage = Msg.TooLong)] public string Description { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), RegularExpression(Msg.PhonePattern, ErrorMessage = Msg.Phone)] public string Phone { get; set; } = "";
-    [Required(ErrorMessage = Msg.Required), StringLength(30, ErrorMessage = Msg.TooLong)] public string NationalId { get; set; } = "";
+    [Required(ErrorMessage = Msg.Required), RegularExpression(@"^\d{14}$", ErrorMessage = "National ID must be exactly 14 digits.|الرقم القومي يجب أن يكون ١٤ رقمًا بالضبط.")] public string NationalId { get; set; } = "";
     [Required(ErrorMessage = Msg.Required), StringLength(250, ErrorMessage = Msg.TooLong)] public string Location { get; set; } = "";
     [Required(ErrorMessage = Msg.Required)] public IFormFile? NationalIdFront { get; set; }
     [Required(ErrorMessage = Msg.Required)] public IFormFile? NationalIdBack { get; set; }

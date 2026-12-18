@@ -402,6 +402,51 @@ public class FulfillmentModuleTests
     }
 
     [Fact]
+    public async Task PaymentService_ConfirmSandboxPayment_MarksPaid_ReleasesOrders_AndClearsCart()
+    {
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var orderRepo = new FakeOrderRepository(_store);
+        var cart = new FakeCartRepository();
+        cart.Items.Add(new CartItem { Id = 1, UserId = _customerId, ProductId = 10, Quantity = 1 });
+
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, cart, new FakePaymentGateway());
+
+        var result = await service.ConfirmSandboxPaymentAsync(1, _customerId);
+
+        Assert.Equal(PaymentStatus.Paid, result.Status);
+        var payment = _store.Payments.Single(p => p.ParentOrderId == 1 && p.Status == PaymentStatus.Paid);
+        Assert.NotNull(payment.TransactionId);
+        Assert.NotNull(payment.PaidAt);
+        Assert.Equal(SellerOrderStatus.Pending, _store.SellerOrders.First(s => s.Id == 101).Status);
+        Assert.Empty(cart.Items);
+
+        // A duplicate confirmation must be a safe no-op.
+        var again = await service.ConfirmSandboxPaymentAsync(1, _customerId);
+        Assert.Equal(PaymentStatus.Paid, again.Status);
+        Assert.Single(_store.Payments.Where(p => p.ParentOrderId == 1 && p.Status == PaymentStatus.Paid));
+    }
+
+    [Fact]
+    public async Task PaymentService_FailSandboxPayment_MarksFailed_AndKeepsOrderAwaiting()
+    {
+        var paymentRepo = new FakeGenericRepository<Payment, int>(_store, _store.Payments);
+        var refundRepo = new FakeGenericRepository<Refund, int>(_store, _store.Refunds);
+        var orderRepo = new FakeOrderRepository(_store);
+        var cart = new FakeCartRepository();
+        cart.Items.Add(new CartItem { Id = 1, UserId = _customerId, ProductId = 10, Quantity = 1 });
+
+        var service = new PaymentService(paymentRepo, refundRepo, orderRepo, cart, new FakePaymentGateway());
+
+        var result = await service.FailSandboxPaymentAsync(1, _customerId);
+
+        Assert.NotNull(result);
+        Assert.Equal(PaymentStatus.Failed, result!.Status);
+        Assert.Equal(SellerOrderStatus.AwaitingPayment, _store.SellerOrders.First(s => s.Id == 101).Status);
+        Assert.Single(cart.Items);
+    }
+
+    [Fact]
     public async Task ShipmentService_CreateShipment_Success()
     {
         var shipmentRepo = new FakeGenericRepository<Shipment, int>(_store, _store.Shipments);

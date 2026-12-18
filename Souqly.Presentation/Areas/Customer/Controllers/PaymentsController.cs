@@ -118,6 +118,25 @@ public class PaymentsController(
         if (payment == null)
             return NotFound();
 
+        // Coming back from the hosted checkout: ask the gateway directly in case
+        // its webhook has not reached us yet.
+        if (payment.Status == PaymentStatus.Pending && !string.IsNullOrWhiteSpace(payment.PaymobOrderId))
+        {
+            try
+            {
+                var gatewayStatus = await paymentGateway.GetPaymentStatusAsync(payment.PaymobOrderId);
+                if (string.Equals(gatewayStatus, "paid", StringComparison.OrdinalIgnoreCase))
+                {
+                    await paymentService.MarkPaidByGatewayOrderAsync(payment.PaymobOrderId);
+                    payment = await paymentService.GetPaymentByParentOrderAsync(parentOrderId) ?? payment;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not verify the gateway status for order {OrderId}.", parentOrderId);
+            }
+        }
+
         var viewModel = new PaymentResultViewModel
         {
             ParentOrderId = parentOrderId,
@@ -142,7 +161,10 @@ public class PaymentsController(
         using var reader = new StreamReader(Request.Body);
         var rawBody = await reader.ReadToEndAsync();
 
-        var signature = Request.Query["hmac"].FirstOrDefault() ?? string.Empty;
+        // Paymob sends the HMAC in the query string; Kashier sends it as a header.
+        var signature = Request.Query["hmac"].FirstOrDefault()
+            ?? Request.Headers["x-kashier-signature"].FirstOrDefault()
+            ?? string.Empty;
 
         var callback = await paymentGateway.VerifyCallbackAsync(rawBody, signature);
 

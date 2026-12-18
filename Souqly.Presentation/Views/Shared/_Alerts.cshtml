@@ -1,8 +1,35 @@
+@{
+    var dismissLabel = L.T("Dismiss", "إغلاق");
+}
 @if (TempData["Success"] is string ok)
 {
-    <div class="p-3 rounded-2xl bg-[#E3E8DA] text-[#4F5C45] text-xs font-semibold" role="status">@ok</div>
+    <div class="sq-alert flex items-start gap-3 p-4 rounded-2xl bg-[#E3E8DA] border border-[#4F5C45]/25 text-[#3F4A37]" role="status" aria-live="polite">
+        <span class="w-8 h-8 rounded-full bg-[#4F5C45]/15 text-[#4F5C45] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4F5C45]">@L.T("Success", "تم بنجاح")</p>
+            <p class="text-sm leading-relaxed mt-0.5">@ok</p>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" aria-label="@dismissLabel"
+                class="shrink-0 p-1.5 rounded-full text-[#4F5C45]/70 hover:bg-[#4F5C45]/10 hover:text-[#4F5C45] transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
 }
 @if (TempData["Error"] is string error)
 {
-    <div class="p-3 rounded-2xl bg-[#66160a] text-white text-xs font-semibold" role="alert">@error</div>
+    <div class="sq-alert flex items-start gap-3 p-4 rounded-2xl bg-[#FBEDEA] border border-[#66160a]/25 text-[#66160a]" role="alert" aria-live="assertive">
+        <span class="w-8 h-8 rounded-full bg-[#66160a]/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3.5v.01M10.3 3.9 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em]">@L.T("Something needs attention", "انتبه")</p>
+            <p class="text-sm leading-relaxed mt-0.5">@error</p>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" aria-label="@dismissLabel"
+                class="shrink-0 p-1.5 rounded-full text-[#66160a]/70 hover:bg-[#66160a]/10 hover:text-[#66160a] transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
 }

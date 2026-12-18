@@ -18,7 +18,8 @@
     if (filter.MinPrice.HasValue) activeFilters++;
     if (filter.MaxPrice.HasValue) activeFilters++;
     if (!string.IsNullOrWhiteSpace(filter.SortBy) && filter.SortBy != "newest") activeFilters++;
-    var filtersOpen = activeFilters > 0;
+    // The filter panel stays closed until the shopper opens it (the badge still shows active filters).
+    var filtersOpen = false;
 }
 
 <section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">

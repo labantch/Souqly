@@ -5,6 +5,7 @@ using Souqly.Business.Interfaces.Services.Hubs;
 using Souqly.Business.Interfaces.Services.Platform;
 using Souqly.DataAccess.Data;
 using Souqly.DataAccess.Entities.Identity;
+using Souqly.DataAccess.Repositories;
 using Souqly.Domain.Entities.Hubs;
 
 namespace Souqly.DataAccess.Services.Hubs;
@@ -74,37 +75,40 @@ public sealed class HubConfigurationService(
         if (await db.Hubs.AnyAsync(hub => hub.Code == code && hub.Id != request.Id, cancellationToken))
             throw new InvalidOperationException("A hub with this code already exists.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        Hub hub;
-        if (request.Id == 0)
+        var hubId = 0;
+        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
         {
-            hub = new Hub { Code = code };
-            db.Hubs.Add(hub);
-        }
-        else
-        {
-            hub = await db.Hubs.SingleOrDefaultAsync(item => item.Id == request.Id, cancellationToken)
-                ?? throw new KeyNotFoundException("Hub not found.");
-        }
+            Hub hub;
+            if (request.Id == 0)
+            {
+                hub = new Hub { Code = code };
+                db.Hubs.Add(hub);
+            }
+            else
+            {
+                hub = await db.Hubs.SingleOrDefaultAsync(item => item.Id == request.Id, cancellationToken)
+                    ?? throw new KeyNotFoundException("Hub not found.");
+            }
 
-        hub.Code = code;
-        hub.Name = request.Name.Trim();
-        hub.GovernorateId = request.GovernorateId;
-        hub.Address = NormalizeOptional(request.Address, 300);
-        hub.Phone = NormalizeOptional(request.Phone, 20);
-        hub.HandlingDays = request.HandlingDays;
-        hub.WorkingDays = NormalizeDays(request.WorkingDays, allowEmpty: false);
-        hub.ClosedDays = NormalizeDays(request.ClosedDays, allowEmpty: true);
-        var effectiveWorkingDays = hub.WorkingDays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Except(hub.ClosedDays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase);
-        if (!effectiveWorkingDays.Any())
-            throw new ArgumentException("At least one configured working day must remain open after closed days are applied.");
-        hub.IsActive = request.IsActive;
-        await db.SaveChangesAsync(cancellationToken);
-        await audit.AddAsync(adminUserId, "HubConfigurationUpdated", "Hub", hub.Id.ToString(), $"Hub {hub.Code} configuration saved.", cancellationToken: cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return hub.Id;
+            hub.Code = code;
+            hub.Name = request.Name.Trim();
+            hub.GovernorateId = request.GovernorateId;
+            hub.Address = NormalizeOptional(request.Address, 300);
+            hub.Phone = NormalizeOptional(request.Phone, 20);
+            hub.HandlingDays = request.HandlingDays;
+            hub.WorkingDays = NormalizeDays(request.WorkingDays, allowEmpty: false);
+            hub.ClosedDays = NormalizeDays(request.ClosedDays, allowEmpty: true);
+            var effectiveWorkingDays = hub.WorkingDays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Except(hub.ClosedDays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase);
+            if (!effectiveWorkingDays.Any())
+                throw new ArgumentException("At least one configured working day must remain open after closed days are applied.");
+            hub.IsActive = request.IsActive;
+            await db.SaveChangesAsync(cancellationToken);
+            await audit.AddAsync(adminUserId, "HubConfigurationUpdated", "Hub", hub.Id.ToString(), $"Hub {hub.Code} configuration saved.", cancellationToken: cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            hubId = hub.Id;
+        }, cancellationToken);
+        return hubId;
     }
 
     public async Task SaveTransitAsync(Guid adminUserId, HubTransitDto request, CancellationToken cancellationToken = default)
@@ -180,34 +184,35 @@ public sealed class HubConfigurationService(
         var user = await userManager.FindByIdAsync(request.UserId.ToString())
             ?? throw new KeyNotFoundException("Application user not found.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        const string roleName = "HubStaff";
-        var role = await roleManager.FindByNameAsync(roleName);
-        if (role is null)
+        await TransactionHelper.ExecuteInTransactionAsync(db, async () =>
         {
-            var roleResult = await roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
-            if (!roleResult.Succeeded)
-                throw new InvalidOperationException(string.Join("; ", roleResult.Errors.Select(error => error.Description)));
-        }
-        if (!await userManager.IsInRoleAsync(user, roleName))
-        {
-            var addRoleResult = await userManager.AddToRoleAsync(user, roleName);
-            if (!addRoleResult.Succeeded)
-                throw new InvalidOperationException(string.Join("; ", addRoleResult.Errors.Select(error => error.Description)));
-        }
+            const string roleName = "HubStaff";
+            var role = await roleManager.FindByNameAsync(roleName);
+            if (role is null)
+            {
+                var roleResult = await roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
+                if (!roleResult.Succeeded)
+                    throw new InvalidOperationException(string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+            }
+            if (!await userManager.IsInRoleAsync(user, roleName))
+            {
+                var addRoleResult = await userManager.AddToRoleAsync(user, roleName);
+                if (!addRoleResult.Succeeded)
+                    throw new InvalidOperationException(string.Join("; ", addRoleResult.Errors.Select(error => error.Description)));
+            }
 
-        var staff = await db.HubStaff.SingleOrDefaultAsync(item => item.UserId == request.UserId, cancellationToken);
-        if (staff is null)
-        {
-            staff = new HubStaff { UserId = request.UserId };
-            db.HubStaff.Add(staff);
-        }
-        staff.HubId = request.HubId;
-        staff.IsActive = request.IsActive;
-        await audit.AddAsync(adminUserId, "HubStaffAssigned", "HubStaff", request.UserId.ToString(),
-            $"Assigned to hub {request.HubId}; Active={request.IsActive}.", cancellationToken: cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+            var staff = await db.HubStaff.SingleOrDefaultAsync(item => item.UserId == request.UserId, cancellationToken);
+            if (staff is null)
+            {
+                staff = new HubStaff { UserId = request.UserId };
+                db.HubStaff.Add(staff);
+            }
+            staff.HubId = request.HubId;
+            staff.IsActive = request.IsActive;
+            await audit.AddAsync(adminUserId, "HubStaffAssigned", "HubStaff", request.UserId.ToString(),
+                $"Assigned to hub {request.HubId}; Active={request.IsActive}.", cancellationToken: cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }, cancellationToken);
     }
 
     private static string NormalizeDays(string? value, bool allowEmpty)

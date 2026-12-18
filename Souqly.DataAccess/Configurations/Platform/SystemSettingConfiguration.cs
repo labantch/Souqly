@@ -26,7 +26,6 @@ internal sealed class SystemSettingConfiguration : IEntityTypeConfiguration<Syst
             new SystemSetting { Id = 6, Key = "Notification.EmailEnabled", Value = "false", Description = "Enable email notifications when a provider is configured.", UpdatedAt = seedTimestamp },
             new SystemSetting { Id = 7, Key = "Notification.SmsEnabled", Value = "false", Description = "Enable SMS notifications when a provider is configured.", UpdatedAt = seedTimestamp },
             new SystemSetting { Id = 8, Key = "Checkout.DeliveryFeePerSeller", Value = "50", Description = "Delivery fee in EGP charged per seller/workshop in an order.", UpdatedAt = seedTimestamp },
-            new SystemSetting { Id = 9, Key = "Checkout.CommissionRate", Value = "0.10", Description = "Souqly commission rate on each seller order (0.10 = 10%).", UpdatedAt = seedTimestamp },
-            new SystemSetting { Id = 10, Key = "Checkout.CodDepositRate", Value = "0.20", Description = "Online deposit share required for cash-on-delivery orders (0.20 = 20%).", UpdatedAt = seedTimestamp });
+            new SystemSetting { Id = 9, Key = "Checkout.CommissionRate", Value = "0.10", Description = "Souqly commission rate on each seller order (0.10 = 10%).", UpdatedAt = seedTimestamp });
     }
 }

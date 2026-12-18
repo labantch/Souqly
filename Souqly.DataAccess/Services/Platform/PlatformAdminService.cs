@@ -63,12 +63,12 @@ public sealed class PlatformAdminService(SouqlyDbContext db, IAuditLogService au
                 throw new ArgumentException("Hub.ClosedDays.Default contains an invalid day name.");
         }
 
-        if (key is "Checkout.DeliveryFeePerSeller" or "Checkout.CommissionRate" or "Checkout.CodDepositRate")
+        if (key is "Checkout.DeliveryFeePerSeller" or "Checkout.CommissionRate")
         {
             if (!decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number) || number < 0)
                 throw new ArgumentException($"{key} must be a non-negative number (use a dot for decimals).");
 
-            if (key is "Checkout.CommissionRate" or "Checkout.CodDepositRate" && number > 1)
+            if (key == "Checkout.CommissionRate" && number > 1)
                 throw new ArgumentException($"{key} must be between 0 and 1 (0.10 = 10%).");
         }
     }
